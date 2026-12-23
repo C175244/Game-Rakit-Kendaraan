@@ -45,6 +45,7 @@ func show_menu() -> void:
     menu.service_requested.connect(show_service)
     menu.legal_requested.connect(show_legal)
     menu.engine_lab_requested.connect(show_engine_lab)
+    menu.test_lab_requested.connect(show_test_lab)
     menu.build_requested.connect(show_build)
     menu.settings_requested.connect(show_settings)
     menu.help_requested.connect(show_help)
@@ -151,6 +152,14 @@ func show_engine_lab() -> void:
     editor.closed.connect(show_menu)
     add_child(editor)
     current_screen = editor
+
+
+func show_test_lab() -> void:
+    _clear()
+    var lab := TestLab.new()
+    lab.closed.connect(show_menu)
+    add_child(lab)
+    current_screen = lab
 
 
 func show_build(economy: bool = false) -> void:

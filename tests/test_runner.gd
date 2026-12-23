@@ -48,6 +48,8 @@ func _ready() -> void:
     _test_lap_timer()
     _test_city_traffic()
     _test_terrain_maps()
+    _test_aero_bench()
+    _test_lights_wipers_depth()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -2063,6 +2065,76 @@ func _test_terrain_maps() -> void:
             check(arena.car.wheel_nodes[0].wheel_friction_slip < 2.5,
                 "mud reduces wheel friction")
         arena.queue_free()
+
+
+func _test_aero_bench() -> void:
+    print("-- wind tunnel and test bench")
+    var rho_sea := AeroSystem.air_density(0.0, 25.0)
+    var rho_high := AeroSystem.air_density(3000.0, 25.0)
+    check(rho_high < rho_sea, "air is thinner at altitude")
+    check(rho_sea > 1.1 and rho_sea < 1.3, "sea-level air density is realistic")
+    var drag_60 := AeroSystem.drag_force(rho_sea, 0.32, 2.0, 60.0 / 3.6)
+    var drag_120 := AeroSystem.drag_force(rho_sea, 0.32, 2.0, 120.0 / 3.6)
+    check_near(drag_120 / maxf(0.01, drag_60), 4.0, 0.05, "drag scales with speed squared")
+    check(AeroSystem.downforce(rho_sea, 0.35, 2.0, 40.0) > 0.0,
+        "downforce is positive at speed")
+    var vmax := AeroSystem.top_speed(100000.0, rho_sea, 0.32, 2.0, 180.0)
+    check(vmax > 150.0 and vmax < 300.0, "top speed is plausible for 100 kW")
+    check(AeroSystem.grade_force(1200.0, 0.0) == 0.0, "flat road has no grade force")
+    check(AeroSystem.grade_force(1200.0, 10.0) > 900.0, "10 percent grade pushes the car back")
+    check(AeroSystem.max_grade(1200.0, 1200.0 * 9.81 * 1.0, 180.0) > 30.0,
+        "dry asphalt can climb a steep grade")
+    check(AeroSystem.max_grade(1200.0, 1200.0 * 9.81 * 0.35, 180.0)
+        < AeroSystem.max_grade(1200.0, 1200.0 * 9.81, 180.0),
+        "snow cannot climb as steep a grade")
+    check(AeroSystem.braking_distance(100.0, 1.0)
+        < AeroSystem.braking_distance(100.0, 0.35), "snow needs a longer braking distance")
+    check(AeroSystem.frontal_area(1.8, 1.4) > 1.5, "frontal area uses vehicle dimensions")
+
+    var lab := TestLab.new()
+    get_tree().root.add_child(lab)
+    await get_tree().process_frame
+    check(lab._wind_graph.title.contains("Terowongan angin")
+        or lab._wind_graph.title.contains("Wind tunnel"),
+        "test bench shows wind tunnel results")
+    check(lab._wind_graph.series.size() == 2, "wind graph draws drag and downforce")
+    check(lab._brake_graph.series.size() == 1, "brake graph draws a distance curve")
+    lab.free()
+
+
+func _test_lights_wipers_depth() -> void:
+    print("-- lights, wipers, simulation depth")
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    check(car._headlights.size() == 2, "car has two headlights")
+    check(car._headlights[0].light_energy == 0.0, "headlights start off")
+    car.toggle_lights()
+    check(car._headlights[0].light_energy > 0.0, "headlights cast light when switched on")
+    check(car._lamps.size() >= 8, "tail, indicator and reverse lamps exist")
+    car.toggle_lights()
+    check(car._headlights[0].light_energy == 0.0, "headlights turn off again")
+    check(car._wiper != null and not car._wiper.visible, "wiper starts hidden")
+    car.toggle_wipers()
+    check(car._wiper.visible, "wiper becomes visible")
+    var before := car._wiper.rotation.z
+    car._process(0.2)
+    check(car._wiper.rotation.z != before, "wiper blade sweeps over the glass")
+    car.toggle_wipers()
+    check(not car._wiper.visible, "wiper hides when switched off")
+
+    car.set_sim_depth("basic")
+    check(car.deep_update_interval() == 0.1, "basic depth updates thermal systems at 10 Hz")
+    car.set_sim_depth("full")
+    check(car.deep_update_interval() == 0.0, "full depth updates thermal systems every frame")
+    GameState.settings["sim_depth"] = "basic"
+    var basic_car := Car.new()
+    basic_car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    check(basic_car.sim_depth == "basic", "saved simulation depth is applied to the car")
+    GameState.settings["sim_depth"] = "full"
+    car.free()
+    basic_car.free()
 
 
 func _test_help() -> void:

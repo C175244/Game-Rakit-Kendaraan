@@ -401,3 +401,9 @@ Keputusan: setiap peta dibangun dari primitive Godot (kotak, silinder, bola,
 kerucut) dengan collider sederhana, bukan model atau heightmap. Alasan: cepat
 dibuat, ukuran APK kecil, dan cukup untuk menguji fisika permukaan. Batas:
 pemandangan belum semi-realistis dan gunung berbentuk kerucut.
+
+## 55. Alat Uji memakai model satu titik
+Keputusan: wind tunnel, tanjakan, dan pengereman memakai model gaya satu
+titik, bukan CFD atau simulasi ban penuh. Alasan: cepat, bisa dihitung ulang
+saat slider digeser, dan cukup untuk memilih rasio/berat. Batas: belum ada
+distribusi downforce depan/belakang atau kurva rem per roda.

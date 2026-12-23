@@ -17,17 +17,17 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | --- | --- | --- | --- | --- |
 | P. Proses otonom | 8 | 6 | 2 | 0 |
 | R. Riset dan lisensi | 5 | 2 | 2 | 1 |
-| T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
-| K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
+| T. Teknologi dan multiplayer | 17 | 11 | 2 | 4 |
+| K. Kontrol, kamera, tampilan | 19 | 16 | 2 | 1 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 14 | 6 | 5 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
-| W. Dunia, mode, pengujian | 16 | 13 | 2 | 1 |
+| W. Dunia, mode, pengujian | 16 | 15 | 1 | 0 |
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **188** | **37** | **15** |
+| **Total** | **240** | **193** | **33** | **14** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -63,7 +63,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | T03 | Target Android orientasi landscape | SELESAI | project.godot orientation=0, APK landscape |
 | T04 | Minimal 30 FPS, target 60 FPS | BELUM | Belum diuji di HP asli |
 | T05 | Pengaturan kualitas grafis | SELESAI | SettingsPanel + scaling_3d_scale |
-| T06 | Pengaturan kedalaman simulasi | SEBAGIAN | Nilai tersimpan, belum mengubah perhitungan |
+| T06 | Pengaturan kedalaman simulasi | SELESAI | Basic: termal/bahan bakar/listrik 10 Hz; full: tiap frame; setelan tersimpan diterapkan ke mobil (tes) |
 | T07 | Cek spesifikasi HP lewat ADB | BELUM | Tidak ada perangkat ADB |
 | T08 | Uji emulator/headless bila tidak ada HP, catat jujur | SELESAI | Tes headless + screenshot Xvfb, batas dicatat |
 | T09 | Semua part didefinisikan sebagai data | SEBAGIAN | Mesin/kendaraan JSON; part rakit masih hard-code |
@@ -85,8 +85,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | K03 | Rem tangan sentuh | SELESAI | TouchControls |
 | K04 | Kopling sentuh | SELESAI | TouchControls, kopling memotong torsi |
 | K05 | Tuas gigi naik/turun sentuh | SELESAI | TouchControls + Drivetrain |
-| K06 | Lampu sentuh | SEBAGIAN | Tombol mengubah flag, belum ada cahaya terlihat |
-| K07 | Wiper sentuh | SEBAGIAN | Tombol mengubah flag, belum ada animasi |
+| K06 | Lampu sentuh | SELESAI | Dua lampu sorot depan + 8 lampu belakang/sinyal/mundur; tombol menyalakan cahaya nyata (tes) |
+| K07 | Wiper sentuh | SELESAI | Bilah wiper terlihat, muncul saat aktif, menyapu kaca bolak-balik (tes) |
 | K08 | Klakson sentuh | SELESAI | assets/horn.wav diputar |
 | K09 | Posisi tombol bisa diatur | SEBAGIAN | Ukuran bisa diatur, posisi belum |
 | K10 | Ukuran tombol bisa diatur | SELESAI | button_scale + screenshot |
@@ -335,8 +335,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | W08 | Map bebatuan dan lumpur | SELESAI | 22 batu, 8 genangan lumpur, grip 0,62 yang menurunkan friksi roda (tes) |
 | W09 | Cuaca, suhu, ketinggian, permukaan memengaruhi mesin/ban/pendinginan | SELESAI | 5 profil cuaca; suhu memengaruhi pendingin/kabin, ketinggian menurunkan densitas udara dan torsi, hujan/salju menurunkan grip; HUD menampilkan cuaca/suhu/tinggi (tes) |
 | W10 | Alat uji: dyno | SELESAI | Lab Mesin |
-| W11 | Alat uji: wind tunnel | BELUM | Belum ada |
-| W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SEBAGIAN | Jarak pengereman dihitung; tanjakan/beban/grafik belum |
+| W11 | Alat uji: wind tunnel | SELESAI | Panel Alat Uji: gaya angin, downforce, kecepatan puncak, grafik gaya vs kecepatan (tes) |
+| W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SELESAI | Slider tanjakan/beban/permukaan; gaya tanjakan, kemiringan maks, jarak rem 100-0, dua grafik (tes) |
 | W13 | Sandbox semua part gratis | SELESAI | Rakit dari menu gratis; biaya hanya di "Rakit & beli" dari Karier |
 | W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | SELESAI | 6 kontrak, upah, reputasi, level bengkel, beli part di Rakit & beli, upgrade bengkel |
 | W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | SELESAI | Panel Uji KIR: emisi Euro 4, lampu, rem, ban, kaca, bodi, rangka; status lulus/gagal dan tombol Tetap jalan (tes) |
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1152 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1178 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

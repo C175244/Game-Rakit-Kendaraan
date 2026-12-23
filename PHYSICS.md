@@ -418,3 +418,12 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Bengkel: dinding, lift, meja kerja, kotak alat, ban, rak; mobil mulai di
   dalam. Gurun: bukit pasir, kaktus, batu. Tropis: 30 pohon. Salju: 24 pinus.
   Gunung: empat gunung ber-collider. Bebatuan: 22 batu dan 8 genangan lumpur.
+
+## 28. Aerodinamika, tanjakan, dan pengereman
+- Massa jenis udara: 1,225 x exp(-tinggi/8500) x 288,15/(273,15+suhu).
+- Gaya angin = 0,5 x rho x Cd x A x v^2; downforce memakai Cl menggantikan Cd.
+- Kecepatan puncak dicari per 1 km/j sampai daya yang dibutuhkan melebihi
+  daya mesin (daya x 0,85).
+- Gaya tanjakan = m x g x sin(atan(kemiringan)).
+- Kemiringan maksimum = (traksi - rolling) / (m x g) x 100, dibatasi 150%.
+- Jarak rem = v x 0,3 detik + v^2 / (2 x mu x g).

@@ -90,6 +90,12 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Alat Uji
+Menu Alat Uji menghitung gaya angin, downforce, kecepatan puncak, kemampuan
+menanjak, dan jarak rem 100-0 untuk kendaraan terpilih. Slider mengubah
+kecepatan, kemiringan, beban, dan permukaan; hasil langsung tampil di dua
+grafik.
+
 ## Peta
 
 Peta uji: arena, kota, sirkuit, bengkel, padang pasir, hutan tropis, hutan

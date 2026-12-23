@@ -112,6 +112,12 @@ func _ready() -> void:
         _save("res://build/shot_engine_options.png")
     editor.queue_free()
     await get_tree().process_frame
+    var test_lab := TestLab.new()
+    get_tree().root.add_child(test_lab)
+    await _settle()
+    _save("res://build/shot_test_lab.png")
+    test_lab.queue_free()
+    await get_tree().process_frame
 
     GameState.blueprint = {}
     var build := BuildMode.new()

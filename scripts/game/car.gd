@@ -35,6 +35,8 @@ var ambient_c := 25.0
 var weather_id := "clear"
 var weather_grip := 1.0
 var surface_grip := 1.0
+var sim_depth := "full"
+var _deep_accum := 0.0
 var weather_cooling := 1.0
 var altitude_m := 150.0
 var air_factor := 1.0
@@ -237,6 +239,7 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     can_sleep = false
     engine_rpm = engine.idle_rpm()
     _last_pos = global_position
+    set_sim_depth(String(GameState.settings.get("sim_depth", "full")))
 
 
 func apply_weather(id: String) -> void:
@@ -257,6 +260,15 @@ func apply_weather(id: String) -> void:
     if ev != null:
         ev.ambient_c = ambient_c
     cabin_c = ambient_c
+
+
+func set_sim_depth(value: String) -> void:
+    sim_depth = "basic" if value == "basic" else "full"
+    _deep_accum = 0.0
+
+
+func deep_update_interval() -> float:
+    return 0.1 if sim_depth == "basic" else 0.0
 
 
 func apply_surface(grip: float) -> void:
@@ -1149,7 +1161,13 @@ func _physics_process(dt: float) -> void:
     _update_engine(dt)
     _apply_wheel_forces()
     _apply_steering(dt)
-    _update_thermal(dt)
+    if sim_depth == "basic":
+        _deep_accum += dt
+        if _deep_accum >= 0.1:
+            _update_thermal(_deep_accum)
+            _deep_accum = 0.0
+    else:
+        _update_thermal(dt)
     _update_engine_health(dt)
     var moved := global_position.distance_to(_last_pos)
     distance_m += moved

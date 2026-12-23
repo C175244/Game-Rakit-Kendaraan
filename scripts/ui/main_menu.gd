@@ -6,6 +6,7 @@ signal career_requested
 signal service_requested
 signal legal_requested
 signal engine_lab_requested
+signal test_lab_requested
 signal build_requested
 signal settings_requested
 signal help_requested
@@ -53,7 +54,7 @@ func _ready() -> void:
     add_child(center)
 
     var box := VBoxContainer.new()
-    box.add_theme_constant_override("separation", 6)
+    box.add_theme_constant_override("separation", 4)
     box.custom_minimum_size = Vector2(320.0, 0.0)
     center.add_child(box)
 
@@ -62,6 +63,7 @@ func _ready() -> void:
     _menu_button(box, GameState.t("menu_service"), service_requested)
     _menu_button(box, GameState.t("menu_legal"), legal_requested)
     _menu_button(box, GameState.t("menu_engine"), engine_lab_requested)
+    _menu_button(box, GameState.t("menu_test"), test_lab_requested)
     _menu_button(box, GameState.t("menu_build"), build_requested)
     _menu_button(box, GameState.t("menu_settings"), settings_requested)
     _menu_button(box, GameState.t("help"), help_requested)
@@ -80,9 +82,9 @@ func _ready() -> void:
 func _menu_button(parent: Node, text: String, sig: Signal) -> void:
     var button := Button.new()
     button.text = text
-    button.custom_minimum_size = Vector2(320.0, 48.0)
+    button.custom_minimum_size = Vector2(320.0, 44.0)
     button.focus_mode = Control.FOCUS_NONE
-    button.add_theme_font_size_override("font_size", 22)
+    button.add_theme_font_size_override("font_size", 20)
     var normal := StyleBoxFlat.new()
     normal.bg_color = Color(0.13, 0.17, 0.22, 0.95)
     normal.border_color = Color(0.35, 0.45, 0.56)
