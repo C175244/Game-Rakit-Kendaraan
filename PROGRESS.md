@@ -1,6 +1,6 @@
 # PROGRESS.md
 
-Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
+Diperbarui 23 Desember 2026 (sesi keempat, tahap 6 + karier).
 
 ## Ringkasan
 
