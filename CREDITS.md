@@ -25,10 +25,11 @@ diambil dari spesifikasi pabrikan yang umum dikutip untuk:
 - Toyota 2KD-FTV 2.5 (75 kW @ 3600 rpm, 260 Nm @ 1600 rpm)
 - Ford Coyote 5.0 V8 (324 kW @ 6500 rpm, 542 Nm @ 4250 rpm)
 
-Catatan penting: SPEC meminta pengecekan silang minimal dua sumber. Pada sesi
-ini kuota pencarian web habis, jadi angka di atas baru berasal dari satu
-kelompok sumber (spesifikasi pabrikan yang umum dikutip). Ini dicatat sebagai
-pekerjaan yang belum selesai.
+Catatan penting: SPEC meminta pengecekan silang minimal dua sumber. Angka
+mesin di atas masih berasal dari satu kelompok sumber (spesifikasi pabrikan
+yang umum dikutip). Cek silang dua sumber sudah dilakukan untuk massa jenis
+udara, rumus jarak rem, resistivitas tembaga, dan gravitasi; lihat
+`RESEARCH.md`. Angka mesin masih dicatat sebagai pekerjaan yang belum selesai.
 
 ## Aset buatan sendiri
 

@@ -2219,6 +2219,10 @@ func _test_wear_fatigue_rust_leaks() -> void:
     car.apply_impact(70.0)
     check(car.coolant_leak, "a 70 km/h impact starts a coolant leak")
     check(Array(car.state()["warnings"]).has("oil_leak"), "HUD warns about oil leak")
+    check(car._paint_meshes.size() >= 5, "body has hood, trunk, roof, and mirror panels")
+    check(car._body_mesh.get_child_count() >= 5, "body has bumpers, grille, and trim")
+    check(not car.wheel_nodes.is_empty() and car.wheel_nodes[0].get_child_count() >= 2,
+        "wheels have tire and alloy rim meshes")
     car.rust = 0.8
     car._apply_damage_visuals()
     var body_mat := car._body_mesh.material_override as StandardMaterial3D
@@ -2280,6 +2284,11 @@ func _test_wire_heat_connections() -> void:
         "all parts connected after two bolts")
     check(ConnectionSystem.validate(parts, second["connections"])["ok"],
         "connection validation passes for a complete frame")
+    var device := DeviceInfo.snapshot()
+    for key in ["os", "model", "cpu", "cores", "renderer", "screen", "fps", "physics_hz"]:
+        check(device.has(key), "device diagnostics include " + key)
+    check(String(device["screen"]).contains("x"), "device diagnostics report screen size")
+    check(not DeviceInfo.summary().is_empty(), "device summary is readable")
 
 
 func _test_tire_pacejka_schedule() -> void:

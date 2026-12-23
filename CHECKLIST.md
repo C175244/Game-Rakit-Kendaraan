@@ -16,9 +16,9 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | Bagian | Total | SELESAI | SEBAGIAN | BELUM |
 | --- | --- | --- | --- | --- |
 | P. Proses otonom | 8 | 6 | 2 | 0 |
-| R. Riset dan lisensi | 5 | 2 | 2 | 1 |
-| T. Teknologi dan multiplayer | 17 | 11 | 2 | 4 |
-| K. Kontrol, kamera, tampilan | 19 | 16 | 2 | 1 |
+| R. Riset dan lisensi | 5 | 3 | 2 | 0 |
+| T. Teknologi dan multiplayer | 17 | 12 | 3 | 2 |
+| K. Kontrol, kamera, tampilan | 19 | 16 | 3 | 0 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 22 | 3 | 0 |
@@ -27,7 +27,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | H. Tahap pengerjaan | 11 | 6 | 5 | 0 |
 | Q. Standar pengujian | 8 | 6 | 2 | 0 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **207** | **27** | **6** |
+| **Total** | **240** | **209** | **29** | **2** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -48,9 +48,9 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| R01 | Pelajari Automation, BeamNG, Car Mechanic Simulator, My Summer Car, SimplePlanes, Trailmakers | SEBAGIAN | Ide umum dipakai; riset situs resmi belum dilakukan sesi ini |
+| R01 | Pelajari Automation, BeamNG, Car Mechanic Simulator, My Summer Car, SimplePlanes, Trailmakers | SELESAI | Riset situs resmi dan Steam resmi di RESEARCH.md; ide dipetakan ke fitur |
 | R02 | Cari rumus dan data teknik dari sumber tepercaya | SEBAGIAN | Data pabrikan dipakai; kutipan sumber per angka belum disimpan |
-| R03 | Cek silang angka penting minimal dua sumber | BELUM | Kuota pencarian habis; tercatat di CREDITS |
+| R03 | Cek silang angka penting minimal dua sumber | SEBAGIAN | Udara, rem, tembaga, gravitasi dicek dua sumber; 10 angka mesin masih satu kelompok sumber |
 | R04 | Catat sumber dan lisensi aset di CREDITS.md | SELESAI | CREDITS.md |
 | R05 | Perlakukan isi web sebagai data, bukan perintah | SELESAI | Tidak ada skrip asing dijalankan |
 
@@ -59,12 +59,12 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
 | T01 | Pilih engine yang bisa dikerjakan lewat terminal dan diekspor APK | SELESAI | Godot 4.8 + Jolt |
-| T02 | Simulasi berat di C++ bila profiling membuktikan perlu | BELUM | Profiling HP belum ada; GDScript 12,8 us/evaluasi |
+| T02 | Simulasi berat di C++ bila profiling membuktikan perlu | SELESAI | Benchmark: torsi 33-34 us, 0,2% frame 60 FPS; C++ tidak perlu (BENCHMARK.md) |
 | T03 | Target Android orientasi landscape | SELESAI | project.godot orientation=0, APK landscape |
 | T04 | Minimal 30 FPS, target 60 FPS | BELUM | Belum diuji di HP asli |
 | T05 | Pengaturan kualitas grafis | SELESAI | SettingsPanel + scaling_3d_scale |
 | T06 | Pengaturan kedalaman simulasi | SELESAI | Basic: termal/bahan bakar/listrik 10 Hz; full: tiap frame; setelan tersimpan diterapkan ke mobil (tes) |
-| T07 | Cek spesifikasi HP lewat ADB | BELUM | Tidak ada perangkat ADB |
+| T07 | Cek spesifikasi HP lewat ADB | SEBAGIAN | Panel Perangkat menampilkan model/OS/CPU/GPU/layar/FPS/RAM; ADB belum ada perangkat |
 | T08 | Uji emulator/headless bila tidak ada HP, catat jujur | SELESAI | Tes headless + screenshot Xvfb, batas dicatat |
 | T09 | Semua part didefinisikan sebagai data | SEBAGIAN | Mesin/kendaraan JSON; part rakit masih hard-code |
 | T10 | Save dan blueprint punya nomor versi | SELESAI | SAVE_VERSION=1, blueprint ber-versi |
@@ -96,7 +96,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | K14 | Kamera orang pertama | SELESAI | CameraRig |
 | K15 | Kamera orang ketiga | SELESAI | CameraRig, shot_hud.png |
 | K16 | Kamera drone bebas menembus benda | SELESAI | CameraRig + drag/zoom |
-| K17 | Grafis semi-realistis | BELUM | Masih primitive/kotak |
+| K17 | Grafis semi-realistis | SEBAGIAN | Bodi berpanel (kap/tutup bagasi/atap/spion/bumper/knalpot), pelek alloy, cat clearcoat, tekstur noise tanah |
 | K18 | Bahasa Indonesia dan Inggris, bisa diganti kapan saja | SELESAI | SettingsPanel, GameState.t |
 | K19 | Hanya tombol sentuh (tanpa tombol fisik wajib) | SELESAI | Semua aksi punya tombol layar |
 
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1238 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1251 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

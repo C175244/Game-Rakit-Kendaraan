@@ -158,6 +158,20 @@ func _build_ground() -> void:
     var custom_map := not colors.has(map_name)
     mat.albedo_color = base.lerp(ground, 0.25 if custom_map else 0.55)
     mat.roughness = 0.95
+    var noise := FastNoiseLite.new()
+    noise.frequency = 0.09
+    noise.fractal_octaves = 3
+    var texture := NoiseTexture2D.new()
+    texture.width = 128
+    texture.height = 128
+    texture.seamless = true
+    texture.noise = noise
+    var ramp := Gradient.new()
+    ramp.set_color(0, Color(0.88, 0.88, 0.88))
+    ramp.set_color(1, Color(1.0, 1.0, 1.0))
+    texture.color_ramp = ramp
+    mat.albedo_texture = texture
+    mat.uv1_scale = Vector3(25.0, 25.0, 1.0)
     mesh_instance.material_override = mat
     body.add_child(mesh_instance)
     add_child(body)

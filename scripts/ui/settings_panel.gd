@@ -74,6 +74,14 @@ func _ready() -> void:
     _scale.value_changed.connect(_on_scale)
     _row(box, GameState.t("button_scale"), _scale)
 
+    var device := Label.new()
+    device.text = "%s: %s" % [GameState.t("device_info"), DeviceInfo.summary()]
+    device.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    device.custom_minimum_size = Vector2(460.0, 0.0)
+    device.add_theme_font_size_override("font_size", 13)
+    device.add_theme_color_override("font_color", Color(0.62, 0.78, 0.92))
+    box.add_child(device)
+
     _vehicle = OptionButton.new()
     var ids := PartDB.vehicle_ids()
     ids.sort()

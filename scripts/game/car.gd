@@ -123,6 +123,7 @@ const IMPACT_MIN_DROP := 5.0
 
 var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
+var _paint_meshes: Array[MeshInstance3D] = []
 var _horn_player: AudioStreamPlayer3D
 var _headlights: Array[SpotLight3D] = []
 var _lamps: Array[Dictionary] = []
@@ -595,10 +596,11 @@ func _apply_damage_visuals() -> void:
         _body_mesh.rotation.z = body_damage * 0.05
         _body_mesh.rotation.x = body_damage * 0.03 + chassis_damage * 0.02
         _body_mesh.position.y = _body_base_y - body_damage * 0.05
-        var body_mat := _body_mesh.material_override as StandardMaterial3D
-        if body_mat != null:
-            body_mat.albedo_color = paint_color().lerp(
-                Color(0.32, 0.18, 0.14), maxf(body_damage, rust * 0.55))
+        for paint_mesh in _paint_meshes:
+            var body_mat := paint_mesh.material_override as StandardMaterial3D
+            if body_mat != null:
+                body_mat.albedo_color = paint_color().lerp(
+                    Color(0.32, 0.18, 0.14), maxf(body_damage, rust * 0.55))
     if _cabin_mesh != null:
         _cabin_mesh.rotation.z = -glass_damage * 0.04
         var glass_mat := _cabin_mesh.material_override as StandardMaterial3D
@@ -747,16 +749,22 @@ func _build_body() -> void:
     var mesh_instance := MeshInstance3D.new()
     var mesh := BoxMesh.new()
     var track := float(dims.get("track", 1.52))
-    mesh.size = Vector3(minf(size.x, track * 0.78), size.y * 0.9, size.z)
+    var body_w := minf(size.x, track * 0.78)
+    mesh.size = Vector3(body_w, size.y * 0.56, size.z)
     mesh_instance.mesh = mesh
     var mat := StandardMaterial3D.new()
     mat.albedo_color = paint_color()
     mat.metallic = 0.35
-    mat.roughness = 0.45
+    mat.roughness = 0.35
+    mat.clearcoat_enabled = true
+    mat.clearcoat = 0.45
+    mat.clearcoat_roughness = 0.18
     mesh_instance.material_override = mat
-    mesh_instance.position = Vector3(0.0, size.y * 0.32, 0.0)
+    mesh_instance.position = Vector3(0.0, size.y * 0.28, 0.0)
     add_child(mesh_instance)
     _body_mesh = mesh_instance
+    _paint_meshes = [mesh_instance]
+    _build_body_details(size, body_w, track)
 
     var cabin := MeshInstance3D.new()
     var cabin_mesh := BoxMesh.new()
@@ -771,6 +779,81 @@ func _build_body() -> void:
     cabin.position = Vector3(0.0, size.y * 0.62, -size.z * 0.05)
     add_child(cabin)
     _cabin_mesh = cabin
+
+
+func _build_body_details(size: Vector3, body_w: float, track: float) -> void:
+    var body_l := size.z
+    var body_h := size.y * 0.56
+    _paint_part(Vector3(body_w * 0.96, body_h * 0.30, body_l * 0.28),
+        Vector3(0.0, body_h * 0.38, -body_l * 0.30))
+    _paint_part(Vector3(body_w * 0.94, body_h * 0.26, body_l * 0.24),
+        Vector3(0.0, body_h * 0.34, body_l * 0.32))
+    _paint_part(Vector3(body_w * 0.72, body_h * 0.10, body_l * 0.34),
+        Vector3(0.0, body_h * 0.82, body_l * 0.02))
+    _paint_part(Vector3(body_w * 0.52, body_h * 0.16, body_l * 0.20),
+        Vector3(0.0, body_h * 0.55, -body_l * 0.34))
+    var dark := Color(0.10, 0.11, 0.12)
+    _body_detail(Vector3(body_w * 1.02, body_h * 0.18, 0.10),
+        Vector3(0.0, body_h * -0.20, -body_l * 0.50), dark)
+    _body_detail(Vector3(body_w * 1.02, body_h * 0.18, 0.10),
+        Vector3(0.0, body_h * -0.20, body_l * 0.50), dark)
+    _body_detail(Vector3(body_w * 0.48, body_h * 0.18, 0.04),
+        Vector3(0.0, body_h * 0.16, -body_l * 0.508), Color(0.16, 0.17, 0.18))
+    for side in [-1.0, 1.0]:
+        _body_detail(Vector3(0.06, body_h * 0.14, body_l * 0.48),
+            Vector3(side * body_w * 0.50, body_h * -0.28, 0.0), dark)
+        _paint_part(Vector3(0.14, body_h * 0.10, 0.07),
+            Vector3(side * body_w * 0.54, body_h * 0.48, -body_l * 0.10))
+        _body_detail(Vector3(0.05, body_h * 0.12, 0.24),
+            Vector3(side * body_w * 0.50, body_h * 0.10, body_l * 0.28), dark)
+    var exhaust := MeshInstance3D.new()
+    var pipe := CylinderMesh.new()
+    pipe.top_radius = 0.045
+    pipe.bottom_radius = 0.05
+    pipe.height = 0.18
+    pipe.radial_segments = 10
+    exhaust.mesh = pipe
+    exhaust.rotation.x = PI / 2.0
+    exhaust.position = Vector3(body_w * 0.22, body_h * -0.32, body_l * 0.52)
+    var pipe_mat := StandardMaterial3D.new()
+    pipe_mat.albedo_color = Color(0.55, 0.57, 0.60)
+    pipe_mat.metallic = 0.85
+    pipe_mat.roughness = 0.25
+    exhaust.material_override = pipe_mat
+    _body_mesh.add_child(exhaust)
+
+
+func _paint_part(part_size: Vector3, pos: Vector3) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = part_size
+    node.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = paint_color()
+    mat.metallic = 0.35
+    mat.roughness = 0.32
+    mat.clearcoat_enabled = true
+    mat.clearcoat = 0.45
+    mat.clearcoat_roughness = 0.18
+    node.material_override = mat
+    node.position = pos
+    _body_mesh.add_child(node)
+    _paint_meshes.append(node)
+    return node
+
+
+func _body_detail(part_size: Vector3, pos: Vector3, color: Color) -> void:
+    var node := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = part_size
+    node.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.metallic = 0.25
+    mat.roughness = 0.55
+    node.material_override = mat
+    node.position = pos
+    _body_mesh.add_child(node)
 
 
 func _build_fire_visual() -> void:
@@ -993,6 +1076,20 @@ func _add_wheel_mesh(wheel: VehicleWheel3D, radius: float, width: float) -> void
     mat.roughness = 0.9
     mesh_instance.material_override = mat
     wheel.add_child(mesh_instance)
+    var rim := MeshInstance3D.new()
+    var rim_mesh := CylinderMesh.new()
+    rim_mesh.top_radius = radius * 0.56
+    rim_mesh.bottom_radius = radius * 0.56
+    rim_mesh.height = width * 1.18
+    rim_mesh.radial_segments = 12
+    rim.mesh = rim_mesh
+    rim.rotation = Vector3(0.0, 0.0, PI / 2.0)
+    var rim_mat := StandardMaterial3D.new()
+    rim_mat.albedo_color = Color(0.62, 0.64, 0.67)
+    rim_mat.metallic = 0.9
+    rim_mat.roughness = 0.25
+    rim.material_override = rim_mat
+    wheel.add_child(rim)
 
 
 func _build_lights() -> void:

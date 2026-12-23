@@ -90,6 +90,11 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Riset dan performa
+Riset game pembanding, sumber resmi, dan cek silang angka ada di
+`RESEARCH.md`. Hasil profiling dan alasan belum memakai C++ ada di
+`BENCHMARK.md`.
+
 ## Keausan dan servis
 Mesin, oli, rem, ban, rangka, dan panel aus seiring jarak dan cuaca. Panel
 bisa berkarat. Bocor oli dan coolant muncul setelah benturan. Servis

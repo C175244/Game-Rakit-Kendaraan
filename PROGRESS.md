@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-207 SELESAI, 27 SEBAGIAN, 6 BELUM.
+209 SELESAI, 29 SEBAGIAN, 2 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -89,8 +89,8 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Lokasi APK dan cara memasang
 
-- APK: `build/RakitKendaraan.apk` (27,7 MB, arm64-v8a, Android 7.0+), commit
-  karier.
+- APK: `build/RakitKendaraan.apk` (27,9 MB, arm64-v8a, Android 7.0+),
+  md5 `9aa37a021e5114ce845d5d8f810a8f61`, tanda tangan terverifikasi.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -98,7 +98,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1238 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1251 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -287,11 +287,11 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1238 lulus.
+- Tes: 1251 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Fisika, keausan, kerusakan/servis, dan konektivitas selesai. Sisa 6 item terkait HP, grafis, multiplayer, dan riset sumber.
+1. Riset resmi, benchmark performa, panel perangkat, dan grafis bodi selesai. Sisa T04 (FPS HP) dan T17 (multiplayer); keduanya butuh perangkat/jaringan nyata.
 2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.
