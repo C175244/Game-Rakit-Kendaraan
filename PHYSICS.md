@@ -335,3 +335,15 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Caster menambah self-centering dan feedback setir.
 - Ackermann 0% membuat roda depan paralel; 100% memakai sudut Ackermann penuh.
 - Scrub radius menambah feedback dan drag. Semua nilai disimpan di blueprint.
+
+## 19. Bentuk bebas (vertex, ekstrusi, lengkung)
+- Vertex: delapan titik kotak, tiap titik bisa diubah X/Y/Z. Massa memakai volume
+  bounding box x faktor isi 0,62 dan densitas material.
+- Ekstrusi: profil trapesium (lebar bawah, lebar atas dari taper, tinggi) ditarik
+  sepanjang kedalaman. Faktor isi 0,80.
+- Lengkung: profil elips dengan 4-32 segmen, ditarik sepanjang kedalaman. Faktor
+  isi 0,70.
+- Mesh dibuat dengan SurfaceTool dan normal datar; material double-sided agar
+  bentuk non-konveks tetap terlihat.
+- Massa, kekuatan, dan pusat massa part mengikuti ukuran mesh. Batas: belum ada
+  tabrakan per bentuk dan belum ada UV.

@@ -22,6 +22,16 @@ var toe_deg := 0.05
 var caster_deg := 3.0
 var scrub_radius_m := 0.03
 var ackermann_pct := 0.60
+var _shape_working: Dictionary = {}
+var _shape_mode: OptionButton
+var _shape_vertex: OptionButton
+var _shape_vertex_box: VBoxContainer
+var _shape_add: Button
+var _shape_apply: Button
+var _shape_sliders: Dictionary = {}
+var _shape_labels: Dictionary = {}
+var _shape_vsliders: Dictionary = {}
+var _shape_vlabels: Dictionary = {}
 var rim_inch := 0.0
 
 var _undo: Array = []
@@ -452,6 +462,42 @@ func _build_ui() -> void:
     ackermann_slider.value_changed.connect(func(value: float): ackermann_pct = value; _refresh())
     _susp_info = _label("")
     _props.add_child(_susp_info)
+
+    _props.add_child(HSeparator.new())
+    var shape_title := Label.new()
+    shape_title.text = GameState.t("shape_free")
+    shape_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(shape_title)
+    _shape_add = Button.new()
+    _shape_add.text = GameState.t("shape_add")
+    _shape_add.pressed.connect(_add_shape_part)
+    _props.add_child(_shape_add)
+    _shape_mode = OptionButton.new()
+    for mode in ShapeSystem.MODES:
+        _shape_mode.add_item(ShapeSystem.mode_name(mode))
+        _shape_mode.set_item_metadata(_shape_mode.item_count - 1, mode)
+    _shape_mode.item_selected.connect(_on_shape_mode)
+    _props.add_child(_shape_mode)
+    _shape_slider(_props, "width_m", GameState.t("shape_width"), 0.05, 6.0, 0.05)
+    _shape_slider(_props, "height_m", GameState.t("shape_height"), 0.02, 3.0, 0.02)
+    _shape_slider(_props, "depth_m", GameState.t("shape_depth"), 0.05, 6.0, 0.05)
+    _shape_slider(_props, "taper", GameState.t("shape_taper"), 0.0, 1.5, 0.05)
+    _shape_slider(_props, "curve", GameState.t("shape_curve"), 0.0, 1.0, 0.05)
+    _shape_slider(_props, "segments", GameState.t("shape_segments"), 4.0, 32.0, 1.0)
+    _shape_vertex_box = VBoxContainer.new()
+    _shape_vertex_box.add_theme_constant_override("separation", 2)
+    _shape_vertex = OptionButton.new()
+    for i in 8:
+        _shape_vertex.add_item("Vertex %d" % i)
+    _shape_vertex.item_selected.connect(_on_shape_vertex_selected)
+    _shape_vertex_box.add_child(_shape_vertex)
+    for axis in ["x", "y", "z"]:
+        _shape_vslider(_shape_vertex_box, axis)
+    _props.add_child(_shape_vertex_box)
+    _shape_apply = Button.new()
+    _shape_apply.text = GameState.t("shape_apply")
+    _shape_apply.pressed.connect(_apply_shape)
+    _props.add_child(_shape_apply)
 
     _props.add_child(HSeparator.new())
     var elec_title := Label.new()
@@ -1239,6 +1285,186 @@ func _dim_sliders_value(key: String, value: float) -> void:
         slider.set_value_no_signal(value)
 
 
+func _shape_slider(parent: Node, key: String, text: String, minimum: float,
+        maximum: float, step: float) -> HSlider:
+    var row := VBoxContainer.new()
+    row.add_theme_constant_override("separation", 0)
+    var label := _label("%s: %.2f" % [text, minimum])
+    row.add_child(label)
+    var slider := HSlider.new()
+    slider.min_value = minimum
+    slider.max_value = maximum
+    slider.step = step
+    slider.custom_minimum_size = Vector2(300.0, 22.0)
+    slider.value_changed.connect(func(value: float):
+        if _shape_working.is_empty():
+            return
+        _on_shape_value(key, value, text))
+    row.add_child(slider)
+    parent.add_child(row)
+    _shape_sliders[key] = slider
+    _shape_labels[key] = label
+    return slider
+
+
+func _on_shape_value(key: String, value: float, text: String) -> void:
+    _shape_working = ShapeSystem.resize(_shape_working, key, value)
+    _shape_labels[key].text = "%s: %.2f" % [text, value]
+    _set_shape_vertex_values()
+
+
+func _set_shape_vertex_values() -> void:
+    var vertices: Array = _shape_working.get("vertices", [])
+    var index := _shape_vertex.selected
+    if index < 0 or index >= vertices.size():
+        return
+    var vertex: Array = vertices[index]
+    for axis in ["x", "y", "z"]:
+        var slider: HSlider = _shape_vsliders[axis]
+        var value := float(vertex[{"x": 0, "y": 1, "z": 2}.get(axis, 0)])
+        slider.set_value_no_signal(value)
+        _shape_vlabels[axis].text = "Vertex %s: %.2f" % [axis.to_upper(), value]
+
+
+func _shape_vslider(parent: Node, axis: String) -> HSlider:
+    var row := VBoxContainer.new()
+    row.add_theme_constant_override("separation", 0)
+    var label := _label("Vertex %s: 0.00" % axis.to_upper())
+    row.add_child(label)
+    var slider := HSlider.new()
+    slider.min_value = -3.0 if axis != "y" else -1.5
+    slider.max_value = 3.0 if axis != "y" else 1.5
+    slider.step = 0.01
+    slider.custom_minimum_size = Vector2(300.0, 22.0)
+    slider.value_changed.connect(func(value: float):
+        _on_shape_vertex_value(axis, value))
+    row.add_child(slider)
+    parent.add_child(row)
+    _shape_vsliders[axis] = slider
+    _shape_vlabels[axis] = label
+    return slider
+
+
+func _on_shape_vertex_value(axis: String, value: float) -> void:
+    if _shape_working.is_empty() or _shape_vertex.selected < 0:
+        return
+    var vertices: Array = _shape_working.get("vertices", [])
+    var index := _shape_vertex.selected
+    if index < 0 or index >= vertices.size():
+        return
+    var vertex: Array = vertices[index]
+    var slot := {"x": 0, "y": 1, "z": 2}.get(axis, 0)
+    if vertex.size() < 3:
+        return
+    vertex[slot] = value
+    _shape_working["vertices"] = vertices
+    _shape_vlabels[axis].text = "Vertex %s: %.2f" % [axis.to_upper(), value]
+
+
+func _on_shape_vertex_selected(_index: int) -> void:
+    _set_shape_vertex_values()
+
+
+func _on_shape_mode(_index: int) -> void:
+    if _shape_working.is_empty():
+        return
+    _shape_working["mode"] = String(_shape_mode.get_item_metadata(_shape_mode.selected))
+    _shape_vertex_box.visible = String(_shape_working["mode"]) == "vertex"
+
+
+func _sync_shape_visibility() -> void:
+    if _shape_vertex_box == null:
+        return
+    _shape_vertex_box.visible = String(_shape_working.get("mode", "vertex")) == "vertex"
+
+
+func _sync_shape_ui(part: Dictionary) -> void:
+    var is_custom := String(part.get("type", "")) == "custom_shape" and part.has("shape")
+    if _shape_mode == null:
+        return
+    _shape_add.disabled = false
+    _shape_mode.disabled = not is_custom
+    _shape_apply.disabled = not is_custom
+    for key in _shape_sliders:
+        (_shape_sliders[key] as HSlider).editable = is_custom
+    for key in _shape_vsliders:
+        (_shape_vsliders[key] as HSlider).editable = is_custom
+    _shape_vertex.disabled = not is_custom
+    if not is_custom:
+        _shape_vertex_box.visible = false
+        return
+    var shape := ShapeSystem.normalize(part["shape"])
+    _shape_working = shape.duplicate(true)
+    for i in _shape_mode.item_count:
+        if String(_shape_mode.get_item_metadata(i)) == String(shape["mode"]):
+            _shape_mode.select(i)
+    for key in ["width_m", "height_m", "depth_m", "taper", "curve", "segments"]:
+        var slider: HSlider = _shape_sliders[key]
+        var value := float(shape.get(key, 0.0))
+        slider.set_value_no_signal(value)
+        _shape_labels[key].text = "%s: %.2f" % [String(_shape_labels[key].text).get_slice(":", 0), value]
+    var vertices: Array = shape["vertices"]
+    _shape_vertex.select(0)
+    _on_shape_vertex_selected(0)
+    _sync_shape_visibility()
+
+
+func _add_shape_part() -> void:
+    var index := add_custom_part(ShapeSystem.default_shape())
+    if index >= 0:
+        select_part(index)
+
+
+func add_custom_part(shape: Dictionary) -> int:
+    var data := ShapeSystem.rebuild(shape)
+    var size := ShapeSystem.size(data)
+    var entry := PartDB.part_entry("custom_shape")
+    var material_id := String(entry.get("material", "steel_mild"))
+    var density := float(PartDB.materials.get(material_id, {}).get("density_kg_m3", 7850.0))
+    var mass := ShapeSystem.mass(data, density)
+    if not take_material(material_id, mass):
+        _info.text = GameState.t("stock_empty")
+        return -1
+    _add_part_node({
+        "id": "part_%d_%d" % [Time.get_ticks_usec(), parts.size()],
+        "type": "custom_shape",
+        "material": material_id,
+        "profile": "box",
+        "dims": [size.z, size.x, size.y],
+        "thickness_m": 0.004,
+        "shape": data,
+        "torque_nm": 0.0,
+        "pos": [0.0, 0.0, 0.0],
+        "rot_y": 0.0,
+        "fabrication": {},
+    })
+    _refresh()
+    return parts.size() - 1
+
+
+func _apply_shape() -> void:
+    var part := _selected_part()
+    if part.is_empty() or String(part.get("type", "")) != "custom_shape":
+        return
+    var data := ShapeSystem.rebuild(_shape_working)
+    var size := ShapeSystem.size(data)
+    var material_id := String(part.get("material", "steel_mild"))
+    var density := float(PartDB.materials.get(material_id, {}).get("density_kg_m3", 7850.0))
+    var old_mass := float(PartDB.resolve_part(part).get("mass_kg", 0.0))
+    var new_mass := ShapeSystem.mass(data, density)
+    if new_mass > old_mass and not take_material(material_id, new_mass - old_mass):
+        _info.text = GameState.t("stock_empty")
+        return
+    if new_mass < old_mass:
+        add_material(material_id, old_mass - new_mass)
+    part["shape"] = data
+    part["dims"] = [size.z, size.x, size.y]
+    _refresh_part(_selected)
+    _shape_working = data.duplicate(true)
+    _sync_shape_ui(part)
+    _refresh()
+
+
 func _sync_suspension_labels() -> void:
     _dim_labels["spring"].text = "%s: %.0f" % [GameState.t("spring_rate"), _spring_slider.value]
     _dim_labels["damper"].text = "%s: %.0f" % [GameState.t("damper"), _damper_slider.value]
@@ -1342,8 +1568,15 @@ func _refresh_part(index: int) -> void:
     var node: MeshInstance3D = part.get("node")
     if node == null:
         return
-    var mesh := node.mesh as BoxMesh
-    mesh.size = resolved["size"]
+    var custom := part.has("shape") and not Dictionary(part.get("shape", {})).is_empty()
+    if custom:
+        node.mesh = ShapeSystem.mesh(part["shape"])
+    else:
+        var box := node.mesh as BoxMesh
+        if box == null:
+            box = BoxMesh.new()
+            node.mesh = box
+        box.size = resolved["size"]
     var pos: Array = part.get("pos", [0.0, 0.0, 0.0])
     var size: Vector3 = resolved["size"]
     node.position = Vector3(float(pos[0]), float(pos[1]) + size.y * 0.5, float(pos[2]))
@@ -1358,6 +1591,8 @@ func _refresh_part(index: int) -> void:
     mat.albedo_color = color
     mat.metallic = 0.4
     mat.roughness = 0.55
+    if custom:
+        mat.cull_mode = BaseMaterial3D.CULL_DISABLED
     node.material_override = mat
 
 
@@ -1414,6 +1649,7 @@ func _update_com_line() -> void:
 func _sync_properties() -> void:
     var part := _selected_part()
     var has_part := not part.is_empty()
+    _sync_shape_ui(part)
     for control in [_material_option, _profile_option]:
         control.disabled = not has_part
     for key in _dim_sliders.keys():
@@ -1820,7 +2056,7 @@ func _push_undo() -> void:
 func _snapshot() -> Array:
     var copy: Array = []
     for part in parts:
-        copy.append({
+        var copy_part := {
             "fabrication": part.get("fabrication", {}),
             "id": part.get("id", "part_%d" % Time.get_ticks_usec()),
             "type": part.get("type"),
@@ -1832,7 +2068,10 @@ func _snapshot() -> Array:
             "weld": part.get("weld", {}),
             "pos": part.get("pos"),
             "rot_y": part.get("rot_y", 0.0),
-        })
+        }
+        if part.has("shape") and not Dictionary(part.get("shape", {})).is_empty():
+            copy_part["shape"] = part["shape"].duplicate(true)
+        copy.append(copy_part)
     return copy
 
 

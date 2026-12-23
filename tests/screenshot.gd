@@ -145,7 +145,24 @@ func _ready() -> void:
         props_scroll.scroll_vertical = 760
         await _settle()
         _save("res://build/shot_suspension_geometry.png")
-        props_scroll.scroll_vertical = 0
+    build.add_material("steel_mild", 5000.0)
+    var shape_index := build.add_custom_part(ShapeSystem.default_shape())
+    if shape_index >= 0:
+        build.parts[shape_index]["pos"] = [1.4, 0.0, 1.2]
+        build.select_part(shape_index)
+        build._shape_working["mode"] = "curve"
+        build._shape_working["width_m"] = 0.9
+        build._shape_working["height_m"] = 0.5
+        build._shape_working["depth_m"] = 0.8
+        build._shape_working["curve"] = 1.0
+        build._shape_working["segments"] = 16
+        build._apply_shape()
+        if props_scroll != null:
+            props_scroll.scroll_vertical = 1250
+        await _settle()
+        _save("res://build/shot_freeform.png")
+        if props_scroll != null:
+            props_scroll.scroll_vertical = 0
     build.select_part(6)
     build._open_fabrication()
     await _settle()

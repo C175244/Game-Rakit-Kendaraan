@@ -40,6 +40,7 @@ func _ready() -> void:
     _test_interior_camper()
     _test_livery_stickers()
     _test_suspension_geometry()
+    _test_freeform_shapes()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1589,6 +1590,86 @@ func _test_suspension_geometry() -> void:
         "zero Ackermann keeps wheels parallel")
     zero_car.free()
     car.free()
+
+
+func _test_freeform_shapes() -> void:
+    print("-- freeform shape editor: vertices, extrusion, curves, save, drive")
+    var shape := ShapeSystem.default_shape()
+    check(Array(shape["vertices"]).size() == 8, "default shape has 8 vertices")
+    var box_size := ShapeSystem.size(shape)
+    check(box_size.x > 0.0 and box_size.y > 0.0 and box_size.z > 0.0,
+        "default shape has a size")
+    check(ShapeSystem.volume(shape) > 0.0, "default shape has volume")
+
+    shape["vertices"][4][1] = 0.9
+    var edited := ShapeSystem.rebuild(shape)
+    check(ShapeSystem.size(edited).y > box_size.y, "edited vertex changes the bounds")
+
+    var extrude := ShapeSystem.default_shape()
+    extrude["mode"] = "extrude"
+    extrude["width_m"] = 1.0
+    extrude["height_m"] = 0.6
+    extrude["depth_m"] = 0.9
+    extrude["taper"] = 0.5
+    extrude = ShapeSystem.rebuild(extrude)
+    check(Array(extrude["vertices"]).size() == 8, "extrusion has 8 vertices")
+    var ext_size := ShapeSystem.size(extrude)
+    check_near(ext_size.z, 0.9, 0.001, "extrusion depth is applied")
+    check(absf(float(extrude["vertices"][2][0])) < absf(float(extrude["vertices"][1][0])),
+        "taper narrows the top of the extrusion")
+
+    var curve := ShapeSystem.default_shape()
+    curve["mode"] = "curve"
+    curve["segments"] = 16
+    curve["curve"] = 1.0
+    curve["depth_m"] = 0.5
+    curve = ShapeSystem.rebuild(curve)
+    check(Array(curve["vertices"]).size() == 32, "curve uses its segment count")
+    var mesh := ShapeSystem.mesh(curve)
+    check(mesh != null and mesh.get_surface_count() == 1, "curve builds one mesh surface")
+    var density := float(PartDB.materials["steel_mild"]["density_kg_m3"])
+    var resolved := PartPhysics.resolve({"type": "custom_shape", "shape": curve,
+        "material": "steel_mild"}, PartDB.catalog, PartDB.materials)
+    check_near(float(resolved["mass_kg"]), ShapeSystem.mass(curve, density), 0.01,
+        "custom part mass follows its shape")
+    check_near(float(resolved["size"].z), 0.5, 0.01, "custom part keeps its depth")
+
+    GameState.blueprint = {}
+    var build := BuildMode.new()
+    get_tree().root.add_child(build)
+    var index := build.add_custom_part(ShapeSystem.default_shape())
+    check(index >= 0 and build.parts.size() == 1, "freeform part is added to the build")
+    build.select_part(index)
+    build.add_material("steel_mild", 10000.0)
+    check(String(build._shape_working.get("mode", "")) == "vertex",
+        "shape panel loads the selected part")
+    build._shape_working["mode"] = "extrude"
+    build._shape_working["width_m"] = 1.4
+    build._shape_working["height_m"] = 0.7
+    build._shape_working["depth_m"] = 1.1
+    build._shape_working["taper"] = 0.6
+    build._apply_shape()
+    var changed: Dictionary = build.parts[index]
+    check(String(changed.get("shape", {}).get("mode", "")) == "extrude",
+        "apply changes the part to extrusion")
+    check_near(float(changed.get("dims", [0, 0, 0])[2]), 0.7, 0.01,
+        "apply updates part dimensions")
+    var bp := build.blueprint()
+    check(Array(bp.get("parts", [])).size() == 1, "freeform part is in the blueprint")
+    check(bp.get("parts", [])[0].has("shape"), "blueprint saves the shape")
+    build.free()
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    get_tree().root.add_child(car)
+    car.setup(vehicle, engine_data, bp)
+    check(car._all_parts.size() == 1, "car builds the freeform part")
+    var custom_node = car._all_parts[0].get("node") if car._all_parts.size() > 0 else null
+    check(custom_node != null and custom_node.mesh is ArrayMesh,
+        "freeform part uses the generated mesh")
+    car.free()
+    GameState.blueprint = {}
 
 
 func _test_help() -> void:

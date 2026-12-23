@@ -435,6 +435,24 @@
       ],
       "thickness_m": 0.002,
       "color": "#8f99a3"
+    },
+    "custom_shape": {
+      "name": "Bentuk bebas",
+      "category": "body",
+      "profile": "box",
+      "material": "steel_mild",
+      "dims": [
+        1.2,
+        0.5,
+        0.8
+      ],
+      "thickness_m": 0.004,
+      "color": "#9aa3ad",
+      "bolts": {
+        "count": 4,
+        "size": "M8",
+        "grade": "8.8"
+      }
     }
   }
 }

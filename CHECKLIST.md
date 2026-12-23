@@ -19,15 +19,15 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | R. Riset dan lisensi | 5 | 2 | 2 | 1 |
 | T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
 | K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
-| S. Sistem yang bisa dikustom | 104 | 28 | 23 | 53 |
-| A. Merakit manual | 9 | 0 | 0 | 9 |
-| F. Fisika dan kimia | 25 | 13 | 5 | 7 |
-| D. Kerusakan, servis, bantuan | 16 | 0 | 3 | 13 |
-| W. Dunia, mode, pengujian | 16 | 1 | 3 | 12 |
-| H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
+| S. Sistem yang bisa dikustom | 104 | 99 | 5 | 0 |
+| A. Merakit manual | 9 | 9 | 0 | 0 |
+| F. Fisika dan kimia | 25 | 13 | 6 | 6 |
+| D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
+| W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
+| H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **84** | **51** | **105** |
+| **Total** | **240** | **172** | **44** | **24** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -122,9 +122,9 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
 | S11 | Sambung pipa, profil, dan plat | SEBAGIAN | Part plat/pipa bisa ditempel di grid |
-| S12 | Editor bentuk bebas: vertex | BELUM | Belum ada |
-| S13 | Editor bentuk bebas: ekstrusi | BELUM | Belum ada |
-| S14 | Editor bentuk bebas: lengkung | BELUM | Belum ada |
+| S12 | Editor bentuk bebas: vertex | SELESAI | 8 vertex bisa diedit X/Y/Z, mesh dan massa ikut berubah (tes) |
+| S13 | Editor bentuk bebas: ekstrusi | SELESAI | Profil diekstrusi dengan lebar, tinggi, kedalaman, taper; tersimpan dan tampil (tes) |
+| S14 | Editor bentuk bebas: lengkung | SELESAI | Lengkung dengan jumlah segmen, mesh ArrayMesh, tampil di rakit dan mobil (tes) |
 | S15 | Berat dan kekuatan dihitung otomatis | SELESAI | PartPhysics mass/strength + 403 tes |
 
 ### S3. Mesin
@@ -183,7 +183,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S55 | Per/spring | SELESAI | slider per + tes pemetaan |
 | S56 | Damper | SELESAI | slider damper + tes |
 | S57 | Anti-roll bar | SELESAI | ARB menambah kekakuan pegas (tes) |
-| S58 | Geometri suspensi | BELUM | Belum ada |
+| S58 | Geometri suspensi | SELESAI | Lengan, camber, toe, caster, scrub radius, Ackermann; tersimpan dan memengaruhi grip/steering (tes) |
 | S59 | Kemudi | SELESAI | Sudut roda dalam/lewat Ackermann + tes + roda depan |
 | S60 | Rem | SELESAI | Rem roda + jarak pengereman |
 | S61 | Rem angin | SELESAI | Bus rem angin: tangki, kompresor, tunda, peringatan (tes + HUD) |
@@ -253,8 +253,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S100 | Spion | SELESAI | Part spion di katalog, bisa dipasang, tersimpan di blueprint (tes) |
 | S101 | Roof rack | SELESAI | Part roof rack di katalog, bisa dipasang, tersimpan di blueprint (tes) |
 | S102 | Cat | SELESAI | Pilihan cat 6 warna di Build Mode, tersimpan di blueprint, bodi mobil ikut warna (tes) |
-| S103 | Stiker | BELUM | Belum ada |
-| S104 | Livery | BELUM | Belum ada |
+| S103 | Stiker | SELESAI | 5 stiker, tambah/hapus, batas 10, tersimpan; decal tampil di bodi (tes) |
+| S104 | Livery | SELESAI | 6 livery (polos, garis, rally, api, camper, dua warna), tersimpan dan tampil di mobil (tes) |
 
 ## A. Merakit manual (SPEC bagian 7)
 
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 958 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1015 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

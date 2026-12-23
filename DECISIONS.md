@@ -345,3 +345,9 @@ sebagai faktor grip/kestabilan/self-centering, bukan simulasi kinematika titik
 pangsi penuh. Alasan: Godot VehicleWheel3D tidak punya geometri arm; faktor ini
 memberi perbedaan perilaku yang terasa dan teruji. Batas: belum ada bump steer
 per roda, perubahan camber saat roll, atau visual arm yang bergerak.
+
+## 46. Bentuk bebas memakai mesh hasil generate, bukan model eksternal
+Keputusan: vertex, ekstrusi, dan lengkung dihasilkan dari data di blueprint.
+Alasan: pemilik tidak perlu impor model 3D dan semua bentuk bisa disimpan,
+di-undo, serta dihitung massanya. Batas: hanya 8 vertex untuk mode vertex, belum
+ada lubang, subdivision, tabrakan khusus, atau tekstur UV.

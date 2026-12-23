@@ -572,13 +572,19 @@ func _build_blueprint_parts() -> void:
         var resolved := PartDB.resolve_part(part)
         var size: Vector3 = resolved.get("size", Vector3.ONE)
         var mesh_instance := MeshInstance3D.new()
-        var box := BoxMesh.new()
-        box.size = size
-        mesh_instance.mesh = box
+        var custom := part.has("shape") and not Dictionary(part.get("shape", {})).is_empty()
+        if custom:
+            mesh_instance.mesh = ShapeSystem.mesh(part["shape"])
+        else:
+            var box := BoxMesh.new()
+            box.size = size
+            mesh_instance.mesh = box
         var mat := StandardMaterial3D.new()
         mat.albedo_color = Color(String(resolved.get("color", "#8a8f96")))
         mat.metallic = 0.45
         mat.roughness = 0.5
+        if custom:
+            mat.cull_mode = BaseMaterial3D.CULL_DISABLED
         mesh_instance.material_override = mat
         var pos: Array = part.get("pos", [0.0, 0.0, 0.0])
         mesh_instance.position = Vector3(

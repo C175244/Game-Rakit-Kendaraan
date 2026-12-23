@@ -86,11 +86,18 @@ static func resolve(part: Dictionary, catalog: Dictionary, materials: Dictionary
     var cost_per_kg := maxf(0.0, _finite(float(material.get("cost_per_kg", 2.0)), 2.0))
     var mass := volume_m3(profile, dims, thickness) * density
     var strength := section_modulus_m3(profile, dims, thickness) * yield_mpa * 1.0e6
+    var resolved_size := Vector3(dims.y, dims.z, dims.x)
+    if part.has("shape") and not Dictionary(part.get("shape", {})).is_empty():
+        var shape := ShapeSystem.normalize(part["shape"])
+        resolved_size = ShapeSystem.size(shape)
+        mass = ShapeSystem.mass(shape, density)
+        strength = resolved_size.x * resolved_size.y * resolved_size.z \
+            * yield_mpa * 1.0e6 * 0.08
     return {
         "mass_kg": mass if is_finite(mass) else 0.0,
         "strength_nm": strength if is_finite(strength) else 0.0,
         "cost": (mass if is_finite(mass) else 0.0) * cost_per_kg,
-        "size": Vector3(dims.y, dims.z, dims.x),
+        "size": resolved_size,
         "material_id": material_id,
         "profile": profile,
         "color": String(entry.get("color", "#8a8f96")),

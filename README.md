@@ -40,6 +40,11 @@ pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
 dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
 berbeda.
 
+## Bentuk bebas
+Di Mode Rakit, tombol "Tambah bentuk bebas" membuat part mesh khusus. Pilih mode
+vertex (8 titik), ekstrusi (profil dengan taper), atau lengkung (elips dengan
+segmen). Ukuran, massa, dan bentuk tersimpan di blueprint dan tampil saat uji.
+
 ## Geometri suspensi
 Atur panjang lengan, camber, toe, caster, scrub radius, dan Ackermann. Setelan
 yang buruk mengurangi grip atau kestabilan; setelan baik membuat mobil lebih
