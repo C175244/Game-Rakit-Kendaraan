@@ -34,6 +34,22 @@ dan durasi cam:
   dinormalisasi ke ukuran bawaan 45 mm dan dibatasi -0,08 sampai 2,0 bar.
 - Turbo: `boost = boost_kurva(rpm) * skala_ukuran` (small 0,72, medium 1,0,
   large 1,35).
+- Supercharger: `boost = boost_maks * (0,25 + 0,75*(rpm-800)/(redline-800))`,
+  tanpa lag.
+- Intake: `skala_intake = sqrt(throttle_body / (0,8*bore)) * filter`, dengan
+  filter stock 1,0, sport 1,03, race 1,06.
+- Sistem bahan bakar: karburator 0,96 tenaga dan 1,08 konsumsi; injeksi direct
+  1,04 tenaga dan 0,97 konsumsi; injeksi port 1,00.
+- Pengapian: `waktu_optimal = 20 + 6*(rpm/redline) + 4*boost` derajat.
+  `eta_pengapian = 1 - |waktu-waktu_optimal|/35 * 0,35`, dibatasi 0,70-1,02.
+  Kelebihan saju 0,15 per derajat menambah indeks knock.
+- ECU: stock 1,00; sport 1,02 tenaga dan rev limit 1,05; race 1,04 tenaga dan
+  rev limit 1,10.
+- Oli: `p_oli = tekanan_pompa * (0,35 + 0,65*(rpm/redline)) * faktor_viskositas`
+  (0W20 0,80; 5W30 1,0; 10W40 1,18; 15W50 1,38).
+  Di bawah 1,5 bar gesekan naik 1,25x; di bawah 0,8 bar 1,60x.
+- Getaran layout: single 0,85; inline 0,25; V90 0,30; V menyimpang 0,55;
+  boxer 0,15; rotary 0,20; dikali `(rpm/redline)^2`.
 
 Massa jenis udara masuk:
 

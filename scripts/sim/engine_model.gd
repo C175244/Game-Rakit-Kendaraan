@@ -28,6 +28,9 @@ const CAM_PROFILES := {
     "race": {"flow": 1.10, "peak": 1.14},
 }
 const TURBO_SIZES := {"small": 0.72, "medium": 1.0, "large": 1.35}
+const ECU_MODES := {"stock": {"rev": 1.0, "power": 1.0}, "sport": {"rev": 1.05, "power": 1.02}, "race": {"rev": 1.10, "power": 1.04}}
+const OIL_VISCOSITY := {"0w20": 0.80, "5w30": 1.0, "10w40": 1.18, "15w50": 1.38}
+const AIR_FILTERS := {"stock": 1.0, "sport": 1.03, "race": 1.06}
 
 # Calibrated on five reference engines and validated on five held-out engines
 # (tools/calibrate_engine_model.py, worst held-out error 11.3 %).
@@ -203,6 +206,131 @@ func turbo_scale() -> float:
     return float(TURBO_SIZES[turbo_size()])
 
 
+func fuel_system() -> String:
+    return String(spec.get("fuel_system", "injection"))
+
+
+func injection_mode() -> String:
+    return String(spec.get("injection_mode", "port"))
+
+
+func carb_venturi_mm() -> float:
+    return clampf(_num("carb_venturi_mm", bore() * 1000.0 * 0.55), 15.0, 100.0)
+
+
+func fuel_system_power_scale() -> float:
+    if fuel_system() == "carburetor":
+        var ideal := maxf(15.0, bore() * 1000.0 * 0.55)
+        var venturi := clampf(sqrt(carb_venturi_mm() / ideal), 0.80, 1.04)
+        return 0.96 * venturi
+    return 1.04 if injection_mode() == "direct" else 1.0
+
+
+func fuel_system_flow_scale() -> float:
+    if fuel_system() == "carburetor":
+        return 1.08
+    return 0.97 if injection_mode() == "direct" else 1.0
+
+
+func ecu_mode() -> String:
+    var id := String(spec.get("ecu_mode", "stock"))
+    return id if ECU_MODES.has(id) else "stock"
+
+
+func ecu_power_scale() -> float:
+    return float(ECU_MODES[ecu_mode()]["power"])
+
+
+func rev_limit_rpm() -> float:
+    return redline_rpm() * float(ECU_MODES[ecu_mode()]["rev"])
+
+
+func ignition_timing_deg() -> float:
+    return clampf(_num("ignition_timing_deg", 24.0), 0.0, 50.0)
+
+
+func optimal_timing_deg(rpm: float = 4000.0) -> float:
+    var speed := clampf(rpm / maxf(1000.0, redline_rpm()), 0.0, 1.0)
+    return 20.0 + 6.0 * speed + 4.0 * maxf(0.0, boost_at(rpm))
+
+
+func ignition_efficiency(rpm: float) -> float:
+    if is_electric():
+        return 1.0
+    var deviation := absf(ignition_timing_deg() - optimal_timing_deg(rpm))
+    return clampf(1.0 - deviation / 35.0 * 0.35, 0.70, 1.02)
+
+
+func oil_viscosity() -> String:
+    var id := String(spec.get("oil_viscosity", "5w30"))
+    return id if OIL_VISCOSITY.has(id) else "5w30"
+
+
+func oil_pump_bar() -> float:
+    return clampf(_num("oil_pump_bar", 4.0), 1.0, 10.0)
+
+
+func oil_pressure_bar(rpm: float) -> float:
+    var speed := clampf(rpm / maxf(500.0, redline_rpm()), 0.0, 1.2)
+    var viscosity := float(OIL_VISCOSITY[oil_viscosity()])
+    return clampf(oil_pump_bar() * (0.35 + 0.65 * speed) * viscosity, 0.0, 10.0)
+
+
+func oil_friction_penalty(rpm: float) -> float:
+    var pressure := oil_pressure_bar(rpm)
+    if pressure < 0.8:
+        return 1.60
+    if pressure < 1.5:
+        return 1.25
+    return 1.0
+
+
+func throttle_body_mm() -> float:
+    return clampf(_num("throttle_body_mm", bore() * 1000.0 * 0.80), 20.0, 150.0)
+
+
+func air_filter() -> String:
+    var id := String(spec.get("air_filter", "stock"))
+    return id if AIR_FILTERS.has(id) else "stock"
+
+
+func intake_flow_scale() -> float:
+    var ideal := maxf(20.0, bore() * 1000.0 * 0.80)
+    var body := clampf(sqrt(throttle_body_mm() / ideal), 0.75, 1.20)
+    return body * float(AIR_FILTERS[air_filter()])
+
+
+func forced_induction() -> String:
+    var id := String(spec.get("forced_induction", "none"))
+    if id == "none" and not Array(spec.get("boost_curve", [])).is_empty():
+        return "turbo"
+    return id if id in ["none", "turbo", "supercharger"] else "none"
+
+
+func is_supercharged() -> bool:
+    return forced_induction() == "supercharger"
+
+
+func is_turbocharged() -> bool:
+    return forced_induction() == "turbo"
+
+
+func supercharger_boost_bar() -> float:
+    return clampf(_num("supercharger_boost_bar", 0.6), 0.0, 2.5)
+
+
+func layout_vibration(rpm: float) -> float:
+    var layout := String(spec.get("layout", "inline"))
+    if layout == "v":
+        var angle := clampf(_num("v_angle_deg", 90.0), 15.0, 180.0)
+        var balance := clampf(absf(angle - 90.0) / 90.0, 0.0, 1.0)
+        layout = "v_imbalance" if balance > 0.15 else "v"
+    var base := {"single": 0.85, "inline": 0.25, "v": 0.30,
+        "v_imbalance": 0.55, "boxer": 0.15, "rotary": 0.20}.get(layout, 0.25)
+    var speed := clampf(rpm / maxf(1000.0, redline_rpm()), 0.0, 1.0)
+    return clampf(float(base) * speed * speed, 0.0, 1.0)
+
+
 func exhaust_backpressure_bar(rpm: float, throttle: float = 1.0) -> float:
     var flow := maxf(0.0, rpm) / 1000.0 * (1.0 + maxf(0.0, boost_at(rpm))) * (0.35 + 0.65 * clampf(throttle, 0.0, 1.0))
     var area_ratio := pow(45.0 / exhaust_diameter_mm(), 2.0)
@@ -248,12 +376,15 @@ func volumetric_efficiency(rpm: float) -> float:
     var shape := maxf(0.25, 1.0 - x * x)
     var vmax := VE_BASE + VE_LIFT_K * (lift_mm() - 8.0) + VE_DUR_K * (duration_deg() - 200.0)
     vmax *= scavenge_factor() * cam_flow_scale() * valve_area_scale()
-    vmax *= head_flow_scale()
+    vmax *= head_flow_scale() * intake_flow_scale()
     vmax *= exp(-exhaust_backpressure_bar(rpm) * 0.15)
     return clampf(vmax * shape * ve_scale(), 0.25, 1.40)
 
 
 func boost_at(rpm: float) -> float:
+    if is_supercharged():
+        var speed := clampf((rpm - 800.0) / maxf(500.0, redline_rpm() - 800.0), 0.0, 1.0)
+        return supercharger_boost_bar() * (0.25 + 0.75 * speed)
     return boost_at_raw(rpm) * turbo_scale()
 
 
@@ -311,16 +442,18 @@ func cycle_efficiency() -> float:
     return 1.0 - 1.0 / pow(cr, GAMMA - 1.0)
 
 
-func indicated_efficiency() -> float:
+func indicated_efficiency(rpm: float = 4000.0) -> float:
     if is_electric():
         return cycle_efficiency()
     var breathing := 0.86 if is_two_stroke() else (0.92 if is_rotary() else 1.0)
-    return cycle_efficiency() * (0.98 if is_diesel() else 0.96) * ETA_HT * breathing
+    return cycle_efficiency() * (0.98 if is_diesel() else 0.96) * ETA_HT * breathing \
+        * fuel_system_power_scale() * ecu_power_scale() * ignition_efficiency(rpm)
 
 
 func friction_mean_pressure_pa(rpm: float) -> float:
     var sp := 2.0 * stroke() * rpm / 60.0
     var bar := FMEP_F0 + FMEP_F1 * sp + FMEP_F2 * sp * sp
+    bar *= oil_friction_penalty(rpm)
     if is_diesel():
         bar *= 1.15
     return bar * 1e5
@@ -348,7 +481,7 @@ func indicated_power_kw(rpm: float, throttle: float = 1.0,
     var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / flow_divisor()
     var afr := lerpf(float(AFR_STOICH[fuel()]), float(AFR_POWER[fuel()]), t)
     var mdot_f := mdot_a / afr
-    return mdot_f * float(LHV[fuel()]) * indicated_efficiency() / 1000.0
+    return mdot_f * float(LHV[fuel()]) * indicated_efficiency(rpm) / 1000.0
 
 
 func friction_power_kw(rpm: float) -> float:
@@ -384,7 +517,7 @@ func fuel_flow_kg_s(rpm: float, throttle: float = 1.0,
     var rho := p_man / (R_AIR * manifold_temperature(rpm, ambient_t))
     var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / flow_divisor()
     var afr := lerpf(float(AFR_STOICH[fuel()]), float(AFR_POWER[fuel()]), t)
-    return mdot_a / afr
+    return mdot_a / afr * fuel_system_flow_scale()
 
 
 func bsfc_g_kwh(rpm: float, throttle: float = 1.0) -> float:
@@ -398,7 +531,7 @@ func peak_power() -> Dictionary:
     var best_kw := 0.0
     var best_rpm := 0.0
     var rpm := 800.0
-    while rpm <= redline_rpm():
+    while rpm <= rev_limit_rpm():
         var kw := brake_power_kw(rpm)
         if kw > best_kw:
             best_kw = kw
@@ -411,7 +544,7 @@ func peak_torque() -> Dictionary:
     var best_nm := 0.0
     var best_rpm := 0.0
     var rpm := 800.0
-    while rpm <= redline_rpm():
+    while rpm <= rev_limit_rpm():
         var nm := brake_torque_nm(rpm)
         if nm > best_nm:
             best_nm = nm
@@ -423,7 +556,7 @@ func peak_torque() -> Dictionary:
 func dyno_curve(step: float = 100.0) -> Array:
     var out: Array = []
     var rpm := 800.0
-    while rpm <= redline_rpm():
+    while rpm <= rev_limit_rpm():
         out.append({
             "rpm": rpm,
             "kw": brake_power_kw(rpm),
@@ -477,8 +610,9 @@ func knock_index(rpm: float, throttle: float = 1.0, octane_ron: float = 95.0) ->
     var cr_limit := 11.0 + (octane_ron - 90.0) * 0.45
     var temp_penalty := maxf(0.0, (t_man - 320.0) / 60.0) * 0.35
     var boost_penalty := boost_at(rpm) * 0.45
+    var advance_penalty := maxf(0.0, ignition_timing_deg() - optimal_timing_deg(rpm)) * 0.15
     var chamber_penalty := clampf((50.0 - chamber_cc()) / 200.0, -0.05, 0.20)
-    return maxf(0.0, (cr + temp_penalty + boost_penalty + chamber_penalty) / cr_limit - 1.0)
+    return maxf(0.0, (cr + temp_penalty + boost_penalty + advance_penalty + chamber_penalty) / cr_limit - 1.0)
 
 
 func _electric_power_kw(rpm: float, throttle: float) -> float:

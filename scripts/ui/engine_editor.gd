@@ -88,6 +88,11 @@ func _ready() -> void:
     _add_slider(left, "chamber", 30.0, 100.0, 1.0, "chamber_cc")
     _add_slider(left, "exhaust_d", 25.0, 80.0, 1.0, "exhaust_diameter_mm")
     _add_slider(left, "exhaust_l", 0.2, 2.0, 0.05, "exhaust_length_m")
+    _add_slider(left, "carb_venturi", 20.0, 80.0, 1.0, "carb_venturi_mm")
+    _add_slider(left, "ignition", 0.0, 45.0, 0.5, "ignition_timing_deg")
+    _add_slider(left, "throttle_body", 30.0, 110.0, 1.0, "throttle_body_mm")
+    _add_slider(left, "sc_boost", 0.0, 2.0, 0.05, "supercharger_boost_bar")
+    _add_slider(left, "oil_pump", 2.0, 8.0, 0.1, "oil_pump_bar")
 
     _add_option(left, "cycle", ["4-tak", "2-tak", "Rotary"],
         ["four_stroke", "two_stroke", "rotary"], "cycle")
@@ -99,6 +104,18 @@ func _ready() -> void:
         ["economy", "street", "race"], "cam_profile")
     _add_option(left, "turbo_size", ["Small", "Medium", "Large"],
         ["small", "medium", "large"], "turbo_size")
+    _add_option(left, "fuel_system", ["Injection", "Carburetor"],
+        ["injection", "carburetor"], "fuel_system")
+    _add_option(left, "injection_mode", ["Port", "Direct"],
+        ["port", "direct"], "injection_mode")
+    _add_option(left, "air_filter", ["Stock", "Sport", "Race"],
+        ["stock", "sport", "race"], "air_filter")
+    _add_option(left, "forced_induction", ["None", "Turbo", "Supercharger"],
+        ["none", "turbo", "supercharger"], "forced_induction")
+    _add_option(left, "ecu", ["Stock", "Sport", "Race"],
+        ["stock", "sport", "race"], "ecu_mode")
+    _add_option(left, "oil_viscosity", ["0W-20", "5W-30", "10W-40", "15W-50"],
+        ["0w20", "5w30", "10w40", "15w50"], "oil_viscosity")
 
     var buttons := HBoxContainer.new()
     buttons.add_theme_constant_override("separation", 8)
@@ -230,8 +247,34 @@ func _load_template(id: String) -> void:
                 "moving_mass_g": 90.0, "piston_to_valve_clearance_mm": 2.0},
             "cooling": {"radiator_ua_w_per_k": 620.0, "coolant_mass_kg": 6.0},
             "boost_curve": []}
+    _fill_defaults()
     _sync_sliders()
     _rebuild()
+
+
+func _fill_defaults() -> void:
+    var engine := EngineModel.new(_spec)
+    var defaults := {
+        "cycle": engine.cycle(), "piston_material": engine.piston_material(),
+        "rod_material": engine.rod_material(), "cam_profile": engine.cam_profile(),
+        "turbo_size": engine.turbo_size(), "forced_induction": engine.forced_induction(),
+        "fuel_system": engine.fuel_system(), "injection_mode": engine.injection_mode(),
+        "air_filter": engine.air_filter(), "ecu_mode": engine.ecu_mode(),
+        "oil_viscosity": engine.oil_viscosity(),
+        "valves_per_cylinder": engine.valve_count(),
+        "valve_diameter_mm": engine.valve_diameter_mm(),
+        "head_port_cfm": engine.head_port_cfm(), "chamber_cc": engine.chamber_cc(),
+        "exhaust_diameter_mm": engine.exhaust_diameter_mm(),
+        "exhaust_length_m": engine.exhaust_length_m(),
+        "carb_venturi_mm": engine.carb_venturi_mm(),
+        "ignition_timing_deg": engine.ignition_timing_deg(),
+        "throttle_body_mm": engine.throttle_body_mm(),
+        "supercharger_boost_bar": engine.supercharger_boost_bar(),
+        "oil_pump_bar": engine.oil_pump_bar(),
+    }
+    for key in defaults:
+        if not _spec.has(key):
+            _spec[key] = defaults[key]
 
 
 func _sync_sliders() -> void:
@@ -287,6 +330,9 @@ func _rebuild() -> void:
     if float(_engine.peak_power()["rpm"]) > piston_limit:
         warnings.append("%s (%.0f < %.0f rpm)" % [
             GameState.t("piston_limit"), piston_limit, float(_engine.peak_power()["rpm"])])
+    var oil_pressure := _engine.oil_pressure_bar(float(_engine.peak_power()["rpm"]))
+    if oil_pressure < 1.5:
+        warnings.append("%s %.2f bar" % [GameState.t("oil_pressure"), oil_pressure])
     if _engine.knock_index(_engine.peak_torque()["rpm"], 1.0) > 0.0:
         warnings.append(GameState.t("knock"))
     var thermal := ThermalModel.new(_engine)

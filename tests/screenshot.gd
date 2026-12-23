@@ -86,8 +86,8 @@ func _ready() -> void:
     _save("res://build/shot_engine_lab.png")
     var options_scroll := editor.find_child("OptionsScroll", true, false) as ScrollContainer
     if options_scroll != null:
-        editor._load_template("tpl_2t_125")
-        options_scroll.scroll_vertical = 1200
+        editor._load_template("tpl_v8_sc")
+        options_scroll.scroll_vertical = 2200
         await _settle()
         _save("res://build/shot_engine_options.png")
     editor.queue_free()

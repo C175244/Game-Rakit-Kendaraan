@@ -418,6 +418,10 @@ func _update_engine_health(dt: float) -> void:
         fire_timer = maxf(0.0, fire_timer - dt)
         if fire_timer <= 0.0:
             on_fire = false
+    if engine != null and engine_running:
+        var oil_pressure := engine.oil_pressure_bar(engine_rpm)
+        if oil_pressure < 1.0:
+            engine_damage = clampf(engine_damage + dt * 0.02 * (1.0 - oil_pressure), 0.0, 1.0)
     if engine_damage >= 1.0:
         engine_running = false
     if _fire_mesh != null:
@@ -882,15 +886,15 @@ func _update_engine(dt: float) -> void:
     var ratio := absf(drivetrain.total_ratio())
     var target := engine.idle_rpm()
     if drivetrain.gear != 0 and ratio > 0.01:
-        target = clampf(wheel_rpm * ratio, engine.idle_rpm(), engine.redline_rpm() * 1.04)
+        target = clampf(wheel_rpm * ratio, engine.idle_rpm(), engine.rev_limit_rpm() * 1.04)
         if clutch_input > 0.6 or (auto_gearbox and wheel_rpm < 5.0 and throttle > 0.1):
             target = maxf(target, engine.idle_rpm() + throttle * 1200.0)
     else:
-        target = engine.idle_rpm() + throttle * (engine.redline_rpm() - engine.idle_rpm()) * 0.55
+        target = engine.idle_rpm() + throttle * (engine.rev_limit_rpm() - engine.idle_rpm()) * 0.55
     engine_rpm = lerpf(engine_rpm, target, clampf(dt * 9.0, 0.0, 1.0))
 
     if auto_gearbox and throttle > 0.05:
-        if drivetrain.auto_shift(engine_rpm, throttle, engine.redline_rpm()):
+        if drivetrain.auto_shift(engine_rpm, throttle, engine.rev_limit_rpm()):
             engine_rpm = maxf(engine.idle_rpm(), engine_rpm * 0.7)
 
     if not engine_running:
@@ -898,8 +902,8 @@ func _update_engine(dt: float) -> void:
         _wheel_torque = 0.0
         return
 
-    if engine_rpm > engine.redline_rpm():
-        engine_rpm = engine.redline_rpm()
+    if engine_rpm > engine.rev_limit_rpm():
+        engine_rpm = engine.rev_limit_rpm()
         _engine_force_scale = 0.0
     else:
         _engine_force_scale = 1.0
@@ -961,6 +965,8 @@ func _update_thermal(dt: float) -> void:
         air_brakes.step(dt, engine_running, brake_input)
     var speed := linear_velocity.length()
     vibration = clampf(_loose_parts.size() * speed / 40.0, 0.0, 1.0)
+    if engine != null:
+        vibration = clampf(vibration + engine.layout_vibration(engine_rpm) * 0.25, 0.0, 1.0)
     if not _loose_parts.is_empty() and speed > 12.0:
         _loose_timer += dt
         if _loose_timer >= 6.0:
@@ -1025,6 +1031,8 @@ func state() -> Dictionary:
         warnings.append("weld_bad")
     if oil_life < 0.2:
         warnings.append("oil_low")
+    if engine != null and engine_running and engine.oil_pressure_bar(engine_rpm) < 1.5:
+        warnings.append("oil_pressure")
     if brake_wear > 0.8:
         warnings.append("brake_worn")
     if tire_wear > 0.8:
@@ -1082,6 +1090,8 @@ func state() -> Dictionary:
             {"oil_life": oil_life}),
         "clutch_slip": drivetrain.clutch_slip,
         "engine_running": engine_running,
+        "rev_limit_rpm": engine.rev_limit_rpm() if engine != null else 0.0,
+        "oil_pressure_bar": engine.oil_pressure_bar(engine_rpm) if engine != null else 0.0,
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
         "volts": electrical.voltage if electrical != null else 0.0,
         "fuse_blown": electrical.fuse_blown if electrical != null else false,

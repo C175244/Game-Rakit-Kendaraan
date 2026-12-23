@@ -134,8 +134,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S16 | Mesin 2-tak | SELESAI | Siklus 2-tak: aliran tiap putaran, template 2-Tak 125, tes daya lebih besar |
 | S17 | Mesin 4-tak | SELESAI | EngineModel 4 langkah |
 | S18 | Layout inline | SELESAI | Semua data inline |
-| S19 | Layout V | SEBAGIAN | Data V ada; sudut V tidak mengubah fisika |
-| S20 | Layout boxer | SEBAGIAN | Data boxer ada; fisika sama |
+| S19 | Layout V | SELESAI | Sudut V (60 vs 90 derajat) mengubah getaran mesin; V90 lebih halus (tes) |
+| S20 | Layout boxer | SELESAI | Boxer punya getaran lebih rendah daripada inline (tes) |
 | S21 | Mesin rotary | SELESAI | Siklus rotary: aliran tiap putaran, template 13B 2-rotor, tes daya (tes) |
 | S22 | Bensin | SELESAI | LHV/AFR/oktan |
 | S23 | Diesel | SELESAI | Siklus diesel, AFR, cetane belum |
@@ -149,15 +149,15 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S31 | Pegas klep | SELESAI | Slider rate + gaya terpasang, tes float |
 | S32 | Camshaft | SELESAI | Profil cam economy/street/race mengubah puncak VE dan aliran (tes) |
 | S33 | Head (port/combustion chamber) | SELESAI | Aliran port head (cfm) dan volume ruang bakar mengubah tenaga dan risiko knock (tes) |
-| S34 | Intake | SEBAGIAN | Panjang runner |
+| S34 | Intake | SELESAI | Panjang runner, throttle body, dan filter udara mengubah aliran dan tenaga (tes) |
 | S35 | Exhaust | SELESAI | Diameter dan panjang knalpot mengubah backpressure dan tenaga (tes) |
 | S36 | Turbo | SELESAI | Ukuran turbo small/medium/large mengubah boost dan tenaga (tes) |
-| S37 | Supercharger | BELUM | Belum ada |
-| S38 | Karburator | BELUM | Belum ada |
-| S39 | Injeksi | SEBAGIAN | AFR implisit injeksi, belum bisa dipilih |
-| S40 | Pengapian | BELUM | Belum ada |
-| S41 | ECU | BELUM | Belum ada |
-| S42 | Pelumasan | BELUM | Belum ada |
+| S37 | Supercharger | SELESAI | Supercharger dengan boost 0-2 bar; template V8 Supercharged (tes) |
+| S38 | Karburator | SELESAI | Karburator dengan venturi; tenaga lebih rendah dan konsumsi lebih tinggi (tes) |
+| S39 | Injeksi | SELESAI | Injeksi port/direct bisa dipilih; direct lebih bertenaga dan hemat (tes) |
+| S40 | Pengapian | SELESAI | Waktu pengapian 0-45 derajat; MBT, tenaga, dan knock (tes) |
+| S41 | ECU | SELESAI | ECU stock/sport/race mengubah rev limit dan tenaga (tes) |
+| S42 | Pelumasan | SELESAI | Oli 0W20-15W50 dan pompa oli; tekanan, gesekan, kerusakan, peringatan (tes) |
 | S43 | Pendinginan | SELESAI | Radiator UA, termostat, tes overheat |
 
 ### S4. Penggerak

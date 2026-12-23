@@ -35,6 +35,10 @@ Lab mesin sekarang bisa memilih siklus 4-tak, 2-tak, dan rotary; material
 piston dan batang piston; jumlah serta diameter klep; profil cam; aliran port
 head dan volume ruang bakar; diameter serta panjang knalpot; dan ukuran turbo.
 Setiap pilihan langsung mengubah kurva dyno, tenaga puncak, dan peringatan.
+Manajemen mesin juga bisa diatur: karburator atau injeksi port/direct, waktu
+pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
+dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
+berbeda.
 
 ## Kelistrikan dan cat
 

@@ -296,3 +296,13 @@ disimpan di data mesin, jadi template baru tidak perlu kode baru.
 Alasan: model 0D sudah dikalibrasi pada 10 mesin. Menambah model baru berisiko
 merusak kalibrasi; pengali menjaga mesin lama tetap sama (uji kalibrasi 815
 masih lulus) sambil memberi pilihan yang terasa berbeda di lab mesin.
+
+## 40. Manajemen mesin memakai tuning yang punya gejala
+
+Keputusan: karburator, injeksi, pengapian, ECU, oli, intake, dan supercharger
+disimpan sebagai field mesin. Nilai yang salah harus punya gejala: karburator
+lebih boros, pengapian terlalu maju menimbulkan knock, oli encer menaikkan
+gesekan dan merusak mesin, throttle body kecil membatasi tenaga. Layout V dan
+boxer memakai faktor getaran, bukan model keseimbangan silinder penuh.
+Alasan: pemain bisa belajar sebab-akibat dari dyno dan peringatan tanpa perlu
+membaca angka rumus.

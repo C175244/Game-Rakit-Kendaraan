@@ -34,6 +34,7 @@ func _ready() -> void:
     await _test_help()
     _test_electrical_paint_accessories()
     _test_engine_build_options()
+    _test_engine_management()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1101,6 +1102,102 @@ func _test_engine_build_options() -> void:
         "large turbo raises peak power")
     check(PartDB.engines.has("tpl_2t_125"), "two-stroke template is loaded")
     check(PartDB.engines.has("tpl_rotary_13b"), "rotary template is loaded")
+
+
+func _test_engine_management() -> void:
+    print("-- fuel system, ignition, ECU, oil, intake, supercharger, layout")
+    var base: Dictionary = PartDB.engines.get("tpl_i4_2000_sport", {}).duplicate(true)
+    var injection := EngineModel.new(base)
+    var carb_spec := base.duplicate(true)
+    carb_spec["fuel_system"] = "carburetor"
+    var carb := EngineModel.new(carb_spec)
+    check(carb.fuel_system() == "carburetor", "carburetor can be selected")
+    check(carb.brake_power_kw(5000.0) < injection.brake_power_kw(5000.0),
+        "carburetor makes less power than injection")
+    check(carb.fuel_flow_kg_s(5000.0) > injection.fuel_flow_kg_s(5000.0),
+        "carburetor uses more fuel")
+    var direct_spec := base.duplicate(true)
+    direct_spec["injection_mode"] = "direct"
+    var direct := EngineModel.new(direct_spec)
+    check(direct.brake_power_kw(5000.0) > injection.brake_power_kw(5000.0),
+        "direct injection makes more power")
+    check(direct.fuel_flow_kg_s(5000.0) < injection.fuel_flow_kg_s(5000.0),
+        "direct injection uses less fuel")
+
+    var optimal_spec := base.duplicate(true)
+    optimal_spec["ignition_timing_deg"] = EngineModel.new(base).optimal_timing_deg(6000.0)
+    var optimal := EngineModel.new(optimal_spec)
+    var retarded_spec := base.duplicate(true)
+    retarded_spec["ignition_timing_deg"] = 0.0
+    var retarded := EngineModel.new(retarded_spec)
+    var advanced_spec := base.duplicate(true)
+    advanced_spec["ignition_timing_deg"] = 45.0
+    var advanced := EngineModel.new(advanced_spec)
+    check(optimal.brake_power_kw(6000.0) > retarded.brake_power_kw(6000.0),
+        "correct ignition timing restores power")
+    check(optimal.brake_power_kw(6000.0) > advanced.brake_power_kw(6000.0),
+        "over-advanced ignition loses power")
+    check(advanced.knock_index(6000.0, 1.0) > 0.0, "over-advanced timing knocks")
+
+    var race_ecu_spec := base.duplicate(true)
+    race_ecu_spec["ecu_mode"] = "race"
+    var race_ecu := EngineModel.new(race_ecu_spec)
+    check(race_ecu.rev_limit_rpm() > injection.rev_limit_rpm(), "race ECU raises the rev limit")
+    check(race_ecu.peak_power()["kw"] > injection.peak_power()["kw"],
+        "race ECU raises peak power")
+
+    var thin_oil_spec := base.duplicate(true)
+    thin_oil_spec["oil_viscosity"] = "0w20"
+    thin_oil_spec["oil_pump_bar"] = 2.0
+    var thin_oil := EngineModel.new(thin_oil_spec)
+    var thick_oil_spec := base.duplicate(true)
+    thick_oil_spec["oil_viscosity"] = "15w50"
+    var thick_oil := EngineModel.new(thick_oil_spec)
+    check(thin_oil.oil_pressure_bar(6000.0) < thick_oil.oil_pressure_bar(6000.0),
+        "thin oil gives lower pressure")
+    check(thin_oil.oil_pressure_bar(6000.0) < 1.5, "weak pump with thin oil starves")
+    check(thin_oil.oil_friction_penalty(6000.0) > 1.0, "oil starvation adds friction")
+    check(thin_oil.oil_friction_penalty(6000.0) > thick_oil.oil_friction_penalty(6000.0),
+        "healthy oil has no starvation penalty")
+
+    var restricted_spec := base.duplicate(true)
+    restricted_spec["throttle_body_mm"] = 40.0
+    restricted_spec["air_filter"] = "stock"
+    var free_spec := base.duplicate(true)
+    free_spec["throttle_body_mm"] = 95.0
+    free_spec["air_filter"] = "race"
+    var restricted := EngineModel.new(restricted_spec)
+    var free_flow := EngineModel.new(free_spec)
+    check(free_flow.intake_flow_scale() > restricted.intake_flow_scale(),
+        "bigger throttle body and filter flow more")
+    check(free_flow.brake_power_kw(6500.0) > restricted.brake_power_kw(6500.0),
+        "free-flow intake makes more power")
+
+    var sc_spec := base.duplicate(true)
+    sc_spec["forced_induction"] = "supercharger"
+    sc_spec["supercharger_boost_bar"] = 0.8
+    var sc := EngineModel.new(sc_spec)
+    check(sc.is_supercharged(), "supercharger can be selected")
+    check(sc.boost_at(3000.0) > 0.2, "supercharger makes boost at low rpm")
+    check(sc.brake_power_kw(4000.0) > injection.brake_power_kw(4000.0),
+        "supercharger raises power")
+    check(PartDB.engines.has("tpl_v8_sc"), "supercharged template is loaded")
+
+    var v90_spec := base.duplicate(true)
+    v90_spec["layout"] = "v"
+    v90_spec["v_angle_deg"] = 90.0
+    var v60_spec := base.duplicate(true)
+    v60_spec["layout"] = "v"
+    v60_spec["v_angle_deg"] = 60.0
+    var boxer_spec := base.duplicate(true)
+    boxer_spec["layout"] = "boxer"
+    var v90 := EngineModel.new(v90_spec)
+    var v60 := EngineModel.new(v60_spec)
+    var boxer := EngineModel.new(boxer_spec)
+    check(v60.layout_vibration(6000.0) > v90.layout_vibration(6000.0),
+        "narrow V angle vibrates more than 90 degrees")
+    check(boxer.layout_vibration(6000.0) < injection.layout_vibration(6000.0),
+        "boxer is smoother than inline")
 
 
 func _test_help() -> void:
