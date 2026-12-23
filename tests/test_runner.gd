@@ -10,6 +10,7 @@ var failures: Array[String] = []
 
 
 func _ready() -> void:
+    GameState.save_enabled = false
     print("=== Rakit Kendaraan test suite ===")
     _test_data_integrity()
     _test_geometry()
@@ -29,6 +30,7 @@ func _ready() -> void:
     _test_electrical()
     _test_handling_systems()
     _test_bolts_and_torque()
+    _test_career()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -643,6 +645,80 @@ func _test_bolts_and_torque() -> void:
     check(PartPhysics.weld_status(0.2) == "bad", "weld status bad")
     check(PartPhysics.weld_status(0.55) == "weak", "weld status weak")
     check(PartPhysics.weld_status(0.9) == "good", "weld status good")
+
+
+func _test_career() -> void:
+    print("-- career money, jobs, garage upgrade and mission")
+    var prog := {"money": 1000, "jobs_done": 0, "unlocked": [],
+        "completed": [], "garage_level": 1, "rep": 0, "active": {}}
+    CareerSystem.ensure(prog)
+    check(CareerSystem.jobs().size() == 6, "career has six jobs")
+    var sayur := CareerSystem.job("sayur")
+    var lumpur := CareerSystem.job("lumpur")
+    check(not sayur.is_empty() and not lumpur.is_empty(), "jobs load by id")
+    check(CareerSystem.job_title(sayur).length() > 0, "jobs have titles")
+    check(CareerSystem.job_state(prog, sayur) == "available", "level 1 job is available")
+    check(CareerSystem.job_state(prog, lumpur) == "locked", "level 2 job is locked")
+    check(CareerSystem.can_accept(prog, sayur), "available job can be accepted")
+    check(not CareerSystem.can_accept(prog, lumpur), "locked job cannot be accepted")
+    check(CareerSystem.accept(prog, "sayur"), "accept stores the active job")
+    check(CareerSystem.active_id(prog) == "sayur", "active job id is kept")
+    check(not CareerSystem.accept(prog, "uji_rem"), "one job at a time")
+    check(CareerSystem.job_state(prog, sayur) == "active", "active job state")
+    check(CareerSystem.payout(prog, sayur) == 800, "level 1 payout is base")
+    check(not CareerSystem.upgrade_garage(prog), "upgrade needs money")
+    prog["money"] = 3000
+    check(CareerSystem.upgrade_cost(prog) == 2500, "upgrade cost scales with level")
+    check(CareerSystem.upgrade_garage(prog), "upgrade spends money")
+    check(int(prog["garage_level"]) == 2, "garage level rises")
+    check(int(prog["money"]) == 500, "upgrade deducts the cost")
+    check(CareerSystem.payout(prog, sayur) == 880, "garage level raises payout")
+    check(CareerSystem.job_state(prog, lumpur) == "busy",
+        "other jobs wait while a contract is active")
+    var result := CareerSystem.complete_active(prog)
+    check(int(result.get("payout", 0)) == 880, "completion pays the job")
+    check(int(prog["money"]) == 1380, "completion adds money")
+    check(int(prog["jobs_done"]) == 1, "completion counts the job")
+    check(int(prog["rep"]) == 1, "completion adds reputation")
+    check(Array(prog["completed"]).has("sayur"), "job is marked done")
+    check(prog["active"].is_empty(), "active job is cleared")
+    check(CareerSystem.job_state(prog, sayur) == "done", "done job stays done")
+    check(CareerSystem.job_state(prog, lumpur) == "available", "level 2 unlocks jobs")
+    check(not CareerSystem.accept(prog, "sayur"), "done job cannot repeat")
+    CareerSystem.accept(prog, "uji_rem")
+    var failed := CareerSystem.fail_active(prog)
+    check(String(failed.get("id", "")) == "uji_rem", "failure returns the job")
+    check(prog["active"].is_empty(), "failure clears the active job")
+
+    var saved_progress: Dictionary = GameState.progress.duplicate(true)
+    GameState.progress = {"money": 0, "jobs_done": 0, "unlocked": [],
+        "completed": [], "garage_level": 1, "rep": 0, "active": {}}
+    CareerSystem.accept(GameState.progress, "sayur")
+    var arena := Arena.new()
+    get_tree().root.add_child.call_deferred(arena)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    await get_tree().physics_frame
+    check(arena.car != null, "career mission spawns a car")
+    check(String(arena.mission_job.get("id", "")) == "sayur", "arena loads the active job")
+    arena.mission_distance_m = 600.0
+    arena.check_mission()
+    check(arena.mission_done and arena.mission_success, "reaching the target completes")
+    check(int(GameState.progress["money"]) == 800, "mission pays into the wallet")
+    check(GameState.progress["active"].is_empty(), "mission clears the active job")
+    check(arena.mission_message.contains("800"), "mission message shows the payout")
+    CareerSystem.accept(GameState.progress, "uji_rem")
+    arena.mission_job = CareerSystem.active_job(GameState.progress)
+    arena.mission_done = false
+    arena.mission_distance_m = 10.0
+    arena.mission_time_s = 500.0
+    arena.check_mission()
+    check(arena.mission_done and not arena.mission_success, "running out of time fails")
+    check(GameState.progress["active"].is_empty(), "failed mission clears the active job")
+    arena.queue_free()
+    await get_tree().process_frame
+    GameState.progress = saved_progress
+    GameState.save_game()
 
 
 func _test_build_integration() -> void:

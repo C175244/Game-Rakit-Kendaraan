@@ -4,6 +4,7 @@ extends CanvasLayer
 ## Driving HUD: speed, rpm, gear, temperature, warnings.
 
 var car: Car
+var arena: Arena
 var _speed: Label
 var _rpm: Label
 var _gear: Label
@@ -14,12 +15,14 @@ var _battery: Label
 var _air: Label
 var _power: Label
 var _warnings: Label
+var _mission: Label
 var _info: Label
 var _state: Dictionary = {}
 
 
-func setup(p_car: Car) -> void:
+func setup(p_car: Car, p_arena: Arena = null) -> void:
     car = p_car
+    arena = p_arena
     if car != null:
         car.state_changed.connect(_on_state)
 
@@ -71,6 +74,13 @@ func _ready() -> void:
     _warnings.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _warnings.add_theme_color_override("font_color", Color(1.0, 0.72, 0.25))
 
+    _mission = _label(root, "", 19)
+    _mission.position = Vector2(0.0, 132.0)
+    _mission.size = Vector2(1280.0, 28.0)
+    _mission.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _mission.add_theme_color_override("font_color", Color(0.98, 0.84, 0.42))
+    _mission.visible = false
+
     _info = _label(root, "", 13)
     _info.anchor_left = 0.0
     _info.anchor_right = 1.0
@@ -80,6 +90,23 @@ func _ready() -> void:
     _info.offset_bottom = -6.0
     _info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _info.add_theme_color_override("font_color", Color(0.8, 0.85, 0.9))
+
+
+func _update_mission() -> void:
+    if arena == null or arena.mission_job.is_empty():
+        _mission.visible = false
+        return
+    _mission.visible = true
+    if arena.mission_done:
+        _mission.text = arena.mission_message
+        return
+    var target := float(arena.mission_job.get("target_km", 0.0))
+    var limit := float(arena.mission_job.get("time_s", 0.0))
+    var remain := maxf(0.0, limit - arena.mission_time_s)
+    _mission.text = "%s: %s | %.2f / %.1f km | %s %.0f s" % [
+        GameState.t("mission"), CareerSystem.job_title(arena.mission_job),
+        arena.mission_distance_m / 1000.0, target,
+        GameState.t("seconds_left"), remain]
 
 
 func _label(parent: Node, text: String, font_size: int) -> Label:
@@ -96,6 +123,7 @@ func _on_state(state: Dictionary) -> void:
 
 
 func _process(_dt: float) -> void:
+    _update_mission()
     if _state.is_empty():
         return
     var lang := GameState.language

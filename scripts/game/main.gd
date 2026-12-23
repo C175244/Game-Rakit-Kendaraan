@@ -29,6 +29,7 @@ func show_menu() -> void:
     _clear()
     var menu := MainMenu.new()
     menu.drive_requested.connect(show_drive)
+    menu.career_requested.connect(show_career)
     menu.engine_lab_requested.connect(show_engine_lab)
     menu.build_requested.connect(show_build)
     menu.settings_requested.connect(show_settings)
@@ -46,7 +47,7 @@ func show_drive(p_blueprint: Dictionary = {}) -> void:
     current_screen = arena
 
     hud = Hud.new()
-    hud.setup(arena.car)
+    hud.setup(arena.car, arena)
     add_child(hud)
 
     controls = TouchControls.new()
@@ -55,6 +56,15 @@ func show_drive(p_blueprint: Dictionary = {}) -> void:
     add_child(controls)
 
     _add_back_button()
+
+
+func show_career() -> void:
+    _clear()
+    var panel := CareerPanel.new()
+    panel.closed.connect(show_menu)
+    panel.start_requested.connect(show_drive)
+    add_child(panel)
+    current_screen = panel
 
 
 func show_engine_lab() -> void:

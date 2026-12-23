@@ -149,3 +149,12 @@ longgar (bisa lepas saat cepat).
 Alasan: parameter nyata (arus, kecepatan, posisi) punya akibat yang terasa tanpa
 simulasi termal las. Batas: penetrasi, porositas, dan distorsi belum dimodelkan;
 mutu las belum mengubah kekuatan lentur part secara numerik.
+
+## 26. Karier memakai jarak tempuh, bukan muatan fisik
+
+Keputusan: kontrak memakai target jarak + batas waktu di arena datar. Uang,
+reputasi, dan level bengkel disimpan di `GameState.progress`.
+
+Alasan: memberi loop karier yang jelas tanpa menunggu sistem muatan, penumpang,
+dan peta kota. Batas: belum ada muatan yang memengaruhi massa/CoM, belum ada
+pembelian part, dan bengkel belum punya tampilan fisik.

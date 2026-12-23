@@ -17,16 +17,18 @@ var settings := {
     "camera_mode": 2,
 }
 var progress := {
-    "money": 0,
+    "money": 3500,
     "jobs_done": 0,
     "unlocked": [],
 }
 var selected_vehicle := "sedan_template"
+var save_enabled := true
 var blueprint: Dictionary = {}
 
 
 func _ready() -> void:
     load_game()
+    CareerSystem.ensure(progress)
 
 
 func t(key: String) -> String:
@@ -40,6 +42,8 @@ func set_language(code: String) -> void:
 
 
 func save_game(path: String = SAVE_PATH) -> bool:
+    if not save_enabled and path == SAVE_PATH:
+        return true
     var data := {
         "version": SAVE_VERSION,
         "settings": settings,
@@ -118,6 +122,26 @@ const STRINGS := {
     "id": {
         "app_title": "Rakit Kendaraan",
         "menu_drive": "Kemudikan",
+        "menu_career": "Karier",
+        "career_title": "Karier Bengkel",
+        "money": "Uang",
+        "garage_level": "Level bengkel",
+        "reputation": "Reputasi",
+        "target": "Target",
+        "time_limit": "Batas waktu",
+        "payout": "Upah",
+        "job_available": "Tersedia",
+        "job_active": "Sedang dikerjakan",
+        "job_locked": "Terkunci",
+        "job_busy": "Ada kontrak lain",
+        "job_done": "Selesai",
+        "accept": "Terima",
+        "upgrade_garage": "Tingkatkan bengkel",
+        "mission": "Kontrak",
+        "mission_done": "Kontrak selesai!",
+        "mission_failed": "Kontrak gagal: waktu habis",
+        "seconds_left": "sisa",
+        "level_required": "Butuh level bengkel",
         "menu_engine": "Lab Mesin",
         "menu_build": "Rakit",
         "menu_settings": "Pengaturan",
@@ -259,6 +283,26 @@ const STRINGS := {
     "en": {
         "app_title": "Vehicle Builder",
         "menu_drive": "Drive",
+        "menu_career": "Career",
+        "career_title": "Garage Career",
+        "money": "Money",
+        "garage_level": "Garage level",
+        "reputation": "Reputation",
+        "target": "Target",
+        "time_limit": "Time limit",
+        "payout": "Payout",
+        "job_available": "Available",
+        "job_active": "In progress",
+        "job_locked": "Locked",
+        "job_busy": "Another contract active",
+        "job_done": "Done",
+        "accept": "Accept",
+        "upgrade_garage": "Upgrade garage",
+        "mission": "Contract",
+        "mission_done": "Contract complete!",
+        "mission_failed": "Contract failed: out of time",
+        "seconds_left": "left",
+        "level_required": "Garage level required",
         "menu_engine": "Engine Lab",
         "menu_build": "Build",
         "menu_settings": "Settings",

@@ -338,7 +338,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | W11 | Alat uji: wind tunnel | BELUM | Belum ada |
 | W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SEBAGIAN | Jarak pengereman dihitung; tanjakan/beban/grafik belum |
 | W13 | Sandbox semua part gratis | SEBAGIAN | Mode rakit gratis, belum ada ekonomi |
-| W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | BELUM | Belum ada |
+| W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | SEBAGIAN | 6 kontrak, upah, reputasi, level bengkel, misi jarak + waktu; beli part dan ekonomi part belum |
 | W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | BELUM | Belum ada |
 | W16 | Mulai dari mesin, rangka, atau kendaraan template | SEBAGIAN | Template kendaraan bisa; mulai dari mesin/rangka belum |
 

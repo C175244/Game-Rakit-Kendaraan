@@ -7,12 +7,14 @@ Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
 Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 hampir selesai: drivetrain,
 kopling, ban, pelek, kemudi Ackermann, ARB, rem angin, bahan bakar, dan listrik
 dasar sudah ada. Tahap 6 sudah mulai: baut dengan ukuran/grade/torsi, alat torsi
-manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Dari
-240 item CHECKLIST, 102 SELESAI, 48 SEBAGIAN, 90 BELUM.
+manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
+karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, dan misi jarak
+dengan batas waktu. Dari 240 item CHECKLIST, 102 SELESAI, 49 SEBAGIAN,
+89 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
-- Menu utama: Kemudikan, Lab Mesin, Rakit, Pengaturan.
+- Menu utama: Kemudikan, Karier, Lab Mesin, Rakit, Pengaturan.
 - Kemudikan: mobil sedan template di arena datar. Gas, rem, kopling, rem tangan,
   gigi naik/turun, lampu, wiper, klakson, kamera (orang pertama, orang ketiga,
   drone), dan reset.
@@ -30,13 +32,19 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Dari
   Tombol Pindah/Putar/Hapus/Undo/Redo/Ukur/Snap/Simpan/Uji tersedia.
 - Uji dari mode rakit: mobil langsung dikemudikan dengan massa, pusat massa,
   suspensi, dan part yang baru dibuat.
+- Karier: 6 kontrak (antar sayur, uji rem, antar penumpang, ekspedisi lumpur,
+  bus antar kota, sirkuit). Uang awal Rp 3.500, upah per kontrak Rp 800-6.500,
+  reputasi, dan level bengkel. Kontrak terkunci sampai level bengkel cukup.
+  Naikkan bengkel Rp 2.500 x level; tiap level menambah upah 10%. Saat kontrak
+  diterima, langsung masuk arena dengan target jarak dan batas waktu di HUD.
 - Pengaturan: bahasa Indonesia/Inggris, kualitas grafis, kedalaman simulasi,
   ukuran tombol, kopling otomatis, dan pilihan kendaraan (sedan, pikap, bus,
   camper, motor, skuter).
 
 ## Lokasi APK dan cara memasang
 
-- APK: `build/RakitKendaraan.apk` (27,7 MB, arm64-v8a, Android 7.0+), commit tahap 5.
+- APK: `build/RakitKendaraan.apk` (27,7 MB, arm64-v8a, Android 7.0+), commit
+  karier.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -44,14 +52,14 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Dari
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **543 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **581 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
-  baut/torsi, mutu las, 4000 part, dan integrasi rakit -> kemudikan -> simpan ->
-  muat.
-- `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
-  arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
-  bisa dibuka tanpa error.
+  baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), 4000 part, dan
+  integrasi rakit -> kemudikan -> simpan -> muat.
+- `godot --headless --path . tests/smoke_main.tscn` -> **9/9 lulus**: menu utama,
+  arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Pengaturan, dan kembali ke
+  menu bisa dibuka tanpa error.
 - Sepuluh mesin acuan: galat tenaga/torsi puncak maksimum 8.7 % (latih) dan
   11.3 % (uji), di bawah target 15 %.
 - Tiga contoh wajib SPEC bagian 8 lulus:
@@ -170,7 +178,10 @@ Belum (tercatat di KNOWN_ISSUES):
 - Las: metode MIG/TIG/arc, arus, kecepatan, posisi, dan tebal pelat menentukan
   mutu 0-100%. Las buruk memunculkan peringatan dan sambungan bisa lepas saat
   cepat.
-- Tes: 543 lulus.
+- Karier: `CareerSystem` menyimpan uang, reputasi, level bengkel, kontrak
+  selesai, dan kontrak aktif di save. Misi arena menghitung jarak tempuh dan
+  waktu; selesai/gagal langsung dicatat dan dibayar.
+- Tes: 581 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

@@ -3,6 +3,7 @@ extends Node
 ## Renders the main screens and saves screenshots for visual QA.
 
 func _ready() -> void:
+    GameState.save_enabled = false
     await get_tree().process_frame
     var menu := MainMenu.new()
     get_tree().root.add_child(menu)
@@ -10,6 +11,15 @@ func _ready() -> void:
     _save("res://build/shot_menu.png")
 
     menu.queue_free()
+    var saved_progress: Dictionary = GameState.progress.duplicate(true)
+    GameState.progress = {"money": 3500, "jobs_done": 0, "unlocked": [],
+        "completed": [], "garage_level": 1, "rep": 0, "active": {}}
+    var career := CareerPanel.new()
+    get_tree().root.add_child(career)
+    await _settle()
+    _save("res://build/shot_career.png")
+    career.queue_free()
+    CareerSystem.accept(GameState.progress, "sayur")
     var arena := Arena.new()
     get_tree().root.add_child(arena)
     await _settle()
@@ -17,7 +27,7 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_arena.png")
     var hud := Hud.new()
-    hud.setup(arena.car)
+    hud.setup(arena.car, arena)
     get_tree().root.add_child(hud)
     var controls := TouchControls.new()
     controls.car = arena.car
@@ -25,10 +35,12 @@ func _ready() -> void:
     get_tree().root.add_child(controls)
     await _settle()
     _save("res://build/shot_hud.png")
+    _save("res://build/shot_mission.png")
 
     arena.queue_free()
     hud.queue_free()
     controls.queue_free()
+    GameState.progress = saved_progress
     var editor := EngineEditor.new()
     get_tree().root.add_child(editor)
     await _settle()

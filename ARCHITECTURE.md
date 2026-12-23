@@ -52,6 +52,10 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 - `scripts/sim/air_brake.gd` - tangki angin, kompresor, tunda rem, peringatan.
 - `VehiclePerf.ackermann_angles` dan `VehiclePerf.wheel_radius` - geometri kemudi
   dan ukuran roda dari pelek/ban.
+- `scripts/sim/career.gd` - kontrak, upah, reputasi, level bengkel, misi aktif.
+- `scripts/ui/career_panel.gd` - daftar kontrak, dompet, dan upgrade bengkel.
+- `data/career/jobs.json` - data 6 kontrak.
+- Arena menghitung jarak dan waktu misi; HUD menampilkan progres kontrak.
 - Pengaturan punya pilihan kendaraan (sedan, pikap, bus, camper, motor, skuter).
 - `Drivetrain` - rasio, kopling (kapasitas/slip/keausan), transfer case low range.
 - `VehiclePerf.tire_grip_factor` - faktor grip dari tekanan angin.

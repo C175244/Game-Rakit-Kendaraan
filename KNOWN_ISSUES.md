@@ -1,6 +1,14 @@
 # KNOWN_ISSUES.md
 
-## Tahap 6 (terbaru)
+## Karier (terbaru)
+
+- Kontrak hanya mengejar jarak dan waktu; belum ada muatan/penumpang yang
+  menambah massa atau berpindah.
+- Uang belum bisa dipakai membeli part; baru untuk upgrade level bengkel.
+- Semua kontrak berjalan di arena datar yang sama; peta kota/sirkuit belum ada.
+- Reputasi sudah dicatat tetapi belum mengunci/membuka kontrak sendiri.
+
+## Tahap 6
 
 - Baut memakai satu nilai torsi per part, bukan per buah.
 - Torsi berlebih baru memberi peringatan; ulir dol/patah baut belum.

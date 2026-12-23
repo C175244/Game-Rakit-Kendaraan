@@ -11,6 +11,13 @@ var spawn_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 0.0))
 var weather := "clear"
 var ambient_c := 25.0
 var blueprint: Dictionary = {}
+var mission_job: Dictionary = {}
+var mission_distance_m := 0.0
+var mission_time_s := 0.0
+var mission_done := false
+var mission_success := false
+var mission_message := ""
+var _last_mission_pos := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -25,6 +32,45 @@ func _ready() -> void:
     camera_rig.distance = clampf(length * 1.7, 4.5, 18.0)
     camera_rig.height = clampf(length * 0.55, 1.6, 5.0)
     camera_rig.drone_distance = clampf(length * 2.2, 6.0, 26.0)
+    mission_job = CareerSystem.active_job(GameState.progress)
+    _last_mission_pos = car.global_position
+
+
+func _physics_process(dt: float) -> void:
+    if car == null or mission_done or mission_job.is_empty():
+        return
+    mission_time_s += dt
+    var pos := car.global_position
+    mission_distance_m += Vector2(pos.x - _last_mission_pos.x, pos.z - _last_mission_pos.z).length()
+    _last_mission_pos = pos
+    check_mission()
+
+
+func check_mission() -> void:
+    if mission_done or mission_job.is_empty():
+        return
+    var target_m := float(mission_job.get("target_km", 0.0)) * 1000.0
+    var limit := float(mission_job.get("time_s", 0.0))
+    if mission_distance_m >= target_m:
+        complete_mission()
+    elif limit > 0.0 and mission_time_s >= limit:
+        fail_mission()
+
+
+func complete_mission() -> void:
+    mission_done = true
+    mission_success = true
+    var result := CareerSystem.complete_active(GameState.progress)
+    mission_message = "%s +Rp %d" % [GameState.t("mission_done"), int(result.get("payout", 0))]
+    GameState.save_game()
+
+
+func fail_mission() -> void:
+    mission_done = true
+    mission_success = false
+    CareerSystem.fail_active(GameState.progress)
+    mission_message = GameState.t("mission_failed")
+    GameState.save_game()
 
 
 func _build_environment() -> void:

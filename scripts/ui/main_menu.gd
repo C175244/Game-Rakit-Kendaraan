@@ -2,6 +2,7 @@ class_name MainMenu
 extends Control
 
 signal drive_requested
+signal career_requested
 signal engine_lab_requested
 signal build_requested
 signal settings_requested
@@ -53,6 +54,7 @@ func _ready() -> void:
     center.add_child(box)
 
     _menu_button(box, GameState.t("menu_drive"), drive_requested)
+    _menu_button(box, GameState.t("menu_career"), career_requested)
     _menu_button(box, GameState.t("menu_engine"), engine_lab_requested)
     _menu_button(box, GameState.t("menu_build"), build_requested)
     _menu_button(box, GameState.t("menu_settings"), settings_requested)

@@ -6,6 +6,7 @@ var failures := 0
 
 
 func _ready() -> void:
+    GameState.save_enabled = false
     var main: Node = load("res://scenes/main.tscn").instantiate()
     get_tree().root.add_child.call_deferred(main)
     await get_tree().process_frame
@@ -25,6 +26,10 @@ func _ready() -> void:
     main.show_build()
     await _frames(5)
     _check(main.current_screen is BuildMode, "build mode opens")
+
+    main.show_career()
+    await _frames(5)
+    _check(main.current_screen is CareerPanel, "career opens")
 
     main.show_settings()
     await _frames(5)

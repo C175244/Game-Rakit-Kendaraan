@@ -1,0 +1,76 @@
+{
+  "jobs": [
+    {
+      "id": "sayur",
+      "title": "Antar sayur ke pasar",
+      "title_en": "Deliver vegetables to the market",
+      "desc": "Muatan ringan, rute pendek. Cocok untuk kendaraan apa saja.",
+      "desc_en": "Light load on a short route. Any vehicle works.",
+      "target_km": 0.6,
+      "time_s": 150,
+      "payout": 800,
+      "level": 1,
+      "rep": 1
+    },
+    {
+      "id": "uji_rem",
+      "title": "Uji rem pelanggan",
+      "title_en": "Customer brake test",
+      "desc": "Kencangkan baut dulu, lalu uji rem di jalan lurus.",
+      "desc_en": "Tighten the bolts first, then test the brakes on a straight road.",
+      "target_km": 0.8,
+      "time_s": 180,
+      "payout": 1200,
+      "level": 1,
+      "rep": 1
+    },
+    {
+      "id": "penumpang",
+      "title": "Antar penumpang",
+      "title_en": "Passenger run",
+      "desc": "Antar penumpang dengan kendaraan yang nyaman.",
+      "desc_en": "Take a passenger in a comfortable vehicle.",
+      "target_km": 1.2,
+      "time_s": 220,
+      "payout": 1500,
+      "level": 1,
+      "rep": 2
+    },
+    {
+      "id": "lumpur",
+      "title": "Ekspedisi jalan lumpur",
+      "title_en": "Mud road expedition",
+      "desc": "Rute lebih jauh. Butuh kendaraan yang sudah dipercaya.",
+      "desc_en": "A longer route. Needs a vehicle the customer can trust.",
+      "target_km": 1.8,
+      "time_s": 280,
+      "payout": 2600,
+      "level": 2,
+      "rep": 2
+    },
+    {
+      "id": "bus_kota",
+      "title": "Bus antar kota",
+      "title_en": "Intercity bus",
+      "desc": "Bawa bus penuh penumpang. Rem angin harus sehat.",
+      "desc_en": "Drive a full bus. The air brakes must be healthy.",
+      "target_km": 2.5,
+      "time_s": 360,
+      "payout": 4200,
+      "level": 2,
+      "rep": 3
+    },
+    {
+      "id": "sirkuit",
+      "title": "Sirkuit pelanggan",
+      "title_en": "Customer track day",
+      "desc": "Uji kendaraan balap di sirkuit. Bengkel level 3.",
+      "desc_en": "Test a race vehicle on the track. Garage level 3.",
+      "target_km": 3.5,
+      "time_s": 420,
+      "payout": 6500,
+      "level": 3,
+      "rep": 4
+    }
+  ]
+}
