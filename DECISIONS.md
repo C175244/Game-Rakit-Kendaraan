@@ -168,3 +168,12 @@ dimiliki.
 Alasan: harga material mentah terlalu murah untuk jadi harga jual, sedangkan
 menagih chassis membuat kontrak pertama tidak terjangkau. Batas: belum ada
 diskon, stok, atau harga per bengkel.
+
+## 28. Muatan karier sebagai titik massa
+
+Keputusan: muatan kontrak disimpan sebagai `cargo_kg` + `cargo_z` dan masuk ke
+perhitungan massa serta pusat massa sebagai satu titik massa.
+
+Alasan: efek berat dan distribusi langsung terasa tanpa sistem kargo fisik.
+Batas: muatan tidak bergeser saat pengereman/belok, tidak bisa jatuh, dan tidak
+punya tabrakan sendiri.

@@ -40,6 +40,8 @@ var _over_torque_parts := 0
 var _detached_parts := 0
 var _loose_timer := 0.0
 var vibration := 0.0
+var load_kg := 0.0
+var load_z := 0.0
 var tire_pressure_kpa := 220.0
 var tire_target_kpa := 220.0
 var tire_min_kpa := 120.0
@@ -121,7 +123,7 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
         air_brakes = AirBrakeSystem.new()
         air_brakes.setup(float(brakes.get("tank_l", 80.0)))
     var base_mass := VehiclePerf.mass_kg(vehicle, engine)
-    mass = maxf(60.0, base_mass + _blueprint_extra_mass())
+    mass = maxf(60.0, base_mass + _blueprint_extra_mass() + load_kg)
     _build_body()
     _build_blueprint_parts()
     if not blueprint.get("parts", []).is_empty():
@@ -222,6 +224,8 @@ func _apply_center_of_mass(base_mass: float) -> void:
         {"mass_kg": engine_mass, "pos": [0.0, 0.35, -1.1]},
         {"mass_kg": maxf(0.0, base_mass - stock - engine_mass), "pos": [0.0, 0.6, 0.15]},
     ]
+    if load_kg > 0.0:
+        entries.append({"mass_kg": load_kg, "pos": [0.0, 0.6, load_z]})
     var result := PartPhysics.blueprint_com(blueprint, PartDB.catalog, PartDB.materials, entries)
     var com: Array = result.get("com", [0.0, 0.45, 0.0])
     center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
@@ -671,6 +675,7 @@ func state() -> Dictionary:
         "air_warning": air_brakes.low_pressure() if air_brakes != null else false,
         "wheel_radius_m": wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.0,
         "drive_type": drivetrain.drive_type,
+        "load_kg": load_kg,
         "loose_parts": _loose_parts.size() + _weld_fail_parts.size(),
         "bad_welds": _bad_welds,
         "over_torque_parts": _over_torque_parts,

@@ -10,7 +10,9 @@
       "time_s": 150,
       "payout": 800,
       "level": 1,
-      "rep": 1
+      "rep": 1,
+      "cargo_kg": 120,
+      "cargo_z": 1.1
     },
     {
       "id": "uji_rem",
@@ -22,7 +24,9 @@
       "time_s": 180,
       "payout": 1200,
       "level": 1,
-      "rep": 1
+      "rep": 1,
+      "cargo_kg": 0,
+      "cargo_z": 0
     },
     {
       "id": "penumpang",
@@ -34,7 +38,9 @@
       "time_s": 220,
       "payout": 1500,
       "level": 1,
-      "rep": 2
+      "rep": 2,
+      "cargo_kg": 280,
+      "cargo_z": 0.5
     },
     {
       "id": "lumpur",
@@ -46,7 +52,9 @@
       "time_s": 280,
       "payout": 2600,
       "level": 2,
-      "rep": 2
+      "rep": 2,
+      "cargo_kg": 200,
+      "cargo_z": 1.0
     },
     {
       "id": "bus_kota",
@@ -58,7 +66,9 @@
       "time_s": 360,
       "payout": 4200,
       "level": 2,
-      "rep": 3
+      "rep": 3,
+      "cargo_kg": 1800,
+      "cargo_z": 0.8
     },
     {
       "id": "sirkuit",
@@ -70,7 +80,9 @@
       "time_s": 420,
       "payout": 6500,
       "level": 3,
-      "rep": 4
+      "rep": 4,
+      "cargo_kg": 0,
+      "cargo_z": 0
     }
   ]
 }

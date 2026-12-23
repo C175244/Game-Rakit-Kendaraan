@@ -2,8 +2,8 @@
 
 ## Karier (terbaru)
 
-- Kontrak hanya mengejar jarak dan waktu; belum ada muatan/penumpang yang
-  menambah massa atau berpindah.
+- Muatan kontrak menambah massa dan menggeser CoM, tetapi tidak bergeser saat
+  pengereman/belok dan tidak bisa jatuh.
 - Harga part memakai pengali tetap 10x; belum ada stok/diskon.
 - Chassis tidak ditagih saat "Beli & Uji".
 - Semua kontrak berjalan di arena datar yang sama; peta kota/sirkuit belum ada.

@@ -30,7 +30,7 @@ func _ready() -> void:
     _test_electrical()
     _test_handling_systems()
     _test_bolts_and_torque()
-    _test_career()
+    await _test_career()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -657,6 +657,9 @@ func _test_career() -> void:
     var lumpur := CareerSystem.job("lumpur")
     check(not sayur.is_empty() and not lumpur.is_empty(), "jobs load by id")
     check(CareerSystem.job_title(sayur).length() > 0, "jobs have titles")
+    check_near(float(sayur.get("cargo_kg", 0.0)), 120.0, 0.1, "jobs carry cargo mass")
+    check(float(CareerSystem.job("bus_kota").get("cargo_kg", 0.0)) > 1000.0,
+        "bus job carries passengers")
     check(CareerSystem.job_state(prog, sayur) == "available", "level 1 job is available")
     check(CareerSystem.job_state(prog, lumpur) == "locked", "level 2 job is locked")
     check(CareerSystem.can_accept(prog, sayur), "available job can be accepted")
@@ -690,6 +693,25 @@ func _test_career() -> void:
     check(String(failed.get("id", "")) == "uji_rem", "failure returns the job")
     check(prog["active"].is_empty(), "failure clears the active job")
 
+    var saved_blueprint: Dictionary = GameState.blueprint.duplicate(true)
+    GameState.blueprint = {}
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var light_car := Car.new()
+    light_car.setup(vehicle, engine_data)
+    var light_mass := light_car.mass
+    var light_com_z := light_car.center_of_mass.z
+    light_car.free()
+    var loaded_car := Car.new()
+    loaded_car.load_kg = 120.0
+    loaded_car.load_z = 1.2
+    loaded_car.setup(vehicle, engine_data)
+    check_near(loaded_car.mass - light_mass, 120.0, 1.0, "cargo adds its mass")
+    check(loaded_car.center_of_mass.z > light_com_z + 0.01, "rear cargo moves the CoM back")
+    check_near(float(loaded_car.state()["load_kg"]), 120.0, 0.1, "state reports cargo")
+    loaded_car.free()
+    GameState.blueprint = saved_blueprint
+
     var saved_progress: Dictionary = GameState.progress.duplicate(true)
     GameState.progress = {"money": 0, "jobs_done": 0, "unlocked": [],
         "completed": [], "garage_level": 1, "rep": 0, "active": {}}
@@ -701,6 +723,8 @@ func _test_career() -> void:
     await get_tree().physics_frame
     check(arena.car != null, "career mission spawns a car")
     check(String(arena.mission_job.get("id", "")) == "sayur", "arena loads the active job")
+    check_near(arena.car.load_kg, 120.0, 0.1, "mission cargo reaches the car")
+    check_near(float(arena.car.state()["load_kg"]), 120.0, 0.1, "HUD state shows the cargo")
     arena.mission_distance_m = 600.0
     arena.check_mission()
     check(arena.mission_done and arena.mission_success, "reaching the target completes")
