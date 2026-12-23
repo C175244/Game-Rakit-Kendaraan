@@ -37,6 +37,7 @@ func _ready() -> void:
     _test_engine_management()
     _test_fluids()
     _test_ev_hybrid()
+    _test_interior_camper()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1367,6 +1368,97 @@ func _test_ev_hybrid() -> void:
     check(not built_ev.ev.regen_enabled, "blueprint regen setting reaches the car")
     built_ev.free()
     build.free()
+
+
+func _test_interior_camper() -> void:
+    print("-- interior layout, seats, water, camper appliances, solar")
+    var empty := InteriorSystem.analyze({})
+    check(int(empty["seats"]) == 0, "empty blueprint has no seats")
+    check(not bool(empty["camper_ready"]), "empty blueprint is not a camper")
+    check_near(float(empty["water_l"]), 0.0, 0.001, "empty blueprint has no water")
+
+    var parts: Array = []
+    var add := func(id: String, pos: Vector3) -> void:
+        parts.append({"id": id + str(parts.size()), "type": id,
+            "pos": [pos.x, 0.0, pos.z], "rot_y": 0.0})
+    add.call("seat", Vector3(-0.4, 0.0, -1.5))
+    add.call("seat", Vector3(0.4, 0.0, -1.5))
+    add.call("dashboard", Vector3(0.0, 0.0, -2.0))
+    add.call("glass_panel", Vector3(0.0, 0.0, -1.0))
+    add.call("camper_bed", Vector3(-0.35, 0.0, 0.9))
+    add.call("camper_water_tank", Vector3(0.55, 0.0, 1.2))
+    add.call("camper_pump", Vector3(0.55, 0.0, 0.85))
+    add.call("camper_sink", Vector3(0.5, 0.0, 0.45))
+    add.call("camper_toilet", Vector3(-0.55, 0.0, -0.25))
+    add.call("camper_stove", Vector3(0.5, 0.0, -0.65))
+    add.call("camper_fridge", Vector3(0.55, 0.0, -1.2))
+    add.call("camper_ac", Vector3(0.0, 0.0, 1.7))
+    add.call("solar_panel", Vector3(0.0, 0.0, 0.2))
+    add.call("camper_inverter", Vector3(-0.55, 0.0, -1.2))
+    add.call("solar_panel", Vector3(0.1, 0.0, 0.6))
+    var data := InteriorSystem.analyze({"parts": parts})
+    check(int(data["seats"]) == 2, "two seats are counted")
+    check(bool(data["dashboard"]), "dashboard is detected")
+    check(int(data["glass"]) == 1, "glass is detected")
+    check_near(float(data["water_l"]), 80.0, 0.001, "water tank stores 80 L")
+    check(bool(data["water_ok"]), "tank, pump, and sink make water work")
+    check(bool(data["cook_ok"]) and bool(data["food_ok"]), "stove and fridge are counted")
+    check(bool(data["power_ok"]), "inverter covers camper load")
+    check_near(float(data["solar_kw"]), 0.8, 0.001, "two solar panels make 0.8 kW")
+    check_near(float(data["load_kw"]), 0.68, 0.001, "AC and fridge load is summed")
+    check(bool(data["camper_ready"]), "complete camper is ready")
+    check(Array(data["positions"]["seat"]).size() == 2, "free seat positions are kept")
+
+    var no_inverter := {"parts": [{"type": "camper_ac", "pos": [0, 0, 0]},
+        {"type": "camper_fridge", "pos": [0.5, 0, 0]}]}
+    var no_inv_data := InteriorSystem.analyze(no_inverter)
+    check(not bool(no_inv_data["power_ok"]), "camper AC needs an inverter")
+
+    var build := BuildMode.new()
+    build.add_part("seat", Vector3(-0.4, 0.0, -1.3))
+    build.add_part("seat", Vector3(0.4, 0.0, -1.3))
+    build.add_part("dashboard", Vector3(0.0, 0.0, -2.0))
+    var laid_out := build.blueprint()
+    var laid_data := InteriorSystem.analyze(laid_out)
+    check(int(laid_data["seats"]) == 2, "build mode stores free interior layout")
+    check(Array(laid_data["positions"]["seat"]).size() == 2, "seat positions are free")
+
+    build._auto_camper()
+    var auto_bp := build.blueprint()
+    var auto_data := InteriorSystem.analyze(auto_bp)
+    check(bool(auto_data["camper_ready"]), "auto layout builds a ready camper")
+    check(int(auto_data["solar"]) >= 1, "auto layout adds a solar panel")
+    check(int(auto_data["inverter"]) >= 1, "auto layout adds an inverter")
+
+    var vehicle := PartDB.vehicle("camper_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var camper_car := Car.new()
+    camper_car.setup(vehicle, engine_data, auto_bp)
+    check(int(camper_car.interior.get("seats", 0)) == 2, "camper car keeps the seats")
+    check_near(camper_car.fresh_water_l, 80.0, 0.001, "camper car has 80 L of water")
+    check_near(camper_car.use_water(20.0), 20.0, 0.001, "sink uses water")
+    check_near(camper_car.water_level, 0.75, 0.001, "water level drops")
+    camper_car.refill_water()
+    check_near(camper_car.water_level, 1.0, 0.001, "water tank refills")
+    camper_car.engine_running = false
+    check(not camper_car.camper_power_ok(), "parked camper AC lacks power")
+    check(Array(camper_car.state()["warnings"]).has("camper_no_power"),
+        "HUD warns about camper power")
+    camper_car.engine_running = true
+    check(camper_car.camper_power_ok(), "running engine powers the camper AC")
+    camper_car.free()
+    build.free()
+
+    var ev_engine: Dictionary = PartDB.engines.get("tpl_ev_motor_100", {})
+    var solar_bp := {"version": 2, "parts": [
+        {"type": "solar_panel", "pos": [0.0, 0.0, 0.0]},
+        {"type": "solar_panel", "pos": [0.0, 0.0, 0.7]}]}
+    var solar_car := Car.new()
+    solar_car.setup(vehicle, ev_engine, solar_bp)
+    solar_car.ev.soc = 0.5
+    solar_car._update_interior(3600.0)
+    check(solar_car.ev.soc > 0.5, "solar panels charge the traction battery")
+    solar_car.free()
 
 
 func _test_help() -> void:

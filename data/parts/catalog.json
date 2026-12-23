@@ -295,6 +295,146 @@
         "size": "M8",
         "grade": "8.8"
       }
+    },
+    "camper_bed": {
+      "name": "Tempat tidur camper",
+      "category": "interior",
+      "profile": "shell",
+      "material": "foam",
+      "dims": [
+        1.9,
+        1.2,
+        0.18
+      ],
+      "thickness_m": 0.02,
+      "color": "#6b5a48",
+      "bolts": {
+        "count": 4,
+        "size": "M8",
+        "grade": "8.8"
+      }
+    },
+    "camper_water_tank": {
+      "name": "Tangki air 80 L",
+      "category": "interior",
+      "profile": "shell",
+      "material": "plastic_abs",
+      "dims": [
+        0.7,
+        0.45,
+        0.4
+      ],
+      "thickness_m": 0.004,
+      "color": "#d9e2e8"
+    },
+    "camper_pump": {
+      "name": "Pompa air 12 V",
+      "category": "interior",
+      "profile": "box",
+      "material": "plastic_abs",
+      "dims": [
+        0.16,
+        0.1,
+        0.1
+      ],
+      "thickness_m": 0.003,
+      "color": "#2b6f8a"
+    },
+    "camper_sink": {
+      "name": "Wastafel camper",
+      "category": "interior",
+      "profile": "plate",
+      "material": "steel_mild",
+      "dims": [
+        0.6,
+        0.42,
+        0.16
+      ],
+      "thickness_m": 0.0015,
+      "color": "#c7d0d6"
+    },
+    "camper_toilet": {
+      "name": "Toilet camper",
+      "category": "interior",
+      "profile": "shell",
+      "material": "plastic_abs",
+      "dims": [
+        0.45,
+        0.42,
+        0.5
+      ],
+      "thickness_m": 0.004,
+      "color": "#eef1f3"
+    },
+    "camper_stove": {
+      "name": "Kompor gas 2 tungku",
+      "category": "interior",
+      "profile": "plate",
+      "material": "aluminium",
+      "dims": [
+        0.6,
+        0.45,
+        0.1
+      ],
+      "thickness_m": 0.002,
+      "color": "#3a3f45"
+    },
+    "camper_fridge": {
+      "name": "Kulkas 12 V 60 L",
+      "category": "interior",
+      "profile": "shell",
+      "material": "plastic_abs",
+      "dims": [
+        0.5,
+        0.5,
+        0.6
+      ],
+      "thickness_m": 0.01,
+      "color": "#e8ebee"
+    },
+    "camper_ac": {
+      "name": "AC camper 0,6 kW",
+      "category": "interior",
+      "profile": "shell",
+      "material": "aluminium",
+      "dims": [
+        0.7,
+        0.3,
+        0.25
+      ],
+      "thickness_m": 0.002,
+      "color": "#dfe6ea"
+    },
+    "solar_panel": {
+      "name": "Panel surya 400 W",
+      "category": "accessory",
+      "profile": "plate",
+      "material": "glass",
+      "dims": [
+        1.2,
+        0.6,
+        0.04
+      ],
+      "thickness_m": 0.004,
+      "color": "#25324a",
+      "bolts": {
+        "count": 4,
+        "size": "M8",
+        "grade": "8.8"
+      }
+    },
+    "camper_inverter": {
+      "name": "Inverter 2 kW",
+      "category": "interior",
+      "profile": "box",
+      "material": "aluminium",
+      "dims": [
+        0.32,
+        0.2,
+        0.18
+      ],
+      "thickness_m": 0.002,
+      "color": "#8f99a3"
     }
   }
 }

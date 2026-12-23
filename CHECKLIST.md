@@ -237,13 +237,13 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S92 | Jok | SEBAGIAN | Part jok bisa ditempel |
-| S93 | Dashboard | BELUM | Belum ada |
-| S94 | Kaca | SEBAGIAN | Kaca visual di mobil template |
-| S95 | Denah dan furnitur bebas | BELUM | Belum ada |
-| S96 | Campervan: tangki air, pompa, wastafel | BELUM | Belum ada |
-| S97 | Campervan: toilet, kompor gas, kulkas | BELUM | Belum ada |
-| S98 | Campervan: AC, panel surya, inverter berfungsi | BELUM | Belum ada |
+| S92 | Jok | SELESAI | Jok dihitung, posisi bebas disimpan di blueprint, auto layout menambah 2 jok (tes) |
+| S93 | Dashboard | SELESAI | Dashboard terdeteksi dari blueprint dan ditambahkan auto layout (tes) |
+| S94 | Kaca | SELESAI | Kaca bisa ditempel bebas dan terdeteksi di interior (tes) |
+| S95 | Denah dan furnitur bebas | SELESAI | Furnitur bebas ditempatkan di posisi mana pun, tersimpan, dan auto layout mengisi camper (tes) |
+| S96 | Campervan: tangki air, pompa, wastafel | SELESAI | Tangki air 80 L, pompa, dan wastafel; air bisa dipakai dan diisi ulang (tes) |
+| S97 | Campervan: toilet, kompor gas, kulkas | SELESAI | Toilet, kompor, dan kulkas terdeteksi dan masuk syarat camper siap (tes) |
+| S98 | Campervan: AC, panel surya, inverter berfungsi | SELESAI | AC camper butuh inverter dan daya; panel surya mengisi baterai traksi (tes) |
 
 ### S10. Aksesori dan tampilan
 
@@ -353,8 +353,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SEBAGIAN | Drivetrain/kopling/ban/bahan bakar/listrik dasar ada; fluida/rem angin/pelek belum |
 | H06 | Tahap 6: merakit manual, baut, las | BELUM | Belum ada |
 | H07 | Tahap 7: kerusakan dan servis | BELUM | Belum ada |
-| H08 | Tahap 8: motor, truk, bus, van, campervan, interior | BELUM | Data ada, tampilan/interior belum |
-| H09 | Tahap 9: EV dan hybrid | BELUM | Belum ada |
+| H08 | Tahap 8: motor, truk, bus, van, campervan, interior | SEBAGIAN | Interior dan campervan berfungsi; tampilan khusus truk/bus/van belum |
+| H09 | Tahap 9: EV dan hybrid | SELESAI | EV dan hybrid: paket baterai, BMS, inverter, pengisian, regen, motor bantu (tes) |
 | H10 | Tahap 10: map, cuaca, karier, legalitas, livery, tutorial, blueprint | SEBAGIAN | Blueprint simpan/muat ada |
 | H11 | Tahap 11: optimasi dan pemolesan | SEBAGIAN | Setelan kualitas; profiling HP belum |
 
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 294 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 958 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

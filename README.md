@@ -40,6 +40,13 @@ pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
 dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
 berbeda.
 
+## Interior dan camper
+Part interior dan camper bisa ditempatkan bebas: jok, dashboard, kaca, tempat
+tidur, tangki air 80 L, pompa, wastafel, toilet, kompor, kulkas, AC camper,
+panel surya, dan inverter. Tombol Tata camper mengisi denah otomatis. Air bisa
+dipakai dan diisi ulang; AC camper butuh inverter dan sumber daya; panel surya
+mengisi baterai.
+
 ## EV dan hybrid
 Panel EV mengatur jumlah sel seri/paralel, kapasitas sel, inverter, pengisi
 daya, BMS, pendingin baterai, regen, dan motor bantu hybrid. HUD kendaraan

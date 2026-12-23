@@ -56,6 +56,9 @@ var distance_m := 0.0
 var oil_life := 1.0
 var fluids: FluidSystem
 var ev: EVSystem
+var interior: Dictionary = {}
+var fresh_water_l := 0.0
+var water_level := 1.0
 var cabin_c := 25.0
 var brake_wear := 0.0
 var tire_wear := 0.0
@@ -154,6 +157,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     fluids = FluidSystem.new(blueprint.get("fluids", {}).get("circuits", {}))
     ev = EVSystem.new(blueprint.get("ev", {}))
     ev.ambient_c = ambient_c
+    interior = InteriorSystem.analyze(blueprint)
+    fresh_water_l = float(interior.get("water_l", 0.0))
     cabin_c = ambient_c
     electrical = ElectricalSystem.new()
     electrical.setup(vehicle.get("battery", {}))
@@ -987,6 +992,7 @@ func _update_thermal(dt: float) -> void:
             ev_power += ev.hybrid_draw_kw(engine_rpm, throttle)
         ev.step(dt, ev_power, linear_velocity.length(), fluids.flow_factor("coolant"))
         ev.regen(dt, brake_input, linear_velocity.length())
+    _update_interior(dt)
     _update_cabin(dt)
     if fuel != null and engine_running:
         fuel.step(dt, engine.fuel_flow_kg_s(engine_rpm, throttle))
@@ -1066,6 +1072,10 @@ func state() -> Dictionary:
         warnings.append("bolt_over")
     if _bad_welds > 0:
         warnings.append("weld_bad")
+    if int(interior.get("ac", 0)) > 0 and not camper_power_ok():
+        warnings.append("camper_no_power")
+    if fresh_water_l > 0.0 and water_level <= 0.02:
+        warnings.append("water_empty")
     if ev != null and (engine.is_electric() or ev.hybrid):
         if ev.is_empty():
             warnings.append("ev_empty")
@@ -1151,6 +1161,11 @@ func state() -> Dictionary:
         "ev_temp_c": ev.temp_c if ev != null else 0.0,
         "ev_power_kw": ev.available_power_kw() if ev != null else 0.0,
         "ev_regen_kw": ev.regen_kw_now if ev != null else 0.0,
+        "seats": interior.get("seats", 0),
+        "water_l": fresh_water_l * water_level,
+        "water_pct": water_level * 100.0,
+        "solar_kw": interior.get("solar_kw", 0.0),
+        "camper_ready": interior.get("camper_ready", false),
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
         "volts": electrical.voltage if electrical != null else 0.0,
         "fuse_blown": electrical.fuse_blown if electrical != null else false,
@@ -1188,10 +1203,49 @@ func state() -> Dictionary:
 
 
 func cabin_target_c() -> float:
+    if int(interior.get("ac", 0)) > 0 and camper_power_ok():
+        return 22.0
     var ac := fluids.circuit("ac")
     if bool(ac.get("pump", true)) and fluids.status("ac") != "leak":
         return 22.0
     return ambient_c
+
+
+func camper_power_ok() -> bool:
+    if not bool(interior.get("power_ok", true)):
+        return false
+    var load := float(interior.get("load_kw", 0.0))
+    if load <= 0.0:
+        return true
+    var supply := float(interior.get("solar_kw", 0.0))
+    if engine_running:
+        supply += 1.0
+    if ev != null and (engine.is_electric() or ev.hybrid) and ev.soc > 0.15:
+        supply += minf(2.0, ev.available_power_kw() * 0.02)
+    return supply + 0.001 >= load
+
+
+func use_water(liters: float) -> float:
+    if liters <= 0.0 or fresh_water_l <= 0.0:
+        return 0.0
+    var used := minf(liters, fresh_water_l * water_level)
+    if fresh_water_l > 0.0:
+        water_level = clampf(water_level - used / fresh_water_l, 0.0, 1.0)
+    return used
+
+
+func refill_water() -> void:
+    water_level = 1.0
+
+
+func _update_interior(dt: float) -> void:
+    var solar_kw := float(interior.get("solar_kw", 0.0))
+    if solar_kw <= 0.0 or dt <= 0.0:
+        return
+    if engine != null and (engine.is_electric() or ev.hybrid):
+        ev.charge(dt, solar_kw)
+    elif electrical != null:
+        electrical.charge = clampf(electrical.charge + solar_kw * dt / 1.2, 0.0, 1.0)
 
 
 func _update_cabin(dt: float) -> void:

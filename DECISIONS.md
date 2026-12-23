@@ -324,3 +324,11 @@ dibatasi paket dan inverter. Hybrid menambah torsi motor bantu di atas mesin
 bakar dan memakai SOC yang sama.
 Alasan: semua kendaraan listrik dan hybrid memakai jalur energi yang sama,
 sehingga pengisian, regen, panas, dan peringatan tidak perlu diduplikasi.
+
+## 43. Interior memakai part katalog dan analisis blueprint
+
+Keputusan: jok, dashboard, kaca, dan semua peralatan camper adalah part katalog
+yang ditempatkan bebas. InteriorSystem hanya membaca blueprint dan menghitung
+fungsi (air, daya, camper siap). Tombol Tata camper menambah part yang belum ada.
+Alasan: denah bebas dan fungsi tetap satu sumber data; pemain bisa memindahkan
+atau menghapus part tanpa sistem interior terpisah.

@@ -304,3 +304,16 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Panas baterai: rugi daya + 2% keluaran, didinginkan
   `1500 W/K * aliran udara` bila pendingin hidup, `25 W/K` bila mati.
 - Hybrid: torsi bantu `kW_bantu * 1000 / omega`, hanya bila SOC > 0,10.
+
+## 16. Interior dan camper (tahap 9)
+
+- Jok, dashboard, kaca, dan furnitur dihitung dari part blueprint. Posisi bebas
+  disimpan sebagai `pos` per part.
+- Tangki air: 80 L per unit. Pompa dan wastafel wajib agar air bisa dipakai.
+- `use_water(liter)` mengurangi `water_level`; `refill_water()` mengisi penuh.
+- Kebutuhan daya camper: kulkas 0,08 kW + AC 0,6 kW. Inverter 2 kW per unit.
+- Sumber daya: surya 0,4 kW per panel, mesin hidup 1 kW, atau baterai traksi
+  EV/hybrid. AC camper menyala bila sumber daya >= beban dan inverter cukup.
+- Panel surya mengisi baterai traksi EV/hybrid atau aki 12 V saat berjalan.
+- Camper siap bila ada tempat tidur, tangki+pompa+wastafel, toilet, kompor,
+  dan kulkas.

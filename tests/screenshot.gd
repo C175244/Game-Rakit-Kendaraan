@@ -121,6 +121,10 @@ func _ready() -> void:
         fluid_scroll.scroll_vertical = 99999
         await _settle()
         _save("res://build/shot_ev.png")
+        build._auto_camper()
+        fluid_scroll.scroll_vertical = 99999
+        await _settle()
+        _save("res://build/shot_interior.png")
     var props_scroll := build._props.get_parent() as ScrollContainer
     if props_scroll != null:
         props_scroll.scroll_vertical = 1000

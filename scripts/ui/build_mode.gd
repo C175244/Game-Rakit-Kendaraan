@@ -70,6 +70,7 @@ var _ev_cooling: CheckButton
 var _ev_regen: CheckButton
 var _ev_hybrid: CheckButton
 var _ev_label: Label
+var _interior_label: Label
 var _elec_label: Label
 var _profile_option: OptionButton
 var _dim_sliders: Dictionary = {}
@@ -544,6 +545,24 @@ func _build_ui() -> void:
     _ev_label.custom_minimum_size = Vector2(300.0, 0.0)
     _props.add_child(_ev_label)
 
+    _props.add_child(HSeparator.new())
+    var interior_title := Label.new()
+    interior_title.text = GameState.t("interior_camper")
+    interior_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(interior_title)
+    var auto_interior := Button.new()
+    auto_interior.text = GameState.t("auto_interior")
+    auto_interior.pressed.connect(_auto_camper)
+    _props.add_child(auto_interior)
+    _interior_label = _label("")
+    _interior_label.add_theme_font_size_override("font_size", 14)
+    _interior_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    _interior_label.custom_minimum_size = Vector2(300.0, 0.0)
+    _props.add_child(_interior_label)
+    var bottom_pad := Control.new()
+    bottom_pad.custom_minimum_size = Vector2(0.0, 120.0)
+    _props.add_child(bottom_pad)
+
     var actions := HBoxContainer.new()
     actions.position = Vector2(12.0, 672.0)
     actions.add_theme_constant_override("separation", 5)
@@ -890,6 +909,55 @@ func _on_relay_toggled(pressed: bool) -> void:
     _sync_electrical_ui()
 
 
+func _auto_camper() -> void:
+    var current := InteriorSystem.analyze(blueprint())
+    var counts: Dictionary = current.get("counts", {})
+    for entry in InteriorSystem.auto_layout_positions():
+        var part_id := String(entry[0])
+        if int(counts.get(part_id, 0)) > 0:
+            continue
+        if add_part(part_id, entry[1]) >= 0:
+            counts[part_id] = 1
+    _sync_interior_ui()
+
+
+func _sync_interior_ui() -> void:
+    if _interior_label == null:
+        return
+    var data := InteriorSystem.analyze(blueprint())
+    var bits: Array[String] = []
+    bits.append("%s %d" % [GameState.t("seats"), int(data.get("seats", 0))])
+    if bool(data.get("dashboard", false)):
+        bits.append(GameState.t("dashboard"))
+    if int(data.get("glass", 0)) > 0:
+        bits.append("%s %d" % [GameState.t("glass"), int(data.get("glass", 0))])
+    if float(data.get("water_l", 0.0)) > 0.0:
+        bits.append("%s %.0f L" % [GameState.t("water"), float(data.get("water_l", 0.0))])
+    for key in ["bed", "toilet", "stove", "fridge", "ac"]:
+        if int(data.get(key, 0)) > 0:
+            bits.append(GameState.t("interior_" + String(key)))
+    if int(data.get("solar", 0)) > 0:
+        bits.append("%s %.1f kW" % [GameState.t("solar"), float(data.get("solar_kw", 0.0))])
+    if int(data.get("inverter", 0)) > 0:
+        bits.append("%s %.1f kW" % [GameState.t("inverter"),
+            float(data.get("inverter_kw", 0.0))])
+    var state := GameState.t("camper_ready") if bool(data.get("camper_ready", false)) \
+        else GameState.t("camper_not_ready")
+    var lines: Array[String] = []
+    var row: Array[String] = []
+    for bit in bits:
+        row.append(bit)
+        if row.size() >= 4:
+            lines.append(" | ".join(row))
+            row = []
+    if not row.is_empty():
+        lines.append(" | ".join(row))
+    lines.append(state)
+    _interior_label.text = "\n".join(lines)
+    _interior_label.modulate = Color(0.55, 0.95, 0.65) \
+        if bool(data.get("camper_ready", false)) else Color(0.9, 0.85, 0.65)
+
+
 func _sync_ev_ui() -> void:
     if _ev_series_slider == null:
         return
@@ -1196,6 +1264,7 @@ func _refresh() -> void:
     _sync_electrical_ui()
     _sync_fluid_ui()
     _sync_ev_ui()
+    _sync_interior_ui()
 
 
 func _update_com_line() -> void:
