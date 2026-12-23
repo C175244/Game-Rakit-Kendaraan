@@ -266,7 +266,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | A04 | Bor | BELUM | Belum ada |
 | A05 | Tekuk | BELUM | Belum ada |
 | A06 | Jepit | BELUM | Belum ada |
-| A07 | Las dengan metode, arus, kecepatan, posisi | BELUM | Belum ada |
+| A07 | Las dengan metode, arus, kecepatan, posisi | SELESAI | Metode MIG/TIG/arc, arus, kecepatan, posisi; mutu las buruk -> peringatan + part bisa lepas (tes) |
 | A08 | Baut per buah: ukuran, grade, torsi; kurang/lebih kencang punya akibat | SELESAI | Baut per jenis: jumlah, ukuran, grade, torsi; longgar -> getar + lepas saat cepat, lebih -> peringatan (tes) |
 | A09 | Pasang manual atau otomatis, termasuk "kencangkan semua sesuai spesifikasi" | SELESAI | Slider torsi manual per part + tombol Kencangkan semua sesuai spesifikasi (tes) |
 

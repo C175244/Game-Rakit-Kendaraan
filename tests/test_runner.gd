@@ -629,6 +629,20 @@ func _test_bolts_and_torque() -> void:
     var mount: Dictionary = PartDB.part_entry("engine_mount")
     check_near(float(PartPhysics.bolt_spec(mount)["torque_nm"]), 126.0, 0.001,
         "engine mount uses 126 Nm bolts")
+    check_near(PartPhysics.weld_quality("mig", 180.0, 4.0, "flat", 3.0), 1.0, 0.01,
+        "ideal MIG weld is perfect")
+    check(PartPhysics.weld_quality("mig", 180.0, 4.0, "overhead", 3.0) <
+        PartPhysics.weld_quality("mig", 180.0, 4.0, "flat", 3.0),
+        "overhead welding is harder")
+    check(PartPhysics.weld_quality("mig", 20.0, 4.0, "flat", 3.0) < 0.4,
+        "too little current is a bad weld")
+    check(PartPhysics.weld_quality("mig", 180.0, 14.0, "flat", 3.0) < 0.8,
+        "too fast travel lowers quality")
+    check(PartPhysics.weld_quality("mig", 300.0, 4.0, "flat", 1.0) < 0.5,
+        "too much current burns thin metal")
+    check(PartPhysics.weld_status(0.2) == "bad", "weld status bad")
+    check(PartPhysics.weld_status(0.55) == "weak", "weld status weak")
+    check(PartPhysics.weld_status(0.9) == "good", "weld status good")
 
 
 func _test_build_integration() -> void:
@@ -659,6 +673,8 @@ func _test_build_integration() -> void:
     build.tighten_all()
     check(build.torque_status(loose_index) == "spec", "tighten all sets every part to spec")
     build.set_torque(loose_index, 0.0)
+    build.set_weld(1, "mig", 20.0, 1.0, "overhead")
+    check(build.weld_quality(1) < 0.4, "cold overhead weld is bad")
     build.rim_inch = 19.0
     build.spring_rate_n_mm = 60.0
     build.damper_ns_mm = 150.0
@@ -673,6 +689,8 @@ func _test_build_integration() -> void:
         "blueprint stores the rim size")
     check_near(float(blueprint.get("parts", [])[loose_index].get("torque_nm", -1.0)), 0.0, 0.01,
         "blueprint stores bolt torque")
+    check(float(blueprint.get("parts", [])[1].get("weld", {}).get("quality", 1.0)) < 0.4,
+        "blueprint stores weld quality")
 
     var expected_mass := build.total_mass()
     check(expected_mass > 1400.0, "assembled mass includes chassis and parts (%.0f kg)" % expected_mass)
@@ -702,6 +720,8 @@ func _test_build_integration() -> void:
             await get_tree().physics_frame
         var speed := arena.car.linear_velocity.length() * 3.6
         check(is_finite(speed) and speed > 3.0, "assembled car drives (%.1f km/h)" % speed)
+        check(arena.car.bad_welds() > 0, "bad welds reach the car")
+        check(arena.car.state()["warnings"].has("weld_bad"), "bad welds raise a warning")
         check(arena.car.loose_parts() > 0, "loose bolts reach the car")
         var loose_state := arena.car.state()
         check(loose_state["warnings"].has("bolt_loose"), "loose bolts raise a warning")

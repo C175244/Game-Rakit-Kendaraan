@@ -20,14 +20,14 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
 | K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
 | S. Sistem yang bisa dikustom | 104 | 43 | 19 | 42 |
-| A. Merakit manual | 9 | 2 | 0 | 7 |
+| A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 0 | 3 | 13 |
 | W. Dunia, mode, pengujian | 16 | 1 | 3 | 12 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **101** | **48** | **91** |
+| **Total** | **240** | **102** | **48** | **90** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -266,7 +266,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | A04 | Bor | BELUM | Belum ada |
 | A05 | Tekuk | BELUM | Belum ada |
 | A06 | Jepit | BELUM | Belum ada |
-| A07 | Las dengan metode, arus, kecepatan, posisi | BELUM | Belum ada |
+| A07 | Las dengan metode, arus, kecepatan, posisi | SELESAI | Metode MIG/TIG/arc, arus, kecepatan, posisi; mutu las buruk -> peringatan + part bisa lepas (tes) |
 | A08 | Baut per buah: ukuran, grade, torsi; kurang/lebih kencang punya akibat | SELESAI | Baut per jenis: jumlah, ukuran, grade, torsi; longgar -> getar + lepas saat cepat, lebih -> peringatan (tes) |
 | A09 | Pasang manual atau otomatis, termasuk "kencangkan semua sesuai spesifikasi" | SELESAI | Slider torsi manual per part + tombol Kencangkan semua sesuai spesifikasi (tes) |
 

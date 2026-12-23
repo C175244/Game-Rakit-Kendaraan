@@ -34,6 +34,8 @@ var engine_running := true
 var _wheelbase := 2.6
 var _track := 1.52
 var _loose_parts: Array[Dictionary] = []
+var _weld_fail_parts: Array[Dictionary] = []
+var _bad_welds := 0
 var _over_torque_parts := 0
 var _detached_parts := 0
 var _loose_timer := 0.0
@@ -152,13 +154,21 @@ func toggle_engine() -> bool:
 
 
 func loose_parts() -> int:
-    return _loose_parts.size()
+    return _loose_parts.size() + _weld_fail_parts.size()
+
+
+func bad_welds() -> int:
+    return _bad_welds
 
 
 func detach_loose_part() -> bool:
-    if _loose_parts.is_empty():
+    var entry: Dictionary = {}
+    if not _loose_parts.is_empty():
+        entry = _loose_parts.pop_front()
+    elif not _weld_fail_parts.is_empty():
+        entry = _weld_fail_parts.pop_front()
+    else:
         return false
-    var entry: Dictionary = _loose_parts.pop_front()
     var node: Node = entry.get("node")
     if node != null and is_instance_valid(node):
         node.queue_free()
@@ -169,7 +179,9 @@ func detach_loose_part() -> bool:
 
 func tighten_bolts() -> void:
     _loose_parts.clear()
+    _weld_fail_parts.clear()
     _over_torque_parts = 0
+    _bad_welds = 0
 
 
 func refuel() -> void:
@@ -250,6 +262,12 @@ func _build_blueprint_parts() -> void:
                 "mass_kg": float(resolved.get("mass_kg", 0.0))})
         elif status == "over":
             _over_torque_parts += 1
+        var weld_quality := float(part.get("weld", {}).get("quality", -1.0))
+        if weld_quality >= 0.0 and PartPhysics.weld_status(weld_quality) == "bad":
+            _bad_welds += 1
+            if status != "loose":
+                _weld_fail_parts.append({"index": i, "node": mesh_instance,
+                    "mass_kg": float(resolved.get("mass_kg", 0.0))})
 
 
 func _build_body() -> void:
@@ -624,6 +642,8 @@ func state() -> Dictionary:
         warnings.append("bolt_loose")
     if _over_torque_parts > 0:
         warnings.append("bolt_over")
+    if _bad_welds > 0:
+        warnings.append("weld_bad")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -651,7 +671,8 @@ func state() -> Dictionary:
         "air_warning": air_brakes.low_pressure() if air_brakes != null else false,
         "wheel_radius_m": wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.0,
         "drive_type": drivetrain.drive_type,
-        "loose_parts": _loose_parts.size(),
+        "loose_parts": _loose_parts.size() + _weld_fail_parts.size(),
+        "bad_welds": _bad_welds,
         "over_torque_parts": _over_torque_parts,
         "detached_parts": _detached_parts,
         "vibration": vibration,

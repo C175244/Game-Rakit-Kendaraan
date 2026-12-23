@@ -140,3 +140,12 @@ di atas 120% dianggap terlalu kencang.
 Alasan: cukup untuk mengajarkan torsi tanpa memaksa memutar 4 baut satu per satu.
 Batas: belum ada baut per buah, ulir dol, atau torsi sudut; akibat terlalu
 kencang masih peringatan, belum patah baut.
+
+## 25. Mutu las dari arus, kecepatan, posisi, dan tebal
+
+Keputusan: satu rumus skor 0-1 untuk las; las buruk diperlakukan seperti sambungan
+longgar (bisa lepas saat cepat).
+
+Alasan: parameter nyata (arus, kecepatan, posisi) punya akibat yang terasa tanpa
+simulasi termal las. Batas: penetrasi, porositas, dan distorsi belum dimodelkan;
+mutu las belum mengubah kekuatan lentur part secara numerik.

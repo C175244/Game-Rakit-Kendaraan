@@ -7,8 +7,8 @@ Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
 Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 hampir selesai: drivetrain,
 kopling, ban, pelek, kemudi Ackermann, ARB, rem angin, bahan bakar, dan listrik
 dasar sudah ada. Tahap 6 sudah mulai: baut dengan ukuran/grade/torsi, alat torsi
-manual, dan "Kencangkan semua". Dari 240 item CHECKLIST, 101 SELESAI,
-48 SEBAGIAN, 91 BELUM.
+manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Dari
+240 item CHECKLIST, 102 SELESAI, 48 SEBAGIAN, 90 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -44,10 +44,11 @@ manual, dan "Kencangkan semua". Dari 240 item CHECKLIST, 101 SELESAI,
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **531 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **543 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
-  baut/torsi, 4000 part, dan integrasi rakit -> kemudikan -> simpan -> muat.
+  baut/torsi, mutu las, 4000 part, dan integrasi rakit -> kemudikan -> simpan ->
+  muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
   bisa dibuka tanpa error.
@@ -166,7 +167,10 @@ Belum (tercatat di KNOWN_ISSUES):
   Alat torsi manual (slider + tombol Kencangkan/Spesifikasi) dan tombol
   Kencangkan semua. Part longgar menambah getaran, memunculkan peringatan, dan
   bisa lepas di atas 43 km/jam; massa mobil ikut turun.
-- Tes: 531 lulus.
+- Las: metode MIG/TIG/arc, arus, kecepatan, posisi, dan tebal pelat menentukan
+  mutu 0-100%. Las buruk memunculkan peringatan dan sambungan bisa lepas saat
+  cepat.
+- Tes: 543 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

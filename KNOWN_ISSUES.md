@@ -4,7 +4,9 @@
 
 - Baut memakai satu nilai torsi per part, bukan per buah.
 - Torsi berlebih baru memberi peringatan; ulir dol/patah baut belum.
-- Memotong, mengebor, menekuk, menjepit, dan las belum ada.
+- Memotong, mengebor, menekuk, dan menjepit belum ada.
+- Mutu las belum mengubah kekuatan part; las buruk hanya menambah risiko lepas.
+- Belum ada busur las visual, percikan, atau suara.
 - Part longgar lepas setelah 6 detik di atas 43 km/jam; belum ada suara/getaran
   kamera.
 

@@ -165,6 +165,33 @@ static func torque_status(torque_nm: float, spec_nm: float) -> String:
     return "spec"
 
 
+static func weld_quality(method: String, current_a: float, speed_mm_s: float,
+        position: String, thickness_mm: float) -> float:
+    var ideal_current := 60.0 + maxf(thickness_mm, 0.5) * 40.0
+    var window := 0.8
+    if method == "tig":
+        window = 0.7
+        ideal_current *= 0.85
+    elif method == "arc":
+        window = 0.9
+        ideal_current *= 1.1
+    var current_score := clampf(1.0 - absf(current_a - ideal_current) / (ideal_current * window), 0.0, 1.0)
+    var speed_score := clampf(1.0 - absf(speed_mm_s - 4.0) / 12.0, 0.0, 1.0)
+    var position_score := {"flat": 1.0, "horizontal": 0.9, "vertical": 0.75, "overhead": 0.55}.get(position, 0.8)
+    var quality := current_score * (0.55 + speed_score * 0.25 + float(position_score) * 0.2)
+    if current_a > ideal_current * 1.5 and thickness_mm < 2.0:
+        quality *= 0.4
+    return clampf(quality, 0.0, 1.0)
+
+
+static func weld_status(quality: float) -> String:
+    if quality < 0.4:
+        return "bad"
+    if quality < 0.7:
+        return "weak"
+    return "good"
+
+
 static func anti_roll_stiffness(arb_n_m_deg: float) -> float:
     return clampf(maxf(arb_n_m_deg, 0.0) * 0.6, 0.0, 40.0)
 

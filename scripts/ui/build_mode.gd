@@ -57,6 +57,12 @@ var _bolt_label: Label
 var _torque_slider: HSlider
 var _tighten_button: Button
 var _spec_button: Button
+var _weld_method: OptionButton
+var _weld_position: OptionButton
+var _weld_current: HSlider
+var _weld_speed: HSlider
+var _weld_label: Label
+var _weld_button: Button
 var _test_button: Button
 
 
@@ -276,6 +282,41 @@ func _build_ui() -> void:
     bolt_row.add_child(_spec_button)
     _props.add_child(bolt_row)
 
+    _weld_button = Button.new()
+    _weld_button.text = GameState.t("weld")
+    _weld_button.pressed.connect(_apply_weld)
+    bolt_row.add_child(_weld_button)
+    _weld_label = _label("")
+    _props.add_child(_weld_label)
+
+    _weld_method = OptionButton.new()
+    for method in ["mig", "tig", "arc"]:
+        _weld_method.add_item(method.to_upper())
+        _weld_method.set_item_metadata(_weld_method.item_count - 1, method)
+    _weld_method.item_selected.connect(func(_i): _apply_weld())
+    _row_control(_props, GameState.t("weld_method"), _weld_method)
+    _weld_current = HSlider.new()
+    _weld_current.min_value = 30.0
+    _weld_current.max_value = 300.0
+    _weld_current.step = 5.0
+    _weld_current.value = 180.0
+    _weld_current.custom_minimum_size = Vector2(200.0, 22.0)
+    _row_control(_props, GameState.t("weld_current"), _weld_current)
+    _weld_speed = HSlider.new()
+    _weld_speed.min_value = 1.0
+    _weld_speed.max_value = 15.0
+    _weld_speed.step = 0.5
+    _weld_speed.value = 4.0
+    _weld_speed.custom_minimum_size = Vector2(200.0, 22.0)
+    _row_control(_props, GameState.t("weld_speed"), _weld_speed)
+    _weld_current.value_changed.connect(func(_v): _apply_weld())
+    _weld_speed.value_changed.connect(func(_v): _apply_weld())
+    _weld_position = OptionButton.new()
+    for position in ["flat", "horizontal", "vertical", "overhead"]:
+        _weld_position.add_item(GameState.t("weld_" + position))
+        _weld_position.set_item_metadata(_weld_position.item_count - 1, position)
+    _weld_position.item_selected.connect(func(_i): _apply_weld())
+    _row_control(_props, GameState.t("weld_position"), _weld_position)
     _props.add_child(_label(GameState.t("rim")))
     _rim_option = OptionButton.new()
     _rim_option.add_item(GameState.t("rim_default"))
@@ -455,6 +496,65 @@ func _sync_controls() -> void:
     for i in _rim_option.item_count:
         if is_equal_approx(float(_rim_option.get_item_metadata(i)), rim_inch):
             _rim_option.select(i)
+
+
+func _row_control(parent: Node, text: String, control: Control) -> void:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 8)
+    var label := _label(text)
+    label.custom_minimum_size = Vector2(110.0, 0.0)
+    row.add_child(label)
+    row.add_child(control)
+    parent.add_child(row)
+
+
+func set_weld(index: int, method: String, current_a: float, speed_mm_s: float,
+        position: String) -> void:
+    if index < 0 or index >= parts.size():
+        return
+    var part: Dictionary = parts[index]
+    var thickness_mm := float(part.get("thickness_m", 0.002)) * 1000.0
+    var quality := PartPhysics.weld_quality(method, current_a, speed_mm_s, position, thickness_mm)
+    part["weld"] = {"method": method, "current_a": current_a,
+        "speed_mm_s": speed_mm_s, "position": position, "quality": quality}
+    if index == _selected:
+        _update_weld_label(part)
+
+
+func weld_quality(index: int) -> float:
+    if index < 0 or index >= parts.size():
+        return 0.0
+    return float(parts[index].get("weld", {}).get("quality", 0.0))
+
+
+func _apply_weld() -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        return
+    set_weld(_selected, String(_weld_method.get_item_metadata(_weld_method.selected)),
+        _weld_current.value, _weld_speed.value,
+        String(_weld_position.get_item_metadata(_weld_position.selected)))
+    _update_weld_label(part)
+
+
+func _update_weld_label(part: Dictionary) -> void:
+    if part.is_empty() or not part.has("weld"):
+        _weld_label.text = GameState.t("weld_none")
+        _weld_label.modulate = Color(0.8, 0.8, 0.8)
+        return
+    var weld: Dictionary = part.get("weld", {})
+    var quality := float(weld.get("quality", 0.0))
+    var status := PartPhysics.weld_status(quality)
+    var suffix := GameState.t("weld_good")
+    if status == "bad":
+        suffix = GameState.t("weld_bad")
+        _weld_label.modulate = Color(1.0, 0.3, 0.3)
+    elif status == "weak":
+        suffix = GameState.t("weld_weak")
+        _weld_label.modulate = Color(1.0, 0.65, 0.3)
+    else:
+        _weld_label.modulate = Color(0.55, 1.0, 0.6)
+    _weld_label.text = "%s %.0f%%  %s" % [GameState.t("weld_quality"), quality * 100.0, suffix]
 
 
 func _on_torque_changed(value: float) -> void:
@@ -692,6 +792,8 @@ func _sync_properties() -> void:
         _torque_slider.editable = false
         _tighten_button.disabled = true
         _spec_button.disabled = true
+        _weld_button.disabled = true
+        _weld_label.text = GameState.t("no_part_selected")
         return
     var resolved := PartDB.resolve_part(part)
     for i in _material_option.item_count:
@@ -720,6 +822,18 @@ func _sync_properties() -> void:
     _tighten_button.disabled = false
     _spec_button.disabled = false
     _update_bolt_label(part)
+    _weld_button.disabled = false
+    if part.has("weld"):
+        var weld: Dictionary = part["weld"]
+        _weld_current.set_value_no_signal(float(weld.get("current_a", 180.0)))
+        _weld_speed.set_value_no_signal(float(weld.get("speed_mm_s", 4.0)))
+        for i in _weld_method.item_count:
+            if String(_weld_method.get_item_metadata(i)) == String(weld.get("method", "mig")):
+                _weld_method.select(i)
+        for i in _weld_position.item_count:
+            if String(_weld_position.get_item_metadata(i)) == String(weld.get("position", "flat")):
+                _weld_position.select(i)
+    _update_weld_label(part)
 
 
 func _selected_part() -> Dictionary:
@@ -888,6 +1002,7 @@ func _snapshot() -> Array:
             "dims": part.get("dims", [1.0, 0.2, 0.2]),
             "thickness_m": part.get("thickness_m", 0.002),
             "torque_nm": part.get("torque_nm", 0.0),
+            "weld": part.get("weld", {}),
             "pos": part.get("pos"),
             "rot_y": part.get("rot_y", 0.0),
         })
