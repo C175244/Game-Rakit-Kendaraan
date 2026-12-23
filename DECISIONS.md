@@ -247,3 +247,15 @@ saat diketuk di HP.
 Alasan: satu jalur tutorial singkat lebih mudah dirawat daripada tutorial per
 layar; glosarium yang bisa diketuk tetap berguna tanpa hover. Batas: belum ada
 tutorial kontekstual dan pencarian istilah.
+
+## 36. Peringatan start dan undo posisi
+
+Keputusan: `Car.request_start()` mengumpulkan risiko (mesin jebol, api,
+korsleting, panas, oli, aki, sambungan, klep, bahan bakar). Risiko fatal
+memblokir start; risiko lunak menampilkan penjelasan dan saran dengan pilihan
+"Nyalakan juga". Undo mengemudi memakai snapshot transform dan kecepatan tiap
+0,5 detik (maksimal 6 snapshot) dan tidak memutar balik kerusakan.
+
+Alasan: peringatan harus mendidik, bukan sekadar menghentikan pemain. Undo
+posisi cepat dipakai saat tersangkut atau salah jalur tanpa membuka celah
+menghapus kerusakan akibat tabrakan.

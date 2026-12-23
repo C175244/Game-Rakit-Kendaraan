@@ -9,6 +9,7 @@ var controls: TouchControls
 var _menu_button_layer: CanvasLayer
 var _tutorial: TutorialOverlay
 var _help: HelpPanel
+var _start_warning: StartWarningPanel
 
 
 func _ready() -> void:
@@ -28,6 +29,9 @@ func _clear() -> void:
     if _help != null:
         _help.queue_free()
         _help = null
+    if _start_warning != null:
+        _start_warning.queue_free()
+        _start_warning = null
     arena = null
     hud = null
     controls = null
@@ -56,6 +60,8 @@ func show_drive(p_blueprint: Dictionary = {}) -> void:
     arena.blueprint = p_blueprint.duplicate(true)
     add_child(arena)
     current_screen = arena
+
+    arena.car.start_warning.connect(_show_start_warning)
 
     hud = Hud.new()
     hud.setup(arena.car, arena)
@@ -107,6 +113,21 @@ func _open_drive_help() -> void:
     _help.z_index = 40
     _help.closed.connect(func(): _help = null)
     add_child(_help)
+
+
+func _show_start_warning(risks: Array) -> void:
+    if _start_warning != null:
+        return
+    var active_car := arena.car
+    _start_warning = StartWarningPanel.new()
+    _start_warning.risks = risks
+    _start_warning.z_index = 45
+    _start_warning.confirmed.connect(func():
+        if is_instance_valid(active_car):
+            active_car.force_start()
+        _start_warning = null)
+    _start_warning.cancelled.connect(func(): _start_warning = null)
+    add_child(_start_warning)
 
 
 func _on_tutorial_finished() -> void:

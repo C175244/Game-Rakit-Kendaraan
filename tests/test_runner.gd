@@ -808,6 +808,58 @@ func _test_maintenance() -> void:
     check(bool(saved["punctured"]), "maintenance saves the puncture")
     check(bool(saved["fuel_leak"]), "maintenance saves the fuel leak")
     check_near(float(saved["engine_damage"]), 1.0, 0.01, "maintenance saves engine damage")
+
+    var risk_car := Car.new()
+    risk_car.setup(vehicle, engine_data)
+    risk_car.engine_running = false
+    risk_car.engine_damage = 0.0
+    risk_car.short_circuit = false
+    risk_car.on_fire = false
+    risk_car.oil_life = 0.1
+    risk_car.freeze = true
+    risk_car.gravity_scale = 0.0
+    var warnings: Array = []
+    risk_car.start_warning.connect(func(risks: Array): warnings.append(risks))
+    risk_car.request_start()
+    check(warnings.size() == 1, "low oil warns before start")
+    check(not risk_car.engine_running, "warning does not start the engine")
+    check(risk_car.start_risks().any(func(r): return String(r["title"]).to_lower().contains("oli")),
+        "oil risk explains the cause")
+    check(risk_car.force_start(), "driver can force a start with a warning")
+    risk_car.engine_running = false
+    risk_car.engine_damage = 1.0
+    var fatal_risks := risk_car.start_risks()
+    check(fatal_risks.any(func(r): return bool(r["fatal"])), "seized engine is a fatal risk")
+    check(not risk_car.force_start(), "seized engine cannot be force started")
+
+    risk_car.set_physics_process(false)
+    add_child(risk_car)
+    risk_car.global_transform = Transform3D(Basis(), Vector3(1.0, 2.0, 3.0))
+    risk_car.record_undo_snapshot()
+    risk_car.global_transform = Transform3D(Basis(), Vector3(9.0, 9.0, 9.0))
+    check(risk_car.has_undo(), "driving undo has a snapshot")
+    check(risk_car.undo_drive(), "driving undo restores a snapshot")
+    check(risk_car.global_position.distance_to(Vector3(1.0, 2.0, 3.0)) < 0.01,
+        "driving undo returns the car to the saved position")
+    check(not risk_car.has_undo(), "driving undo consumes the snapshot")
+    risk_car.free()
+
+    var block_panel := StartWarningPanel.new()
+    block_panel.pause_game = false
+    block_panel.risks = [{"title": "Mesin jebol", "detail": "x", "advice": "y", "fatal": true}]
+    add_child(block_panel)
+    check(block_panel.has_fatal(), "warning panel detects a fatal risk")
+    check(not block_panel._confirm.visible, "fatal risk hides the force start button")
+    block_panel.cancel()
+
+    var warn_panel := StartWarningPanel.new()
+    warn_panel.pause_game = false
+    warn_panel.risks = [{"title": "Oli aus", "detail": "x", "advice": "y", "fatal": false}]
+    add_child(warn_panel)
+    check(not warn_panel.has_fatal(), "warning panel detects a soft risk")
+    check(warn_panel._confirm.visible, "soft risk allows starting anyway")
+    warn_panel.cancel()
+
     car.free()
     GameState.progress["maintenance"] = saved_maint if saved_maint != null else null
     if saved_maint == null:

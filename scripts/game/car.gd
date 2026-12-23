@@ -31,6 +31,12 @@ var fuel: FuelSystem
 var electrical: ElectricalSystem
 var air_brakes: AirBrakeSystem
 var engine_running := true
+
+signal start_warning(risks: Array)
+const UNDO_INTERVAL := 0.5
+const UNDO_MAX := 6
+var _undo_buffer: Array[Dictionary] = []
+var _undo_timer := 0.0
 var _wheelbase := 2.6
 var _track := 1.52
 var _loose_parts: Array[Dictionary] = []
@@ -172,6 +178,103 @@ func _fuel_capacity() -> float:
         var entry := PartDB.part_entry(String(part.get("type", "")))
         capacity += float(entry.get("capacity_l", 0.0))
     return clampf(capacity, 5.0, 600.0)
+
+
+func request_start() -> void:
+    if engine_running:
+        toggle_engine()
+        return
+    var risks := start_risks()
+    if risks.is_empty():
+        toggle_engine()
+    else:
+        start_warning.emit(risks)
+
+
+func force_start() -> bool:
+    return toggle_engine()
+
+
+func start_risks() -> Array:
+    var risks: Array = []
+    var en := GameState.language == "en"
+    if engine_damage >= 1.0:
+        risks.append({"title": "Engine seized" if en else "Mesin jebol",
+            "detail": "The engine is locked and cannot turn." if en else "Mesin terkunci dan tidak bisa berputar.",
+            "advice": "Rebuild the engine in Service." if en else "Rebuild mesin di Servis.",
+            "fatal": true})
+    elif on_fire:
+        risks.append({"title": "Engine fire" if en else "Api mesin",
+            "detail": "Fuel is still burning." if en else "Bahan bakar masih terbakar.",
+            "advice": "Wait for the fire to go out, then repair." if en else "Tunggu api padam, lalu perbaiki.",
+            "fatal": true})
+    elif short_circuit:
+        risks.append({"title": "Short circuit" if en else "Korsleting",
+            "detail": "The starter has no power." if en else "Starter tidak mendapat listrik.",
+            "advice": "Repair the electrics in Service." if en else "Perbaiki kelistrikan di Servis.",
+            "fatal": true})
+    elif engine_damage >= 0.5:
+        risks.append({"title": "Heavy engine damage" if en else "Mesin rusak berat",
+            "detail": "Clearance and compression are out of spec." if en else "Kelengasan dan kompresi sudah di luar spesifikasi.",
+            "advice": "Repair before pushing the engine." if en else "Perbaiki sebelum mesin dipacu.",
+            "fatal": false})
+    if thermal != null and thermal.coolant_c >= 108.0:
+        risks.append({"title": "Engine hot" if en else "Mesin panas",
+            "detail": "Coolant is %.0f C." % thermal.coolant_c if en else "Coolant %.0f C." % thermal.coolant_c,
+            "advice": "Let it cool and check the radiator." if en else "Biarkan dingin dan periksa radiator.",
+            "fatal": false})
+    if oil_life < 0.2:
+        risks.append({"title": "Oil worn out" if en else "Oli aus",
+            "detail": "Oil life is %.0f%%." % (oil_life * 100.0) if en else "Sisa oli %.0f%%." % (oil_life * 100.0),
+            "advice": "Change the oil in Service." if en else "Ganti oli di Servis.",
+            "fatal": false})
+    if electrical != null and electrical.charge < 0.2:
+        risks.append({"title": "Weak battery" if en else "Aki lemah",
+            "detail": "Battery is %.0f%%." % (electrical.charge * 100.0) if en else "Aki tinggal %.0f%%." % (electrical.charge * 100.0),
+            "advice": "Charge or replace the battery." if en else "Isi atau ganti aki.",
+            "fatal": false})
+    if not _loose_parts.is_empty() or _bad_welds > 0:
+        risks.append({"title": "Loose joints" if en else "Sambungan longgar",
+            "detail": "%d loose parts, %d bad welds." % [_loose_parts.size(), _bad_welds] if en else "%d part longgar, %d las buruk." % [_loose_parts.size(), _bad_welds],
+            "advice": "Tighten bolts and redo bad welds." if en else "Kencangkan baut dan ulangi las yang buruk.",
+            "fatal": false})
+    if engine != null and ValveTrain.report(engine)["collision_risk"]:
+        risks.append({"title": "Valve float" if en else "Klep mengambang",
+            "detail": "A valve can hit the piston at high rpm." if en else "Klep bisa menabrak piston di RPM tinggi.",
+            "advice": "Fit stiffer springs or lower the redline." if en else "Pakai pegas lebih kaku atau turunkan redline.",
+            "fatal": false})
+    if fuel != null and fuel.fuel_l < 2.0:
+        risks.append({"title": "Low fuel" if en else "Bahan bakar rendah",
+            "detail": "Only %.1f L left." % fuel.fuel_l if en else "Sisa %.1f L." % fuel.fuel_l,
+            "advice": "Refuel before driving far." if en else "Isi bahan bakar sebelum perjalanan jauh.",
+            "fatal": false})
+    return risks
+
+
+func record_undo_snapshot() -> void:
+    _undo_buffer.append({
+        "transform": global_transform,
+        "velocity": linear_velocity,
+    })
+    if _undo_buffer.size() > UNDO_MAX:
+        _undo_buffer.pop_front()
+
+
+func has_undo() -> bool:
+    return not _undo_buffer.is_empty()
+
+
+func undo_drive() -> bool:
+    if _undo_buffer.is_empty():
+        return false
+    var snap: Dictionary = _undo_buffer.pop_back()
+    var target: Transform3D = snap["transform"]
+    global_transform = target
+    linear_velocity = Vector3.ZERO
+    angular_velocity = Vector3.ZERO
+    _prev_speed = 0.0
+    _impact_cooldown = 0.5
+    return true
 
 
 func toggle_engine() -> bool:
@@ -716,6 +819,10 @@ func _physics_process(dt: float) -> void:
         if hit > 0.0:
             _impact_cooldown = 1.0
     _prev_speed = speed_now
+    _undo_timer += dt
+    if _undo_timer >= UNDO_INTERVAL:
+        _undo_timer = 0.0
+        record_undo_snapshot()
     _state_timer += dt
     if _state_timer >= 0.1:
         _state_timer = 0.0
@@ -959,5 +1066,7 @@ func reset_to(transform_value: Transform3D) -> void:
     global_transform = transform_value
     linear_velocity = Vector3.ZERO
     angular_velocity = Vector3.ZERO
+    _undo_buffer.clear()
+    _undo_timer = 0.0
     engine_rpm = engine.idle_rpm() if engine != null else 800.0
     thermal.reset(ambient_c)

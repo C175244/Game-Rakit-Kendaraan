@@ -58,13 +58,13 @@ func _exit_tree() -> void:
 func _step_data() -> Array:
     if GameState.language == "en":
         return [
-            {"title": "Driving", "body": "Use W/A/S/D or the on-screen pedals to drive. Space is the handbrake, E starts the engine and C changes the camera. R resets the car if it gets stuck."},
+            {"title": "Driving", "body": "Use W/A/S/D or the on-screen pedals to drive. E and Q shift up and down, I starts the engine, C changes the camera, Z undoes your last position and R resets a stuck car."},
             {"title": "Building", "body": "Open Build to place parts. Tighten bolts to the right torque and weld at a matching current and speed. Test drive before saving."},
             {"title": "Service", "body": "Oil, brakes and tires wear out. The Service screen shows condition, price and what needs work. Service all repairs everything you can afford."},
             {"title": "Damage", "body": "Hard crashes dent the body, puncture tires, short the electrics and can start a fire. Overheating destroys the engine. Repair before racing again."},
         ]
     return [
-        {"title": "Mengemudi", "body": "Pakai W/A/S/D atau pedal di layar untuk gas, rem, kiri, dan kanan. Spasi = rem tangan, E = starter, C = kamera. Tekan R untuk mengembalikan mobil yang tersangkut."},
+        {"title": "Mengemudi", "body": "Pakai W/A/S/D atau pedal di layar untuk gas, rem, kiri, dan kanan. E/Q naik-turun gigi, I menyalakan mesin, C ganti kamera, Z membatalkan posisi terakhir, dan R mengembalikan mobil yang tersangkut."},
         {"title": "Merakit", "body": "Buka Rakit untuk memasang part. Kencangkan baut dengan torsi yang tepat dan las dengan arus serta kecepatan yang cocok. Uji kendaraan sebelum menyimpan."},
         {"title": "Servis", "body": "Oli, kampas rem, dan ban aus seiring jarak. Buka Servis untuk melihat kondisi, biaya, dan perbaikan. Servis semua memperbaiki semua yang mampu dibayar."},
         {"title": "Bahaya", "body": "Tabrakan keras penyokkan bodi, membolongkan ban, mengorsletingkan listrik, bahkan menyalakan api. Overheat merusak mesin sampai jebol. Perbaiki sebelum balapan lagi."},

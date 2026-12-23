@@ -136,7 +136,9 @@ func _build() -> void:
     var controls := [
         "W / A / S / D - gas, kiri, rem, kanan" if GameState.language == "id" else "W / A / S / D - throttle, left, brake, right",
         "Spasi - rem tangan" if GameState.language == "id" else "Space - handbrake",
-        "E - starter mesin" if GameState.language == "id" else "E - engine starter",
+        "E / Q - gigi naik / turun" if GameState.language == "id" else "E / Q - shift up / down",
+        "I - starter mesin (dengan peringatan)" if GameState.language == "id" else "I - engine starter (with warning)",
+        "Z - undo posisi terakhir" if GameState.language == "id" else "Z - undo the last position",
         "C - ganti kamera" if GameState.language == "id" else "C - change camera",
         "R - reset kendaraan" if GameState.language == "id" else "R - reset vehicle",
         "Esc - kembali" if GameState.language == "id" else "Esc - back",

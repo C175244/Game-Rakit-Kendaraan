@@ -21,6 +21,18 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_help.png")
     help.queue_free()
+    var warning := StartWarningPanel.new()
+    warning.pause_game = false
+    warning.risks = [
+        {"title": "Oli aus", "detail": "Sisa oli 12%.", "advice": "Ganti oli di Servis.", "fatal": false},
+        {"title": "Mesin panas", "detail": "Coolant 112 C.", "advice": "Biarkan dingin dan periksa radiator.", "fatal": false},
+        {"title": "Sambungan longgar", "detail": "2 part longgar, 1 las buruk.", "advice": "Kencangkan baut dan ulangi las.", "fatal": false},
+        {"title": "Klep mengambang", "detail": "Klep bisa menabrak piston di RPM tinggi.", "advice": "Pakai pegas lebih kaku atau turunkan redline.", "fatal": false},
+    ]
+    get_tree().root.add_child(warning)
+    await _settle()
+    _save("res://build/shot_start_warning.png")
+    warning.queue_free()
     menu.queue_free()
     var saved_progress: Dictionary = GameState.progress.duplicate(true)
     GameState.progress = {"money": 3500, "jobs_done": 0, "unlocked": [],

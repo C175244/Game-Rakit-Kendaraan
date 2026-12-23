@@ -20,6 +20,14 @@ func _ready() -> void:
     main._tutorial.finish()
     await _frames(5)
     _check(bool(GameState.settings.get("tutorial_done", false)), "tutorial marks itself done")
+    main.arena.car.engine_running = false
+    main.arena.car.oil_life = 0.1
+    main.arena.car.request_start()
+    await _frames(5)
+    _check(main._start_warning != null, "risky start shows a warning")
+    main._start_warning.cancel()
+    await _frames(5)
+    _check(main._start_warning == null, "warning closes on cancel")
     _check(main.arena != null, "arena created")
     _check(main.hud != null, "hud created")
     _check(main.controls != null, "touch controls created")

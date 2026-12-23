@@ -29,7 +29,9 @@ fisika wajib. Lihat `PROGRESS.md` untuk status tiap tahap dan
 | Gas / Rem | Pedal kanan |
 | Kopling | Pedal kiri |
 | `<` `>` | Setir kiri/kanan |
-| `+` `-` | Gigi naik/turun |
+| `+` `-` atau `E` `Q` | Gigi naik/turun |
+| `I` | Starter mesin, dengan peringatan risiko |
+| `Z` / Undo | Kembalikan posisi 3 detik terakhir |
 | Rem tangan | Menahan mobil |
 | Lampu, Wiper, Klakson | Aksesori |
 | Kamera | Orang pertama -> orang ketiga -> drone |

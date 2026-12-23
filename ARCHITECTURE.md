@@ -59,6 +59,7 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 - `scripts/sim/maintenance.gd` - keausan, kerusakan, ban bocor, kebocoran,
   kerusakan mesin, korsleting, api, biaya servis.
 - `scripts/ui/tutorial_overlay.gd` - tutorial 4 langkah saat pertama mengemudi.
+- `scripts/ui/start_warning_panel.gd` - peringatan risiko sebelum starter.
 - `scripts/ui/help_panel.gd` - kontrol, saran, dan glosarium dengan tooltip.
 - `scripts/ui/service_panel.gd` - panel servis dan perbaikan.
 - Car memuat/menyimpan kondisi ke `GameState.progress.maintenance`; HUD

@@ -22,12 +22,12 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | S. Sistem yang bisa dikustom | 104 | 43 | 19 | 42 |
 | A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
-| D. Kerusakan, servis, bantuan | 16 | 3 | 13 | 0 |
+| D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
 | W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **107** | **59** | **74** |
+| **Total** | **240** | **109** | **57** | **74** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -317,8 +317,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D11 | Karat dan part aus | SEBAGIAN | Oli, kampas rem, dan ban aus dari jarak/rem; karat panel belum |
 | D12 | Diagnosa, perbaikan, jadwal servis | SEBAGIAN | Panel servis: diagnosa kondisi, biaya, perbaikan, interval oli 500 km; jadwal kalender belum |
 | D13 | Tutorial | SELESAI | Tutorial 4 langkah otomatis saat pertama mengemudi; bisa dilewati dan status tersimpan |
-| D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SEBAGIAN | Peringatan di Lab Mesin, belum sebelum start |
-| D15 | Undo | SEBAGIAN | Undo mode rakit; undo mengemudi belum |
+| D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SELESAI | Peringatan sebelum start (tekan Mesin/I): oli, overheat, aki, sambungan, klep, bahan bakar; ada penjelasan dan saran; kerusakan fatal tidak bisa dipaksa |
+| D15 | Undo | SELESAI | Undo rakit dan undo mengemudi (Z/Undo) mengembalikan posisi 3 detik terakhir; kerusakan tidak dibatalkan |
 | D16 | Tooltip istilah teknik | SELESAI | Bantuan: kontrol, glosarium 10 istilah dengan tooltip dan ketuk untuk arti, saran servis |
 
 ## W. Dunia, mode, pengujian (SPEC bagian 10)

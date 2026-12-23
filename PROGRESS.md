@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-107 SELESAI, 59 SEBAGIAN, 74 BELUM.
+109 SELESAI, 57 SEBAGIAN, 74 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -79,7 +79,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **714 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **728 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -87,7 +87,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   simpan -> muat, plus map sirkuit/kota dan kerusakan tabrakan.
 - `godot --headless --path . tests/smoke_main.tscn` -> **10/10 lulus**: menu
   utama, arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Servis, Pengaturan,
-  Bantuan, tutorial,
+  Bantuan, tutorial, peringatan start,
   dan kembali ke menu bisa dibuka tanpa error.
 - Sepuluh mesin acuan: galat tenaga/torsi puncak maksimum 8.7 % (latih) dan
   11.3 % (uji), di bawah target 15 %.
@@ -228,7 +228,12 @@ Belum (tercatat di KNOWN_ISSUES):
   dan status selesainya tersimpan.
 - Panel Bantuan berisi kontrol, saran servis, dan glosarium 10 istilah teknik
   dengan tooltip serta ketuk untuk membaca arti.
-- Tes: 714 lulus.
+- Peringatan sebelum start: kondisi oli, suhu, aki, sambungan, klep, dan bahan
+  bakar diperiksa; tiap risiko punya penjelasan dan saran. Kerusakan fatal
+  (mesin jebol, api, korsleting) memblokir start.
+- Undo mengemudi: tombol Undo atau Z mengembalikan posisi dan kecepatan dari
+  snapshot 0,5 detik, maksimal 3 detik ke belakang.
+- Tes: 728 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
