@@ -31,6 +31,7 @@ func _ready() -> void:
     _test_handling_systems()
     _test_bolts_and_torque()
     _test_maintenance()
+    await _test_help()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -812,6 +813,40 @@ func _test_maintenance() -> void:
     if saved_maint == null:
         GameState.progress.erase("maintenance")
     GameState.blueprint = saved_blueprint
+
+
+func _test_help() -> void:
+    print("-- tutorial and help")
+    var tutorial := TutorialOverlay.new()
+    tutorial.pause_game = false
+    var finished := [false]
+    tutorial.finished.connect(func(): finished[0] = true)
+    add_child(tutorial)
+    check(tutorial.step_count() == 4, "tutorial has four steps")
+    check(tutorial.step_index == 0, "tutorial starts at the first step")
+    tutorial.next_step()
+    check(tutorial.step_index == 1, "tutorial advances")
+    tutorial.next_step()
+    tutorial.next_step()
+    check(tutorial.step_index == 3, "tutorial reaches the last step")
+    tutorial.next_step()
+    check(finished[0], "tutorial emits finished on the last step")
+    await get_tree().process_frame
+
+    var help := HelpPanel.new()
+    help.pause_game = false
+    add_child(help)
+    check(help.glossary_count() >= 8, "glossary has technical terms")
+    check(not help._term_buttons.is_empty(), "glossary has term buttons")
+    check(not help._term_buttons[0].tooltip_text.is_empty(), "term has a tooltip")
+    check(not help.detail_text().is_empty(), "glossary shows a definition")
+    var first := help.detail_text()
+    help.select_term(4)
+    check(help.detail_text() != first, "selecting a term changes the definition")
+    check(help.detail_text().contains(":"), "definition names the term")
+    help.close()
+    await get_tree().process_frame
+    check(GameState.t("help") != "help", "help label is translated")
 
 
 func _test_career() -> void:

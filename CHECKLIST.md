@@ -316,10 +316,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D10 | Mesin jebol | SEBAGIAN | Overheat menaikkan kerusakan sampai mesin jebol; tidak bisa distarter; rebuild Rp 5.000 |
 | D11 | Karat dan part aus | SEBAGIAN | Oli, kampas rem, dan ban aus dari jarak/rem; karat panel belum |
 | D12 | Diagnosa, perbaikan, jadwal servis | SEBAGIAN | Panel servis: diagnosa kondisi, biaya, perbaikan, interval oli 500 km; jadwal kalender belum |
-| D13 | Tutorial | BELUM | Belum ada |
+| D13 | Tutorial | SELESAI | Tutorial 4 langkah otomatis saat pertama mengemudi; bisa dilewati dan status tersimpan |
 | D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SEBAGIAN | Peringatan di Lab Mesin, belum sebelum start |
 | D15 | Undo | SEBAGIAN | Undo mode rakit; undo mengemudi belum |
-| D16 | Tooltip istilah teknik | BELUM | Belum ada |
+| D16 | Tooltip istilah teknik | SELESAI | Bantuan: kontrol, glosarium 10 istilah dengan tooltip dan ketuk untuk arti, saran servis |
 
 ## W. Dunia, mode, pengujian (SPEC bagian 10)
 

@@ -7,6 +7,8 @@ var arena: Arena
 var hud: Hud
 var controls: TouchControls
 var _menu_button_layer: CanvasLayer
+var _tutorial: TutorialOverlay
+var _help: HelpPanel
 
 
 func _ready() -> void:
@@ -20,6 +22,12 @@ func _clear() -> void:
     if _menu_button_layer != null:
         _menu_button_layer.queue_free()
         _menu_button_layer = null
+    if _tutorial != null:
+        _tutorial.queue_free()
+        _tutorial = null
+    if _help != null:
+        _help.queue_free()
+        _help = null
     arena = null
     hud = null
     controls = null
@@ -34,6 +42,7 @@ func show_menu() -> void:
     menu.engine_lab_requested.connect(show_engine_lab)
     menu.build_requested.connect(show_build)
     menu.settings_requested.connect(show_settings)
+    menu.help_requested.connect(show_help)
     menu.quit_requested.connect(func(): get_tree().quit())
     add_child(menu)
     current_screen = menu
@@ -58,6 +67,10 @@ func show_drive(p_blueprint: Dictionary = {}) -> void:
     add_child(controls)
 
     _add_back_button()
+    if not bool(GameState.settings.get("tutorial_done", false)):
+        _tutorial = TutorialOverlay.new()
+        _tutorial.finished.connect(_on_tutorial_finished)
+        add_child(_tutorial)
 
 
 func show_career() -> void:
@@ -76,6 +89,29 @@ func show_service() -> void:
     panel.closed.connect(show_menu)
     add_child(panel)
     current_screen = panel
+
+
+func show_help() -> void:
+    _clear()
+    var panel := HelpPanel.new()
+    panel.closed.connect(show_menu)
+    add_child(panel)
+    current_screen = panel
+
+
+func _open_drive_help() -> void:
+    if _help != null:
+        return
+    _help = HelpPanel.new()
+    _help.pause_game = true
+    _help.z_index = 40
+    _help.closed.connect(func(): _help = null)
+    add_child(_help)
+
+
+func _on_tutorial_finished() -> void:
+    GameState.mark_tutorial_done()
+    _tutorial = null
 
 
 func show_engine_lab() -> void:
@@ -124,3 +160,12 @@ func _add_back_button() -> void:
     button.add_theme_font_size_override("font_size", 18)
     button.pressed.connect(_leave_drive)
     _menu_button_layer.add_child(button)
+
+    var help_button := Button.new()
+    help_button.text = GameState.t("help")
+    help_button.focus_mode = Control.FOCUS_NONE
+    help_button.position = Vector2(138.0, 700.0 - 66.0)
+    help_button.size = Vector2(110.0, 48.0)
+    help_button.add_theme_font_size_override("font_size", 18)
+    help_button.pressed.connect(_open_drive_help)
+    _menu_button_layer.add_child(help_button)

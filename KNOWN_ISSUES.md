@@ -37,7 +37,8 @@
   pengereman/belok dan tidak bisa jatuh.
 - Harga part memakai pengali tetap 10x; belum ada stok/diskon.
 - Chassis tidak ditagih saat "Beli & Uji".
-- Semua kontrak berjalan di arena datar yang sama; peta kota/sirkuit belum ada.
+- Kontrak memakai satu arena datar; peta sirkuit/kota hanya dekorasi, belum
+  punya rute atau lalu lintas.
 - Reputasi sudah dicatat tetapi belum mengunci/membuka kontrak sendiri.
 
 ## Tahap 6
@@ -92,7 +93,7 @@ Diurutkan dari yang paling terasa.
 4. **Belum ada suara mesin.** Hanya klakson yang berbunyi.
 5. **Map hanya satu arena datar** dengan garis dan kerucut. Nama "track" dan
    "highway" ada di kode tetapi belum bisa dipilih.
-6. **Cuaca, karier, legalitas/KIR, livery, dan tutorial belum ada.**
+6. **Cuaca, legalitas/KIR, dan livery belum ada.**
 
 ## Simulasi
 

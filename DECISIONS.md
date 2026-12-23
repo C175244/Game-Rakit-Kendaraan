@@ -235,3 +235,15 @@ di 100% mesin jebol dan tidak bisa distarter sampai rebuild Rp 5.000.
 
 Alasan: memakai sistem suhu dan benturan yang sudah ada. Batas: tidak ada
 pemadam api, penyebaran api, atau kabel yang bisa diganti satu per satu.
+
+## 35. Tutorial sekali jalan dan panel bantuan
+
+Keputusan: tutorial 4 langkah tampil otomatis saat pertama kali masuk mode
+mengemudi, menjeda permainan, bisa dilewati, dan menandai `tutorial_done` di
+save. Bantuan ada di menu utama dan tombol di layar mengemudi; isinya kontrol,
+saran servis, dan glosarium 10 istilah yang punya tooltip desktop dan detail
+saat diketuk di HP.
+
+Alasan: satu jalur tutorial singkat lebih mudah dirawat daripada tutorial per
+layar; glosarium yang bisa diketuk tetap berguna tanpa hover. Batas: belum ada
+tutorial kontekstual dan pencarian istilah.

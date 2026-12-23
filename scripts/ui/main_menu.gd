@@ -7,6 +7,7 @@ signal service_requested
 signal engine_lab_requested
 signal build_requested
 signal settings_requested
+signal help_requested
 signal quit_requested
 
 
@@ -46,11 +47,12 @@ func _ready() -> void:
 
     var center := CenterContainer.new()
     center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    center.offset_top = 120.0
+    center.offset_top = 205.0
+    center.offset_bottom = -30.0
     add_child(center)
 
     var box := VBoxContainer.new()
-    box.add_theme_constant_override("separation", 14)
+    box.add_theme_constant_override("separation", 10)
     box.custom_minimum_size = Vector2(320.0, 0.0)
     center.add_child(box)
 
@@ -60,6 +62,7 @@ func _ready() -> void:
     _menu_button(box, GameState.t("menu_engine"), engine_lab_requested)
     _menu_button(box, GameState.t("menu_build"), build_requested)
     _menu_button(box, GameState.t("menu_settings"), settings_requested)
+    _menu_button(box, GameState.t("help"), help_requested)
     _menu_button(box, GameState.t("menu_quit"), quit_requested)
 
     var footer := Label.new()
@@ -75,7 +78,7 @@ func _ready() -> void:
 func _menu_button(parent: Node, text: String, sig: Signal) -> void:
     var button := Button.new()
     button.text = text
-    button.custom_minimum_size = Vector2(320.0, 58.0)
+    button.custom_minimum_size = Vector2(320.0, 48.0)
     button.focus_mode = Control.FOCUS_NONE
     button.add_theme_font_size_override("font_size", 22)
     var normal := StyleBoxFlat.new()

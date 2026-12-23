@@ -9,7 +9,18 @@ func _ready() -> void:
     get_tree().root.add_child(menu)
     await _settle()
     _save("res://build/shot_menu.png")
-
+    var tutorial := TutorialOverlay.new()
+    tutorial.pause_game = false
+    get_tree().root.add_child(tutorial)
+    await _settle()
+    _save("res://build/shot_tutorial.png")
+    tutorial.queue_free()
+    var help := HelpPanel.new()
+    help.pause_game = false
+    get_tree().root.add_child(help)
+    await _settle()
+    _save("res://build/shot_help.png")
+    help.queue_free()
     menu.queue_free()
     var saved_progress: Dictionary = GameState.progress.duplicate(true)
     GameState.progress = {"money": 3500, "jobs_done": 0, "unlocked": [],

@@ -11,11 +11,12 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-105 SELESAI, 59 SEBAGIAN, 76 BELUM.
+107 SELESAI, 59 SEBAGIAN, 74 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
-- Menu utama: Kemudikan, Karier, Servis, Lab Mesin, Rakit, Pengaturan.
+- Menu utama: Kemudikan, Karier, Servis, Lab Mesin, Rakit, Pengaturan,
+  Bantuan, Keluar.
 - Kemudikan: mobil sedan template di arena datar. Gas, rem, kopling, rem tangan,
   gigi naik/turun, lampu, wiper, klakson, kamera (orang pertama, orang ketiga,
   drone), dan reset.
@@ -78,7 +79,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **702 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **714 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -86,6 +87,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   simpan -> muat, plus map sirkuit/kota dan kerusakan tabrakan.
 - `godot --headless --path . tests/smoke_main.tscn` -> **10/10 lulus**: menu
   utama, arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Servis, Pengaturan,
+  Bantuan, tutorial,
   dan kembali ke menu bisa dibuka tanpa error.
 - Sepuluh mesin acuan: galat tenaga/torsi puncak maksimum 8.7 % (latih) dan
   11.3 % (uji), di bawah target 15 %.
@@ -126,7 +128,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 | 7. Kerusakan dan servis | Sebagian | Hanya overheat yang menandai kerusakan; penyok, bocor, karat belum |
 | 8. Motor, truk, bus, van, campervan, interior | Sebagian | Data kendaraan ada, tampilan masih kotak generik; interior belum |
 | 9. EV dan hybrid | Sebagian | Model torsi motor listrik ada; baterai, BMS, inverter belum |
-| 10. Map, cuaca, karier, legalitas, livery, tutorial, blueprint | Sebagian | Blueprint simpan/muat ada; sisanya belum |
+| 10. Map, cuaca, karier, legalitas, livery, tutorial, blueprint | Sebagian | Blueprint, tutorial, peta, dan karier ada; cuaca, legalitas/KIR, dan livery belum |
 | 11. Optimasi dan pemolesan | Sebagian | Sudah ada setelan kualitas; profiling HP belum |
 
 ## Yang belum teruji
@@ -222,7 +224,11 @@ Belum (tercatat di KNOWN_ISSUES):
   penyimpanan.
 - Korsleting, api mesin, dan mesin jebol diuji: mesin tidak bisa distarter,
   api padam setelah 8 detik, dan perbaikan mengembalikan kondisi.
-- Tes: 702 lulus.
+- Tutorial 4 langkah muncul otomatis saat pertama mengemudi, bisa dilewati,
+  dan status selesainya tersimpan.
+- Panel Bantuan berisi kontrol, saran servis, dan glosarium 10 istilah teknik
+  dengan tooltip serta ketuk untuk membaca arti.
+- Tes: 714 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

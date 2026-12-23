@@ -7,6 +7,7 @@ var failures := 0
 
 func _ready() -> void:
     GameState.save_enabled = false
+    GameState.settings["tutorial_done"] = false
     var main: Node = load("res://scenes/main.tscn").instantiate()
     get_tree().root.add_child.call_deferred(main)
     await get_tree().process_frame
@@ -15,6 +16,10 @@ func _ready() -> void:
 
     main.show_drive()
     await _frames(5)
+    _check(main._tutorial != null, "tutorial appears on the first drive")
+    main._tutorial.finish()
+    await _frames(5)
+    _check(bool(GameState.settings.get("tutorial_done", false)), "tutorial marks itself done")
     _check(main.arena != null, "arena created")
     _check(main.hud != null, "hud created")
     _check(main.controls != null, "touch controls created")
@@ -38,6 +43,10 @@ func _ready() -> void:
     main.show_settings()
     await _frames(5)
     _check(main.current_screen is SettingsPanel, "settings open")
+
+    main.show_help()
+    await _frames(5)
+    _check(main.current_screen is HelpPanel, "help opens")
 
     main.show_menu()
     await _frames(5)

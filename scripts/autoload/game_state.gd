@@ -15,6 +15,7 @@ var settings := {
     "button_positions": {},
     "auto_clutch": true,
     "camera_mode": 2,
+    "tutorial_done": false,
 }
 var progress := {
     "money": 3500,
@@ -87,6 +88,11 @@ func _migrate_settings(raw: Variant) -> Dictionary:
     if not STRINGS.has(String(merged.get("language", "id"))):
         merged["language"] = "id"
     return merged
+
+
+func mark_tutorial_done() -> void:
+    settings["tutorial_done"] = true
+    save_game()
 
 
 func save_blueprint(path: String, data: Dictionary) -> bool:
