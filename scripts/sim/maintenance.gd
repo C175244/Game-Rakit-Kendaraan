@@ -9,6 +9,7 @@ const TIRE_INTERVAL_KM := 900.0
 const REPAIR_COST := {
     "oil": 350, "brakes": 1200, "tires": 1800,
     "body": 2500, "glass": 1200, "chassis": 4000, "leak": 900,
+    "engine": 5000, "electrical": 800,
 }
 
 
@@ -24,6 +25,9 @@ static func default_state() -> Dictionary:
         "crashes": 0,
         "punctured": false,
         "fuel_leak": false,
+        "engine_damage": 0.0,
+        "short_circuit": false,
+        "on_fire": false,
     }
 
 
@@ -54,6 +58,12 @@ static func condition(state: Dictionary, kind: String) -> float:
             return 1.0 - float(state.get("chassis_damage", 0.0))
         "leak":
             return 0.0 if bool(state.get("fuel_leak", false)) else 1.0
+        "engine":
+            if bool(state.get("on_fire", false)):
+                return 0.0
+            return 1.0 - float(state.get("engine_damage", 0.0))
+        "electrical":
+            return 0.0 if bool(state.get("short_circuit", false)) else 1.0
     return 1.0
 
 
@@ -101,6 +111,11 @@ static func repair(progress: Dictionary, kind: String) -> bool:
             state["chassis_damage"] = 0.0
         "leak":
             state["fuel_leak"] = false
+        "engine":
+            state["engine_damage"] = 0.0
+            state["on_fire"] = false
+        "electrical":
+            state["short_circuit"] = false
     return true
 
 
@@ -127,6 +142,9 @@ static func service_all(progress: Dictionary) -> bool:
     state["chassis_damage"] = 0.0
     state["punctured"] = false
     state["fuel_leak"] = false
+    state["engine_damage"] = 0.0
+    state["short_circuit"] = false
+    state["on_fire"] = false
     return true
 
 

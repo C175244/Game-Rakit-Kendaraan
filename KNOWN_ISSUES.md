@@ -10,7 +10,12 @@
 - Ban bocor hanya menurunkan tekanan/grip; belum ada ban serep, getaran, atau
   visual ban kempes.
 - Kebocoran hanya bahan bakar; oli dan coolant belum, dan tidak ada genangan.
-- Belum ada korsleting, kebakaran, atau mesin jebol.
+- Korsleting hanya mematikan mesin dan listrik; belum ada kabel/sekring per
+  sirkuit.
+- Api hanya visual kerucut dan padam sendiri setelah 8 detik; belum menyebar
+  dan belum ada pemadam.
+- Mesin jebol hanya kondisi biner dari overheat; belum ada komponen internal
+  yang patah.
 
 ## Map
 

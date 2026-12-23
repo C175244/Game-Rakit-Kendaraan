@@ -22,11 +22,15 @@ func _ready() -> void:
     GameState.progress["maintenance"] = {"oil_life": 0.18, "brake_wear": 0.86,
         "tire_wear": 0.64, "distance_km": 2240.0,
         "body_damage": 0.45, "glass_damage": 0.7, "chassis_damage": 0.2, "crashes": 3,
-        "punctured": true, "fuel_leak": true}
+        "punctured": true, "fuel_leak": true,
+        "engine_damage": 0.65, "short_circuit": true, "on_fire": false}
     var service := ServicePanel.new()
     get_tree().root.add_child(service)
     await _settle()
     _save("res://build/shot_service.png")
+    service._scroll.scroll_vertical = 500
+    await _settle()
+    _save("res://build/shot_service_bottom.png")
     service.queue_free()
     GameState.progress["maintenance"] = {"oil_life": 1.0, "brake_wear": 0.0,
         "tire_wear": 0.0, "distance_km": 0.0, "body_damage": 0.0,
@@ -118,6 +122,11 @@ func _ready() -> void:
     damaged.camera_rig.height = 2.2
     await _settle()
     _save("res://build/shot_damage.png")
+    damaged.car.on_fire = true
+    damaged.car.fire_timer = 8.0
+    damaged.car._update_engine_health(0.0)
+    await _settle()
+    _save("res://build/shot_fire.png")
     damaged.queue_free()
     GameState.blueprint = {}
     GameState.selected_vehicle = "bus_template"

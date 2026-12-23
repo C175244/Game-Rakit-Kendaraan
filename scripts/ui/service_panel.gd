@@ -6,6 +6,7 @@ signal closed
 var _money: Label
 var _next: Label
 var _rows: VBoxContainer
+var _scroll: ScrollContainer
 var _all_button: Button
 
 
@@ -43,14 +44,14 @@ func _ready() -> void:
     _next.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0))
     box.add_child(_next)
 
-    var scroll := ScrollContainer.new()
-    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    box.add_child(scroll)
+    _scroll = ScrollContainer.new()
+    _scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    _scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    box.add_child(_scroll)
     _rows = VBoxContainer.new()
     _rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _rows.add_theme_constant_override("separation", 6)
-    scroll.add_child(_rows)
+    _scroll.add_child(_rows)
 
     var footer := HBoxContainer.new()
     footer.add_theme_constant_override("separation", 12)
@@ -85,7 +86,8 @@ func refresh() -> void:
         MaintenanceSystem.next_oil_service_km(state)]
     for child in _rows.get_children():
         child.queue_free()
-    for kind in ["oil", "brakes", "tires", "body", "glass", "chassis", "leak"]:
+    for kind in ["oil", "brakes", "tires", "body", "glass", "chassis", "leak",
+            "engine", "electrical"]:
         _rows.add_child(_row(state, kind))
     var cost := MaintenanceSystem.service_cost(GameState.progress)
     _all_button.text = "%s (Rp %d)" % [GameState.t("service_all"), cost]

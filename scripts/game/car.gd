@@ -56,10 +56,15 @@ var chassis_damage := 0.0
 var crashes := 0
 var punctured := false
 var fuel_leak := false
+var engine_damage := 0.0
+var short_circuit := false
+var on_fire := false
+var fire_timer := 0.0
 var _base_distance_km := 0.0
 var _all_parts: Array[Dictionary] = []
 var _broken_parts := 0
 var _body_base_y := 0.0
+var _fire_mesh: MeshInstance3D
 const BODY_BASE_COLOR := Color(0.72, 0.24, 0.18)
 const GLASS_BASE_COLOR := Color(0.25, 0.35, 0.42, 0.75)
 var _prev_speed := 0.0
@@ -154,6 +159,7 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     _build_horn()
     _apply_center_of_mass(base_mass)
     _body_base_y = _body_mesh.position.y
+    _build_fire_visual()
     _apply_damage_visuals()
     can_sleep = false
     engine_rpm = engine.idle_rpm()
@@ -170,6 +176,8 @@ func _fuel_capacity() -> float:
 
 func toggle_engine() -> bool:
     if engine_running:
+        engine_running = false
+    elif engine_damage >= 1.0 or on_fire or short_circuit:
         engine_running = false
     elif electrical != null and electrical.try_start():
         engine_running = true
@@ -241,6 +249,10 @@ func _load_maintenance() -> void:
     crashes = int(d.get("crashes", 0))
     punctured = bool(d.get("punctured", false))
     fuel_leak = bool(d.get("fuel_leak", false))
+    engine_damage = clampf(float(d.get("engine_damage", 0.0)), 0.0, 1.0)
+    short_circuit = bool(d.get("short_circuit", false))
+    on_fire = bool(d.get("on_fire", false))
+    fire_timer = 8.0 if on_fire else 0.0
     _base_distance_km = float(d["distance_km"])
 
 
@@ -264,6 +276,14 @@ func apply_impact(kmh: float) -> void:
     if kmh > 55.0:
         chassis_damage = clampf(chassis_damage + (kmh - 55.0) / 200.0, 0.0, 1.0)
     vibration = maxf(vibration, clampf(kmh / 60.0, 0.0, 1.0))
+    if kmh > 40.0 and not short_circuit:
+        short_circuit = true
+        engine_running = false
+        lights_on = false
+    if kmh > 80.0 and not on_fire:
+        on_fire = true
+        fire_timer = 8.0
+        engine_running = false
     if kmh > 45.0 and not punctured:
         puncture_tire()
     if kmh > 60.0 and not fuel_leak:
@@ -271,6 +291,29 @@ func apply_impact(kmh: float) -> void:
     if kmh > 70.0 and detach_crash_part():
         pass
     _apply_damage_visuals()
+    _update_engine_health(0.0)
+
+
+func _update_engine_health(dt: float) -> void:
+    if thermal != null and thermal.is_overheating():
+        engine_damage = clampf(engine_damage + dt * 0.03, 0.0, 1.0)
+        if engine_damage > 0.85 and not on_fire:
+            on_fire = true
+            fire_timer = 8.0
+            engine_running = false
+    if short_circuit and engine_running:
+        engine_running = false
+    if on_fire:
+        fire_timer = maxf(0.0, fire_timer - dt)
+        if fire_timer <= 0.0:
+            on_fire = false
+    if engine_damage >= 1.0:
+        engine_running = false
+    if _fire_mesh != null:
+        _fire_mesh.visible = on_fire
+        if on_fire:
+            var flicker := 0.8 + 0.25 * sin(Time.get_ticks_msec() * 0.03)
+            _fire_mesh.scale = Vector3(flicker, flicker * 1.4, flicker)
 
 
 func puncture_tire() -> void:
@@ -331,6 +374,9 @@ func save_maintenance() -> void:
     d["crashes"] = crashes
     d["punctured"] = punctured
     d["fuel_leak"] = fuel_leak
+    d["engine_damage"] = engine_damage
+    d["short_circuit"] = short_circuit
+    d["on_fire"] = on_fire
 
 
 func toggle_low_range() -> bool:
@@ -451,6 +497,26 @@ func _build_body() -> void:
     cabin.position = Vector3(0.0, size.y * 0.62, -size.z * 0.05)
     add_child(cabin)
     _cabin_mesh = cabin
+
+
+func _build_fire_visual() -> void:
+    _fire_mesh = MeshInstance3D.new()
+    var cone := CylinderMesh.new()
+    cone.top_radius = 0.05
+    cone.bottom_radius = 0.32
+    cone.height = 0.7
+    _fire_mesh.mesh = cone
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(1.0, 0.55, 0.12)
+    mat.emission_enabled = true
+    mat.emission = Color(1.0, 0.35, 0.05)
+    mat.emission_energy_multiplier = 2.5
+    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    mat.albedo_color.a = 0.85
+    _fire_mesh.material_override = mat
+    _fire_mesh.position = Vector3(0.0, 1.5, -0.9)
+    _fire_mesh.visible = on_fire
+    add_child(_fire_mesh)
 
 
 func _build_wheels(wheels: Dictionary) -> void:
@@ -638,6 +704,7 @@ func _physics_process(dt: float) -> void:
     _apply_wheel_forces()
     _apply_steering(dt)
     _update_thermal(dt)
+    _update_engine_health(dt)
     var moved := global_position.distance_to(_last_pos)
     distance_m += moved
     _last_pos = global_position
@@ -702,7 +769,7 @@ func _apply_wheel_forces() -> void:
     if driven_wheels.is_empty():
         return
     var radius := wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.32
-    var oil_factor := lerpf(1.0, 0.85, 1.0 - oil_life)
+    var oil_factor := lerpf(1.0, 0.85, 1.0 - oil_life) * lerpf(1.0, 0.6, engine_damage)
     var total_force := _wheel_torque * absf(drivetrain.total_ratio()) * drivetrain.efficiency / radius * oil_factor
     var per_wheel := total_force / float(driven_wheels.size())
     for wheel in driven_wheels:
@@ -815,6 +882,14 @@ func state() -> Dictionary:
         warnings.append("tire_flat")
     if fuel_leak:
         warnings.append("fuel_leak")
+    if engine_damage > 0.3:
+        warnings.append("engine_damage")
+    if engine_damage >= 1.0:
+        warnings.append("engine_seized")
+    if short_circuit:
+        warnings.append("short_circuit")
+    if on_fire:
+        warnings.append("engine_fire")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -841,6 +916,9 @@ func state() -> Dictionary:
         "crashes": crashes,
         "punctured": punctured,
         "fuel_leak": fuel_leak,
+        "engine_damage": engine_damage,
+        "short_circuit": short_circuit,
+        "on_fire": on_fire,
         "next_service_km": MaintenanceSystem.next_oil_service_km(
             {"oil_life": oil_life}),
         "clutch_slip": drivetrain.clutch_slip,

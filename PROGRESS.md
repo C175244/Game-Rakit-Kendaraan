@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-104 SELESAI, 57 SEBAGIAN, 79 BELUM.
+105 SELESAI, 59 SEBAGIAN, 76 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -49,8 +49,10 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   dan memudar, kaca berubah keruh, part yang patah hilang dari kendaraan.
   Benturan >45 km/j membolongkan ban (tekanan turun, grip separuh), >60 km/j
   membuat bahan bakar bocor. Jumlah kecelakaan dicatat; HUD memberi peringatan.
-  Perbaikan bodi Rp 2.500, kaca Rp 1.200, rangka Rp 4.000, ban Rp 1.800,
-  kebocoran Rp 900.
+  Benturan >40 km/j juga mengorsletingkan listrik (mesin mati), >80 km/j
+  menyalakan api 8 detik. Overheat menambah kerusakan mesin sampai jebol dan
+  tidak bisa distarter. Perbaikan bodi Rp 2.500, kaca Rp 1.200, rangka
+  Rp 4.000, ban Rp 1.800, kebocoran Rp 900, mesin Rp 5.000, kelistrikan Rp 800.
 - Servis: oli mesin, kampas rem, dan ban punya kondisi 0-100%. Oli habis dalam
   500 km, rem 1.200 km, ban 900 km; rem lebih cepat aus kalau sering diinjak.
   Oli low mengurangi tenaga 15%, rem aus mengurangi daya rem 45%, ban aus
@@ -76,7 +78,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **679 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **702 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -218,7 +220,9 @@ Belum (tercatat di KNOWN_ISSUES):
   tersimpan dan bisa diperbaiki.
 - Ban bocor dan kebocoran bahan bakar diuji: kondisi kritis, perbaikan, dan
   penyimpanan.
-- Tes: 679 lulus.
+- Korsleting, api mesin, dan mesin jebol diuji: mesin tidak bisa distarter,
+  api padam setelah 8 detik, dan perbaikan mengembalikan kondisi.
+- Tes: 702 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

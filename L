@@ -22,12 +22,12 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | S. Sistem yang bisa dikustom | 104 | 43 | 19 | 42 |
 | A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
-| D. Kerusakan, servis, bantuan | 16 | 0 | 11 | 5 |
+| D. Kerusakan, servis, bantuan | 16 | 1 | 13 | 2 |
 | W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **104** | **57** | **79** |
+| **Total** | **240** | **105** | **59** | **76** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -310,10 +310,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D04 | Kaca pecah | SEBAGIAN | Kaca retak >35 km/j dan material kaca berubah; belum ada pecahan |
 | D05 | Ban bocor | SEBAGIAN | Ban bocor saat benturan >45 km/j: tekanan turun, grip separuh, diganti lewat servis ban; belum ada ban serep/visual |
 | D06 | Kebocoran fluida | SEBAGIAN | Bocor bahan bakar saat benturan >60 km/j: bahan bakar menetes, diperbaiki lewat servis kebocoran; oli/coolant belum |
-| D07 | Korsleting | BELUM | Belum ada |
-| D08 | Kebakaran | BELUM | Belum ada |
-| D09 | Overheat | SEBAGIAN | Suhu dan status overheat ada; kerusakan belum |
-| D10 | Mesin jebol | BELUM | Belum ada |
+| D07 | Korsleting | SEBAGIAN | Benturan >40 km/j mematikan mesin dan listrik; perbaikan Rp 800; wiring belum |
+| D08 | Kebakaran | SEBAGIAN | Benturan >80 km/j atau overheat berat menyalakan api 8 detik; mesin mati; perbaikan mesin |
+| D09 | Overheat | SELESAI | Suhu, derate, kerusakan mesin bertahap, api, dan mesin jebol |
+| D10 | Mesin jebol | SEBAGIAN | Overheat menaikkan kerusakan sampai mesin jebol; tidak bisa distarter; rebuild Rp 5.000 |
 | D11 | Karat dan part aus | SEBAGIAN | Oli, kampas rem, dan ban aus dari jarak/rem; karat panel belum |
 | D12 | Diagnosa, perbaikan, jadwal servis | SEBAGIAN | Panel servis: diagnosa kondisi, biaya, perbaikan, interval oli 500 km; jadwal kalender belum |
 | D13 | Tutorial | BELUM | Belum ada |

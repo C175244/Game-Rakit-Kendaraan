@@ -225,3 +225,13 @@ ban; kebocoran diperbaiki lewat baris Kebocoran Rp 900.
 
 Alasan: memakai ambang benturan yang sudah ada, tanpa simulasi ban serep atau
 aliran fluida. Batas: hanya bahan bakar yang bocor; oli dan coolant belum.
+
+## 34. Korsleting, api, dan mesin jebol
+
+Keputusan: benturan >40 km/j memicu korsleting yang mematikan mesin sampai
+diperbaiki (Rp 800); >80 km/j menyalakan api 8 detik dengan mesh api di atas
+kap mesin. Overheat menambah kerusakan mesin 0,03/detik; di atas 85% muncul api,
+di 100% mesin jebol dan tidak bisa distarter sampai rebuild Rp 5.000.
+
+Alasan: memakai sistem suhu dan benturan yang sudah ada. Batas: tidak ada
+pemadam api, penyebaran api, atau kabel yang bisa diganti satu per satu.

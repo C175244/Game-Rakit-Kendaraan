@@ -672,6 +672,8 @@ func _test_maintenance() -> void:
     check(MaintenanceSystem.repair_cost("glass") == 1200, "glass repair price")
     check(MaintenanceSystem.repair_cost("chassis") == 4000, "chassis repair price")
     check(MaintenanceSystem.repair_cost("leak") == 900, "leak repair price")
+    check(MaintenanceSystem.repair_cost("engine") == 5000, "engine repair price")
+    check(MaintenanceSystem.repair_cost("electrical") == 800, "electrical repair price")
     check_near(MaintenanceSystem.condition(state, "leak"), 1.0, 0.001, "new car has no leak")
     check(MaintenanceSystem.repair(prog, "oil"), "oil can be changed")
     check_near(MaintenanceSystem.condition(state, "oil"), 1.0, 0.001, "oil is refilled")
@@ -698,6 +700,20 @@ func _test_maintenance() -> void:
     check_near(MaintenanceSystem.condition(state, "leak"), 1.0, 0.001, "leak is sealed")
     check(MaintenanceSystem.repair(prog, "tires"), "tires can be replaced")
     check(not bool(state["punctured"]), "new tires are not punctured")
+    state["engine_damage"] = 0.9
+    state["on_fire"] = true
+    state["short_circuit"] = true
+    check(MaintenanceSystem.status_for(state, "engine") == "critical", "fire is critical")
+    check(MaintenanceSystem.status_for(state, "electrical") == "critical",
+        "short circuit is critical")
+    check(MaintenanceSystem.service_cost(prog) == 9800,
+        "engine, electrical and chassis service cost")
+    check(MaintenanceSystem.repair(prog, "engine"), "engine can be rebuilt")
+    check(MaintenanceSystem.repair(prog, "electrical"), "electrical fault can be fixed")
+    check_near(MaintenanceSystem.condition(state, "engine"), 1.0, 0.001, "engine is healthy")
+    check(not bool(state["on_fire"]), "fire is out")
+    check_near(MaintenanceSystem.condition(state, "electrical"), 1.0, 0.001,
+        "electrical system is healthy")
     check(MaintenanceSystem.repair(prog, "chassis"), "chassis can be repaired")
     check_near(MaintenanceSystem.condition(state, "chassis"), 1.0, 0.001, "chassis is sound again")
     state["oil_life"] = 0.5
@@ -747,6 +763,24 @@ func _test_maintenance() -> void:
     check(Array(crash_state["warnings"]).has("glass_crack"), "HUD warns about cracked glass")
     check(Array(crash_state["warnings"]).has("tire_flat"), "HUD warns about the flat tire")
     check(Array(crash_state["warnings"]).has("fuel_leak"), "HUD warns about the fuel leak")
+    check(car.short_circuit, "severe impact shorts the electrical system")
+    check(car.on_fire, "severe impact starts an engine fire")
+    check(Array(crash_state["warnings"]).has("short_circuit"), "HUD warns about the short")
+    check(Array(crash_state["warnings"]).has("engine_fire"), "HUD warns about the fire")
+    check(not car.engine_running, "fire stops the engine")
+    check(not car.toggle_engine(), "engine cannot restart while damaged")
+    check(car._fire_mesh != null and car._fire_mesh.visible, "fire is visible on the car")
+    car._update_engine_health(9.0)
+    check(not car.on_fire, "fire burns out after a while")
+    car.short_circuit = false
+    car.engine_damage = 0.0
+    car.thermal.coolant_c = 130.0
+    check(car.thermal.is_overheating(), "test engine is overheating")
+    for i in range(40):
+        car._update_engine_health(1.0)
+    check_near(car.engine_damage, 1.0, 0.01, "overheating destroys the engine")
+    check(Array(car.state()["warnings"]).has("engine_seized"), "HUD warns about a seized engine")
+    check(not car.toggle_engine(), "seized engine cannot start")
     check(Array(crash_state["warnings"]).has("chassis_crack"), "HUD warns about a cracked chassis")
     check(car._body_mesh.rotation.z > 0.0, "dented body is visibly tilted")
     var glass_mat := car._cabin_mesh.material_override as StandardMaterial3D
@@ -772,6 +806,7 @@ func _test_maintenance() -> void:
     check(int(saved["crashes"]) == 2, "maintenance saves the crash count")
     check(bool(saved["punctured"]), "maintenance saves the puncture")
     check(bool(saved["fuel_leak"]), "maintenance saves the fuel leak")
+    check_near(float(saved["engine_damage"]), 1.0, 0.01, "maintenance saves engine damage")
     car.free()
     GameState.progress["maintenance"] = saved_maint if saved_maint != null else null
     if saved_maint == null:
