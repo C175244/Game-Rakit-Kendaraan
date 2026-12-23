@@ -139,6 +139,54 @@ karena akses pencarian web habis (lihat `CREDITS.md`).
 - Percepatan: integrasi Euler `dv = (F - F_tahan)/m * dt`, `dt = 0.02 s`.
 - Jarak pengereman: `v^2 / (2*grip*g)`.
 
+## 11. Part rakitan: massa, kekuatan, pusat massa (tahap 4)
+
+Semua part rakitan memakai geometri parametrik (bukan mesh bebas). Volume:
+
+- Pipa bulat: `V = pi/4 * (d^2 - (d-2t)^2) * L`
+- Pipa kotak: `V = (w*h - (w-2t)*(h-2t)) * L`
+- Plat: `V = L * w * t`
+- Cangkang (tangki, dudukan): `V = 2*(L*w + L*h + w*h) * t`
+- Balok pejal: `V = L * w * h`
+
+Massa `m = rho * V`, dengan `rho` dari `data/parts/materials.json` (baja 7850,
+aluminium 2700, carbon 1600, fiberglass 1900, plastik 1040, busa 60, kaca 2500,
+kayu 680 kg/m3). Biaya `= m * cost_per_kg`.
+
+Kekuatan lentur memakai modulus penampang `Z`:
+
+- Pipa bulat: `Z = pi*(d^4 - di^4) / (64 * d/2)`
+- Pipa kotak: `Z = (w*h^2 - wi*hi^2) / (6*h)`
+- Plat: `Z = w * t^2 / 6`
+- Balok/cangkang: `Z = w * h^2 / 6`
+
+Momen patah `M = sigma_yield * Z`. Nilai ini yang dibandingkan dengan beban
+mesin dan beban jalan; belum ada faktor kelelahan (lihat batas model).
+
+Pusat massa:
+
+```text
+r_com = sum(m_i * r_i) / sum(m_i)
+```
+
+Entri massa yang dipakai mobil: rangka (preset, di `y = 0,45 m`), mesin (di
+`(0; 0,35; -1,1)`), sisa massa curb kendaraan (di `(0; 0,6; 0,15)`), dan setiap
+part rakitan di titik tengahnya. Nilai `r_com` dikurangi 0,45 m lalu dibatasi
+ke `x [-0,9; 0,9]`, `y [-0,55; 0,85]`, `z [-2,0; 2,0]` supaya fisika Jolt tetap
+stabil. `Car.mass` = massa curb + (massa rangka preset - massa rangka stok) +
+massa semua part.
+
+Pemetaan suspensi ke Godot dikalibrasi supaya nilai bawaan tidak berubah:
+
+- `suspension_stiffness = 0,91 * spring_rate_N_per_mm` (35 N/mm -> 32)
+- `damping_compression = 0,024 * damper_Ns_per_mm` (100 -> 2,4)
+- `wheel_rest_length = ride_height_m` (jarak tanah)
+- `suspension_travel` dari preset (0,16-0,34 m)
+
+Batas: anti-roll bar hanya tersimpan di blueprint, belum mengubah redaman
+roll; geometri suspensi (camber, caster, bump steer) belum dimodelkan; ban
+memakai friksi Godot, bukan Pacejka.
+
 ## 10. Asumsi dan batas model
 
 - Model 0D: tidak ada gelombang tekanan, tidak ada CFD, tidak ada detonasi

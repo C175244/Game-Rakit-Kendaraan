@@ -36,6 +36,37 @@ agar mudah diuji headless dan mudah diubah lewat data.
 
 Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 
+## Data rakitan (tahap 4)
+
+- `data/parts/materials.json` - densitas, yield strength, harga per kg.
+- `data/parts/catalog.json` - 20 jenis part (rangka, bodi, interior, aksesori)
+  dengan profil, material, dimensi, dan tebal bawaan.
+- `data/parts/suspension.json` - 5 preset (MacPherson, double wishbone,
+  offroad, daun rigid axle, air suspension).
+- `data/parts/chassis.json` - 7 preset rangka (ladder jalan raya, tubular
+  sirkuit, monokok, motor, bus, truk, offroad).
+- `scripts/sim/part_physics.gd` - volume, massa, kekuatan, pusat massa, dan
+  pemetaan suspensi. Fungsi murni, dipakai BuildMode dan Car.
+
+BuildMode membaca katalog, menampilkan massa setiap part, dan menyimpan
+blueprint versi 2:
+
+```json
+{"version": 2, "vehicle_id": "sedan_template",
+ "chassis": {"preset": "ladder_road"},
+ "suspension": {"preset": "macpherson", "spring_rate_n_mm": 35,
+                "damper_ns_mm": 100, "travel_m": 0.22,
+                "ride_height_m": 0.22, "arb_n_m_deg": 0},
+ "parts": [{"type": "seat", "material": "foam", "profile": "box",
+            "dims": [0.55, 0.5, 0.55], "thickness_m": 0.0,
+            "pos": [0.35, 0.0, 0.2], "rot_y": 0.0}]}
+```
+
+Blueprint versi 1 (hanya `parts` dengan `mass_kg`) dimigrasi otomatis saat
+dimuat. Tombol Uji mengirim blueprint ke `Main.show_drive()`, lalu `Arena`
+meneruskannya ke `Car.setup()`, sehingga massa, pusat massa, suspensi, dan
+tampilan part ikut berubah.
+
 ## Data part
 
 Semua part adalah JSON di `data/`:

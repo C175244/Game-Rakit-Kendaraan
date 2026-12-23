@@ -1,33 +1,29 @@
 class_name BuildMode
 extends Node3D
 
-## Simple assembly mode: place structural parts on a snapping grid, rotate,
-## delete, measure and undo. Parts add real mass to the driven car.
+## Assembly mode. Parts are data driven: geometry, material and profile decide
+## mass, strength and centre of mass. The same maths runs on the driven car.
 
 signal closed
+signal test_drive_requested(blueprint: Dictionary)
 
-const PARTS := {
-    "chassis_rail": {"name": "Rangka", "mass_kg": 40.0, "size": Vector3(0.12, 0.12, 2.4),
-        "color": Color(0.35, 0.36, 0.38)},
-    "body_panel": {"name": "Panel bodi", "mass_kg": 12.0, "size": Vector3(1.2, 0.05, 1.2),
-        "color": Color(0.72, 0.24, 0.18)},
-    "seat": {"name": "Jok", "mass_kg": 8.0, "size": Vector3(0.5, 0.55, 0.55),
-        "color": Color(0.16, 0.18, 0.22)},
-    "fuel_tank": {"name": "Tangki bahan bakar", "mass_kg": 15.0, "size": Vector3(0.7, 0.35, 1.0),
-        "color": Color(0.55, 0.58, 0.62)},
-    "roll_cage": {"name": "Roll cage", "mass_kg": 25.0, "size": Vector3(1.2, 1.0, 1.4),
-        "color": Color(0.80, 0.62, 0.18)},
-    "engine_mount": {"name": "Dudukan mesin", "mass_kg": 6.0, "size": Vector3(0.5, 0.3, 0.5),
-        "color": Color(0.28, 0.42, 0.55)},
-}
+const PROFILE_IDS := ["tube_round", "tube_square", "plate", "box", "shell"]
+const MAX_VISUAL_PARTS := 400
 
 var parts: Array = []
+var chassis_id := "ladder_road"
+var suspension_id := "macpherson"
+var spring_rate_n_mm := 35.0
+var damper_ns_mm := 100.0
+var ride_height_m := 0.22
+
 var _undo: Array = []
 var _redo: Array = []
 var _selected := -1
-var _part_type := "chassis_rail"
+var _part_type := "chassis_ladder"
 var _snap := true
 var _measure := false
+var _move_mode := false
 var _measure_start := Vector3.ZERO
 var _measure_label: Label
 var _info: Label
@@ -37,6 +33,25 @@ var _pitch := 0.55
 var _distance := 9.0
 var _dragging := false
 var _layer: CanvasLayer
+var _palette: VBoxContainer
+var _props: VBoxContainer
+var _com_marker: MeshInstance3D
+var _com_label: Label3D
+var _part_list_label: Label
+var _mass_label: Label
+var _strength_label: Label
+var _material_option: OptionButton
+var _profile_option: OptionButton
+var _dim_sliders: Dictionary = {}
+var _dim_labels: Dictionary = {}
+var _dim_texts: Dictionary = {}
+var _chassis_option: OptionButton
+var _suspension_option: OptionButton
+var _spring_slider: HSlider
+var _damper_slider: HSlider
+var _ride_slider: HSlider
+var _susp_info: Label
+var _test_button: Button
 
 
 func _ready() -> void:
@@ -46,8 +61,10 @@ func _ready() -> void:
     _camera.fov = 60.0
     _camera.current = true
     add_child(_camera)
+    _build_com_marker()
     _build_ui()
     _load_existing()
+    _sync_controls()
     _refresh()
 
 
@@ -107,6 +124,28 @@ func _build_grid() -> void:
             add_child(line)
 
 
+func _build_com_marker() -> void:
+    _com_marker = MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.11
+    sphere.height = 0.22
+    _com_marker.mesh = sphere
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(1.0, 0.25, 0.2)
+    mat.emission_enabled = true
+    mat.emission = Color(1.0, 0.3, 0.2)
+    _com_marker.material_override = mat
+    _com_marker.position = Vector3(0.0, 0.6, 0.0)
+    add_child(_com_marker)
+
+    _com_label = Label3D.new()
+    _com_label.font_size = 48
+    _com_label.modulate = Color(1.0, 0.85, 0.4)
+    _com_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    _com_label.position = Vector3(0.0, 0.28, 0.0)
+    _com_marker.add_child(_com_label)
+
+
 func _build_ui() -> void:
     _layer = CanvasLayer.new()
     add_child(_layer)
@@ -115,98 +154,440 @@ func _build_ui() -> void:
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _layer.add_child(root)
 
-    var palette := VBoxContainer.new()
-    palette.position = Vector2(16.0, 16.0)
-    palette.add_theme_constant_override("separation", 6)
-    root.add_child(palette)
+    var palette_panel := PanelContainer.new()
+    palette_panel.position = Vector2(12.0, 12.0)
+    palette_panel.size = Vector2(238.0, 640.0)
+    root.add_child(palette_panel)
+    var scroll := ScrollContainer.new()
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    palette_panel.add_child(scroll)
+    _palette = VBoxContainer.new()
+    _palette.add_theme_constant_override("separation", 4)
+    scroll.add_child(_palette)
 
     var title := Label.new()
     title.text = GameState.t("build_title")
     title.add_theme_font_size_override("font_size", 22)
-    palette.add_child(title)
+    _palette.add_child(title)
 
-    for key in PARTS.keys():
+    _chassis_option = OptionButton.new()
+    for id in PartDB.chassis_preset_ids():
+        _chassis_option.add_item("%s (%.0f kg)" % [
+            String(PartDB.chassis_preset(id).get("name", id)),
+            float(PartDB.chassis_preset(id).get("base_mass_kg", 0.0))])
+        _chassis_option.set_item_metadata(_chassis_option.item_count - 1, id)
+    _chassis_option.item_selected.connect(_on_chassis_selected)
+    _palette.add_child(_chassis_option)
+
+    var part_title := Label.new()
+    part_title.text = GameState.t("part_list")
+    part_title.add_theme_font_size_override("font_size", 16)
+    _palette.add_child(part_title)
+
+    var type_ids := PartDB.part_ids()
+    type_ids.sort_custom(_part_sort)
+    for type_id in type_ids:
+        var entry := PartDB.part_entry(type_id)
+        var resolved := PartDB.resolve_part({
+            "type": type_id, "dims": entry.get("dims", [1.0, 0.2, 0.2]),
+            "thickness_m": entry.get("thickness_m", 0.002),
+            "material": entry.get("material", "steel_mild"),
+            "profile": entry.get("profile", "box")})
         var button := Button.new()
-        button.text = "%s (%.0f kg)" % [String(PARTS[key]["name"]), float(PARTS[key]["mass_kg"])]
-        button.custom_minimum_size = Vector2(220.0, 38.0)
+        button.text = "%s (%.1f kg)" % [String(entry.get("name", type_id)), float(resolved["mass_kg"])]
+        button.custom_minimum_size = Vector2(210.0, 32.0)
+        button.focus_mode = Control.FOCUS_NONE
         button.pressed.connect(func():
-            _part_type = String(key)
+            _part_type = type_id
             _refresh())
-        palette.add_child(button)
+        _palette.add_child(button)
+
+    var props_panel := PanelContainer.new()
+    props_panel.position = Vector2(920.0, 12.0)
+    props_panel.size = Vector2(348.0, 640.0)
+    root.add_child(props_panel)
+    var props_scroll := ScrollContainer.new()
+    props_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    props_panel.add_child(props_scroll)
+    _props = VBoxContainer.new()
+    _props.add_theme_constant_override("separation", 4)
+    props_scroll.add_child(_props)
+
+    var props_title := Label.new()
+    props_title.text = GameState.t("properties")
+    props_title.add_theme_font_size_override("font_size", 20)
+    _props.add_child(props_title)
+
+    _material_option = OptionButton.new()
+    for id in PartDB.material_ids():
+        _material_option.add_item(PartDB.material_name(id))
+        _material_option.set_item_metadata(_material_option.item_count - 1, id)
+    _material_option.item_selected.connect(_on_material_selected)
+    _props.add_child(_label(GameState.t("material")))
+    _props.add_child(_material_option)
+
+    _profile_option = OptionButton.new()
+    for id in PROFILE_IDS:
+        _profile_option.add_item(id)
+        _profile_option.set_item_metadata(_profile_option.item_count - 1, id)
+    _profile_option.item_selected.connect(_on_profile_selected)
+    _props.add_child(_label(GameState.t("profile")))
+    _props.add_child(_profile_option)
+
+    _dim_sliders["length"] = _dim_slider(_props, "length", GameState.t("length_m"), 0.1, 5.0, 0.01)
+    _dim_sliders["width"] = _dim_slider(_props, "width", GameState.t("width_m"), 0.02, 2.5, 0.01)
+    _dim_sliders["height"] = _dim_slider(_props, "height", GameState.t("height_m"), 0.02, 2.5, 0.01)
+    _dim_sliders["thickness"] = _dim_slider(_props, "thickness", GameState.t("thickness_mm"), 0.5, 60.0, 0.5)
+    for key in _dim_sliders.keys():
+        var slider: HSlider = _dim_sliders[key]
+        slider.value_changed.connect(_on_dim_changed)
+
+    _part_list_label = _label("")
+    _props.add_child(_part_list_label)
+    _mass_label = _label("")
+    _props.add_child(_mass_label)
+    _strength_label = _label("")
+    _props.add_child(_strength_label)
+
+    var sep := HSeparator.new()
+    _props.add_child(sep)
+
+    var susp_title := Label.new()
+    susp_title.text = GameState.t("suspension")
+    susp_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(susp_title)
+
+    _suspension_option = OptionButton.new()
+    for id in PartDB.suspension_ids():
+        _suspension_option.add_item(String(PartDB.suspension_preset(id).get("name", id)))
+        _suspension_option.set_item_metadata(_suspension_option.item_count - 1, id)
+    _suspension_option.item_selected.connect(_on_suspension_selected)
+    _props.add_child(_suspension_option)
+
+    _spring_slider = _dim_slider(_props, "spring", GameState.t("spring_rate"), 15.0, 90.0, 1.0)
+    _damper_slider = _dim_slider(_props, "damper", GameState.t("damper"), 40.0, 180.0, 5.0)
+    _ride_slider = _dim_slider(_props, "ride", GameState.t("ride_height"), 15.0, 45.0, 1.0)
+    _spring_slider.value_changed.connect(func(value: float): spring_rate_n_mm = value; _refresh())
+    _damper_slider.value_changed.connect(func(value: float): damper_ns_mm = value; _refresh())
+    _ride_slider.value_changed.connect(func(value: float): ride_height_m = value / 100.0; _refresh())
+    _susp_info = _label("")
+    _props.add_child(_susp_info)
 
     var actions := HBoxContainer.new()
-    actions.position = Vector2(16.0, 16.0 + 300.0)
-    actions.add_theme_constant_override("separation", 6)
+    actions.position = Vector2(12.0, 672.0)
+    actions.add_theme_constant_override("separation", 5)
     root.add_child(actions)
     _action_button(actions, GameState.t("rotate"), _rotate_selected)
+    _action_button(actions, GameState.t("move"), _toggle_move)
     _action_button(actions, GameState.t("delete"), _delete_selected)
     _action_button(actions, GameState.t("undo"), _undo_last)
     _action_button(actions, GameState.t("redo"), _redo_last)
     _action_button(actions, GameState.t("measure"), _toggle_measure)
     _action_button(actions, GameState.t("snap"), _toggle_snap)
     _action_button(actions, GameState.t("save"), _save)
+    _test_button = _action_button(actions, GameState.t("test_drive"), _test_drive)
     _action_button(actions, GameState.t("back"), func(): closed.emit())
 
     _info = Label.new()
-    _info.position = Vector2(16.0, 620.0)
+    _info.position = Vector2(262.0, 600.0)
     _info.add_theme_font_size_override("font_size", 16)
     root.add_child(_info)
 
     _measure_label = Label.new()
-    _measure_label.position = Vector2(16.0, 650.0)
+    _measure_label.position = Vector2(262.0, 622.0)
     _measure_label.add_theme_font_size_override("font_size", 16)
     _measure_label.add_theme_color_override("font_color", Color(1.0, 0.8, 0.35))
     root.add_child(_measure_label)
 
 
-func _action_button(parent: Node, text: String, callback: Callable) -> void:
+func _label(text: String) -> Label:
+    var label := Label.new()
+    label.text = text
+    label.add_theme_font_size_override("font_size", 15)
+    return label
+
+
+func _dim_slider(parent: Node, key: String, text: String, minimum: float, maximum: float,
+        step: float) -> HSlider:
+    var row := VBoxContainer.new()
+    row.add_theme_constant_override("separation", 0)
+    var label := _label("%s: %.2f" % [text, minimum])
+    row.add_child(label)
+    var slider := HSlider.new()
+    slider.min_value = minimum
+    slider.max_value = maximum
+    slider.step = step
+    slider.value = minimum
+    slider.custom_minimum_size = Vector2(300.0, 22.0)
+    row.add_child(slider)
+    parent.add_child(row)
+    var update := func(value: float) -> void:
+        label.text = "%s: %.2f" % [text, value]
+    slider.value_changed.connect(update)
+    _dim_labels[key] = label
+    _dim_texts[key] = text
+    return slider
+
+
+func _part_sort(a: String, b: String) -> bool:
+    var order := {"chassis": 0, "body": 1, "interior": 2, "accessory": 3}
+    var ca := int(order.get(String(PartDB.part_entry(a).get("category", "body")), 9))
+    var cb := int(order.get(String(PartDB.part_entry(b).get("category", "body")), 9))
+    if ca != cb:
+        return ca < cb
+    return String(PartDB.part_entry(a).get("name", a)) < String(PartDB.part_entry(b).get("name", b))
+
+
+func _action_button(parent: Node, text: String, callback: Callable) -> Button:
     var button := Button.new()
     button.text = text
-    button.custom_minimum_size = Vector2(84.0, 40.0)
+    button.custom_minimum_size = Vector2(78.0, 42.0)
+    button.focus_mode = Control.FOCUS_NONE
     button.pressed.connect(callback)
     parent.add_child(button)
+    return button
 
 
 func _load_existing() -> void:
-    var data := GameState.blueprint
+    var data: Dictionary = GameState.blueprint
+    if data.is_empty():
+        return
+    if data.has("chassis"):
+        var preset := String(data.get("chassis", {}).get("preset", ""))
+        if not preset.is_empty():
+            chassis_id = preset
+    if data.has("suspension"):
+        var susp: Dictionary = data.get("suspension", {})
+        suspension_id = String(susp.get("preset", suspension_id))
+        spring_rate_n_mm = float(susp.get("spring_rate_n_mm", spring_rate_n_mm))
+        damper_ns_mm = float(susp.get("damper_ns_mm", damper_ns_mm))
+        ride_height_m = float(susp.get("ride_height_m", ride_height_m))
     if data.has("parts"):
-        for part in data["parts"]:
+        for raw in data["parts"]:
+            var part := _migrate_part(raw)
             _add_part_node(part)
+    _sync_controls()
+
+
+func _migrate_part(raw: Variant) -> Dictionary:
+    var part: Dictionary = raw if raw is Dictionary else {}
+    var type_id := String(part.get("type", "body_panel"))
+    var legacy := {
+        "chassis_rail": "chassis_ladder",
+        "fuel_tank": "fuel_tank",
+        "seat": "seat",
+        "roll_cage": "roll_cage",
+        "engine_mount": "engine_mount",
+        "body_panel": "body_panel",
+    }
+    if legacy.has(type_id):
+        type_id = String(legacy[type_id])
+    if not PartDB.catalog.has(type_id):
+        type_id = "body_panel"
+    var entry := PartDB.part_entry(type_id)
+    var part_dims: Array = part.get("dims", entry.get("dims", [1.0, 0.2, 0.2]))
+    return {
+        "id": String(part.get("id", "part_%d" % Time.get_ticks_usec())),
+        "type": type_id,
+        "material": String(part.get("material", entry.get("material", "steel_mild"))),
+        "profile": String(part.get("profile", entry.get("profile", "box"))),
+        "dims": part_dims,
+        "thickness_m": float(part.get("thickness_m", entry.get("thickness_m", 0.002))),
+        "pos": part.get("pos", [0.0, 0.0, 0.0]),
+        "rot_y": float(part.get("rot_y", 0.0)),
+    }
+
+
+func _sync_controls() -> void:
+    for i in _chassis_option.item_count:
+        if String(_chassis_option.get_item_metadata(i)) == chassis_id:
+            _chassis_option.select(i)
+    for i in _suspension_option.item_count:
+        if String(_suspension_option.get_item_metadata(i)) == suspension_id:
+            _suspension_option.select(i)
+    var preset := PartDB.suspension_preset(suspension_id)
+    if not preset.is_empty():
+        _spring_slider.set_value_no_signal(spring_rate_n_mm)
+        _damper_slider.set_value_no_signal(damper_ns_mm)
+        _ride_slider.set_value_no_signal(ride_height_m * 100.0)
+    _sync_suspension_labels()
+
+
+func _sync_suspension_labels() -> void:
+    _dim_labels["spring"].text = "%s: %.0f" % [GameState.t("spring_rate"), _spring_slider.value]
+    _dim_labels["damper"].text = "%s: %.0f" % [GameState.t("damper"), _damper_slider.value]
+    _dim_labels["ride"].text = "%s: %.0f" % [GameState.t("ride_height"), _ride_slider.value]
+
+
+func _on_chassis_selected(index: int) -> void:
+    chassis_id = String(_chassis_option.get_item_metadata(index))
+    var preset := PartDB.chassis_preset(chassis_id)
+    if preset.has("suspension"):
+        _on_suspension_selected(_suspension_index(String(preset["suspension"])))
+    _refresh()
+
+
+func _suspension_index(id: String) -> int:
+    for i in _suspension_option.item_count:
+        if String(_suspension_option.get_item_metadata(i)) == id:
+            return i
+    return 0
+
+
+func _on_suspension_selected(index: int) -> void:
+    suspension_id = String(_suspension_option.get_item_metadata(index))
+    var preset := PartDB.suspension_preset(suspension_id)
+    spring_rate_n_mm = float(preset.get("spring_rate_n_mm", 35.0))
+    damper_ns_mm = float(preset.get("damper_ns_mm", 100.0))
+    ride_height_m = float(preset.get("ride_height_m", 0.22))
+    _spring_slider.set_value_no_signal(spring_rate_n_mm)
+    _damper_slider.set_value_no_signal(damper_ns_mm)
+    _ride_slider.set_value_no_signal(ride_height_m * 100.0)
+    _sync_suspension_labels()
+    _refresh()
+
+
+func _on_material_selected(index: int) -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        return
+    _push_undo()
+    part["material"] = String(_material_option.get_item_metadata(index))
+    _refresh_part(_selected)
+    _refresh()
+
+
+func _on_profile_selected(index: int) -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        return
+    _push_undo()
+    part["profile"] = String(_profile_option.get_item_metadata(index))
+    _refresh_part(_selected)
+    _refresh()
+
+
+func _on_dim_changed(_value: float) -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        return
+    var dims: Array = part.get("dims", [1.0, 0.2, 0.2])
+    dims[0] = float(_dim_sliders["length"].value)
+    dims[1] = float(_dim_sliders["width"].value)
+    dims[2] = float(_dim_sliders["height"].value)
+    part["dims"] = dims
+    part["thickness_m"] = float(_dim_sliders["thickness"].value) / 1000.0
+    _refresh_part(_selected)
+    _refresh()
 
 
 func _add_part_node(part: Dictionary) -> void:
-    var type := String(part.get("type", "chassis_rail"))
-    var def: Dictionary = PARTS.get(type, PARTS["chassis_rail"])
     var node := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = def["size"]
-    node.mesh = mesh
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = def["color"]
-    mat.metallic = 0.3
-    mat.roughness = 0.6
-    node.material_override = mat
-    var pos: Array = part.get("pos", [0, 0, 0])
-    node.position = Vector3(float(pos[0]), float(pos[1]) + float(def["size"].y) * 0.5,
-        float(pos[2]))
-    node.rotation.y = deg_to_rad(float(part.get("rot_y", 0.0)))
+    node.mesh = BoxMesh.new()
     add_child(node)
     part["node"] = node
     parts.append(part)
+    _refresh_part(parts.size() - 1)
+
+
+func _refresh_part(index: int) -> void:
+    if index < 0 or index >= parts.size():
+        return
+    var part: Dictionary = parts[index]
+    var resolved := PartDB.resolve_part(part)
+    var node: MeshInstance3D = part.get("node")
+    if node == null:
+        return
+    var mesh := node.mesh as BoxMesh
+    mesh.size = resolved["size"]
+    var pos: Array = part.get("pos", [0.0, 0.0, 0.0])
+    var size: Vector3 = resolved["size"]
+    node.position = Vector3(float(pos[0]), float(pos[1]) + size.y * 0.5, float(pos[2]))
+    node.rotation.y = deg_to_rad(float(part.get("rot_y", 0.0)))
+    var color := Color(String(resolved["color"]))
+    if index == _selected:
+        color = color.lightened(0.35)
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.metallic = 0.4
+    mat.roughness = 0.55
+    node.material_override = mat
 
 
 func _refresh() -> void:
-    var total_mass := 0.0
-    for part in parts:
-        total_mass += float(part.get("mass_kg", 0.0))
-        var node: MeshInstance3D = part.get("node")
-        if node != null:
-            node.modulate = Color(1.0, 0.85, 0.4) if parts.find(part) == _selected else Color.WHITE
+    for i in parts.size():
+        _refresh_part(i)
+    var totals := center_of_mass()
+    var com: Array = totals.get("com", [0.0, 0.0, 0.0])
+    _com_marker.position = Vector3(float(com[0]), float(com[1]), float(com[2]))
+    _com_label.text = "CoM %.0f kg" % float(totals.get("mass_kg", 0.0))
+    _update_com_line()
+
+    var total := total_mass()
     _info.text = "%s: %s | %s %d | %s %.1f kg | %s %s" % [
-        GameState.t("part_list"), String(PARTS[_part_type]["name"]),
+        GameState.t("part_list"), PartDB.part_name(_part_type),
         GameState.t("selected"), _selected,
-        GameState.t("mass"), total_mass,
+        GameState.t("mass"), total,
         GameState.t("snap"), "on" if _snap else "off"]
+
+    var preset := PartDB.chassis_preset(chassis_id)
+    _part_list_label.text = "%s: %s (%.0f kg, %.0f Nm)" % [
+        GameState.t("chassis"), String(preset.get("name", chassis_id)),
+        float(preset.get("base_mass_kg", 0.0)), float(preset.get("strength_nm", 0.0))]
+    _mass_label.text = "%s: %.1f kg" % [GameState.t("total_mass"), total]
+    var susp := PartDB.suspension_preset(suspension_id)
+    _susp_info.text = "%s: %s | %s %.0f N/mm | %s %.0f Ns/mm | %s %.0f mm" % [
+        GameState.t("suspension"), String(susp.get("name", suspension_id)),
+        GameState.t("spring_rate"), spring_rate_n_mm,
+        GameState.t("damper"), damper_ns_mm,
+        GameState.t("ride_height"), ride_height_m * 1000.0]
+    _sync_properties()
+
+
+func _update_com_line() -> void:
+    var totals := center_of_mass()
+    var com: Array = totals.get("com", [0.0, 0.0, 0.0])
+    _mass_label.text = "%s: %.1f kg | CoM x %.2f z %.2f" % [
+        GameState.t("total_mass"), total_mass(), float(com[0]), float(com[2])]
+
+
+func _sync_properties() -> void:
+    var part := _selected_part()
+    var has_part := not part.is_empty()
+    for control in [_material_option, _profile_option]:
+        control.disabled = not has_part
+    for key in _dim_sliders.keys():
+        var slider: HSlider = _dim_sliders[key]
+        slider.editable = has_part
+    if not has_part:
+        _strength_label.text = GameState.t("no_part_selected")
+        return
+    var resolved := PartDB.resolve_part(part)
+    for i in _material_option.item_count:
+        if String(_material_option.get_item_metadata(i)) == String(part.get("material", "")):
+            _material_option.select(i)
+    for i in _profile_option.item_count:
+        if String(_profile_option.get_item_metadata(i)) == String(part.get("profile", "")):
+            _profile_option.select(i)
+    var dims: Array = part.get("dims", [1.0, 0.2, 0.2])
+    _dim_sliders["length"].set_value_no_signal(float(dims[0]))
+    _dim_sliders["width"].set_value_no_signal(float(dims[1]))
+    _dim_sliders["height"].set_value_no_signal(float(dims[2]))
+    _dim_sliders["thickness"].set_value_no_signal(float(part.get("thickness_m", 0.002)) * 1000.0)
+    for key in _dim_sliders.keys():
+        var slider: HSlider = _dim_sliders[key]
+        var label: Label = _dim_labels[key]
+        label.text = "%s: %.2f" % [String(_dim_texts[key]), slider.value]
+    _strength_label.text = "%s: %.1f kg | %s: %.0f Nm | %.1f" % [
+        GameState.t("mass"), float(resolved["mass_kg"]),
+        GameState.t("strength"), float(resolved["strength_nm"]),
+        float(resolved["cost"])]
+
+
+func _selected_part() -> Dictionary:
+    if _selected < 0 or _selected >= parts.size():
+        return {}
+    return parts[_selected]
 
 
 func _process(dt: float) -> void:
@@ -233,6 +614,8 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and _dragging:
         _yaw -= event.relative.x * 0.008
         _pitch = clampf(_pitch - event.relative.y * 0.005, 0.12, 1.35)
+    elif event is InputEventMagnifyGesture:
+        _distance = clampf(_distance / maxf(event.factor, 0.2), 3.0, 30.0)
     elif event is InputEventScreenTouch and event.pressed:
         _handle_click(event.position)
     elif event is InputEventScreenDrag:
@@ -257,24 +640,27 @@ func _handle_click(screen_pos: Vector2) -> void:
             _measure_label.text = "%s: %.2f m" % [GameState.t("measure"), distance]
             _measure_start = Vector3.ZERO
         return
-    var snapped := point
-    if _snap:
-        snapped = Vector3(roundf(point.x * 2.0) * 0.5, 0.0, roundf(point.z * 2.0) * 0.5)
+    var snapped := _snap_point(point)
     var nearest := _nearest_part(snapped)
+    if _move_mode:
+        if _selected >= 0 and _selected < parts.size():
+            _push_undo()
+            move_part(_selected, snapped)
+            _move_mode = false
+        return
     if nearest >= 0 and snapped.distance_to(_part_position(nearest)) < 0.45:
-        _selected = nearest
-        _refresh()
+        select_part(nearest)
         return
     _push_undo()
-    _add_part_node({
-        "id": "part_%d" % Time.get_ticks_usec(),
-        "type": _part_type,
-        "pos": [snapped.x, 0.0, snapped.z],
-        "rot_y": 0.0,
-        "mass_kg": float(PARTS[_part_type]["mass_kg"]),
-    })
+    add_part(_part_type, Vector3(snapped.x, 0.0, snapped.z))
     _selected = parts.size() - 1
     _refresh()
+
+
+func _snap_point(point: Vector3) -> Vector3:
+    if not _snap:
+        return Vector3(point.x, 0.0, point.z)
+    return Vector3(roundf(point.x * 2.0) * 0.5, 0.0, roundf(point.z * 2.0) * 0.5)
 
 
 func _part_position(index: int) -> Vector3:
@@ -293,22 +679,51 @@ func _nearest_part(point: Vector3) -> int:
     return best
 
 
+func add_part(type_id: String, pos: Vector3, rot_y: float = 0.0) -> int:
+    var entry := PartDB.part_entry(type_id)
+    if entry.is_empty():
+        type_id = "body_panel"
+        entry = PartDB.part_entry(type_id)
+    _add_part_node({
+        "id": "part_%d_%d" % [Time.get_ticks_usec(), parts.size()],
+        "type": type_id,
+        "material": String(entry.get("material", "steel_mild")),
+        "profile": String(entry.get("profile", "box")),
+        "dims": entry.get("dims", [1.0, 0.2, 0.2]).duplicate(),
+        "thickness_m": float(entry.get("thickness_m", 0.002)),
+        "pos": [pos.x, 0.0, pos.z],
+        "rot_y": rot_y,
+    })
+    return parts.size() - 1
+
+
+func move_part(index: int, pos: Vector3) -> void:
+    if index < 0 or index >= parts.size():
+        return
+    parts[index]["pos"] = [pos.x, 0.0, pos.z]
+    _refresh()
+
+
+func select_part(index: int) -> void:
+    _selected = index if index >= 0 and index < parts.size() else -1
+    _refresh()
+
+
 func _rotate_selected() -> void:
-    if _selected < 0 or _selected >= parts.size():
+    var part := _selected_part()
+    if part.is_empty():
         return
     _push_undo()
-    parts[_selected]["rot_y"] = fmod(float(parts[_selected].get("rot_y", 0.0)) + 90.0, 360.0)
-    var node: Node3D = parts[_selected].get("node")
-    if node != null:
-        node.rotation.y = deg_to_rad(float(parts[_selected]["rot_y"]))
+    part["rot_y"] = fmod(float(part.get("rot_y", 0.0)) + 90.0, 360.0)
     _refresh()
 
 
 func _delete_selected() -> void:
-    if _selected < 0 or _selected >= parts.size():
+    var part := _selected_part()
+    if part.is_empty():
         return
     _push_undo()
-    var node: Node = parts[_selected].get("node")
+    var node: Node = part.get("node")
     if node != null:
         node.queue_free()
     parts.remove_at(_selected)
@@ -329,9 +744,12 @@ func _snapshot() -> Array:
         copy.append({
             "id": part.get("id", "part_%d" % Time.get_ticks_usec()),
             "type": part.get("type"),
+            "material": part.get("material"),
+            "profile": part.get("profile"),
+            "dims": part.get("dims", [1.0, 0.2, 0.2]),
+            "thickness_m": part.get("thickness_m", 0.002),
             "pos": part.get("pos"),
             "rot_y": part.get("rot_y", 0.0),
-            "mass_kg": part.get("mass_kg", 0.0),
         })
     return copy
 
@@ -368,13 +786,72 @@ func _toggle_measure() -> void:
     _measure_label.text = "%s: %s" % [GameState.t("measure"), "on" if _measure else "off"]
 
 
+func _toggle_move() -> void:
+    _move_mode = not _move_mode
+
+
 func _toggle_snap() -> void:
     _snap = not _snap
     _refresh()
 
 
+func blueprint() -> Dictionary:
+    var susp := PartDB.suspension_preset(suspension_id)
+    return {
+        "version": 2,
+        "vehicle_id": GameState.selected_vehicle,
+        "chassis": {"preset": chassis_id},
+        "suspension": {
+            "preset": suspension_id,
+            "spring_rate_n_mm": spring_rate_n_mm,
+            "damper_ns_mm": damper_ns_mm,
+            "travel_m": float(susp.get("travel_m", 0.22)),
+            "ride_height_m": ride_height_m,
+            "arb_n_m_deg": float(susp.get("arb_n_m_deg", 0.0)),
+        },
+        "parts": _snapshot(),
+    }
+
+
+func total_mass() -> float:
+    var vehicle := PartDB.vehicle(GameState.selected_vehicle)
+    var base := float(vehicle.get("mass_kg", 1200.0))
+    var engine_id := String(vehicle.get("engine_id", ""))
+    var engine_mass := float(PartDB.engines.get(engine_id, {}).get("mass_kg", 150.0))
+    var stock := float(vehicle.get("chassis_mass_kg", 220.0))
+    var preset := PartDB.chassis_preset(chassis_id)
+    var chassis_mass := float(preset.get("base_mass_kg", stock))
+    return maxf(60.0, base + engine_mass - stock + chassis_mass + PartDB.blueprint_mass(blueprint()))
+
+
+func center_of_mass() -> Dictionary:
+    var vehicle := PartDB.vehicle(GameState.selected_vehicle)
+    var base := float(vehicle.get("mass_kg", 1200.0))
+    var engine_id := String(vehicle.get("engine_id", ""))
+    var engine_mass := float(PartDB.engines.get(engine_id, {}).get("mass_kg", 150.0))
+    var stock := float(vehicle.get("chassis_mass_kg", 220.0))
+    var preset := PartDB.chassis_preset(chassis_id)
+    var chassis_mass := float(preset.get("base_mass_kg", stock))
+    var entries: Array = [
+        {"mass_kg": chassis_mass, "pos": [0.0, 0.45, 0.0]},
+        {"mass_kg": engine_mass, "pos": [0.0, 0.35, -1.1]},
+        {"mass_kg": maxf(0.0, base + engine_mass - stock - engine_mass), "pos": [0.0, 0.6, 0.15]},
+    ]
+    var result := PartPhysics.blueprint_com(blueprint(), PartDB.catalog, PartDB.materials, entries)
+    result["mass_kg"] = total_mass()
+    return result
+
+
 func _save() -> void:
-    GameState.blueprint = {"parts": _snapshot(), "vehicle_id": GameState.selected_vehicle}
+    GameState.blueprint = blueprint()
     GameState.save_blueprint("user://blueprint.json", GameState.blueprint)
     GameState.save_game()
     _info.text = "%s: %s (%d)" % [GameState.t("save"), GameState.t("saved"), parts.size()]
+
+
+func _test_drive() -> void:
+    var data := blueprint()
+    GameState.blueprint = data
+    GameState.save_blueprint("user://blueprint.json", data)
+    GameState.save_game()
+    test_drive_requested.emit(data)

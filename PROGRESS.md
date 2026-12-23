@@ -1,13 +1,13 @@
 # PROGRESS.md
 
-Diperbarui 23 Desember 2026 (sesi pertama).
+Diperbarui 23 Desember 2026 (sesi kedua, tahap 4).
 
 ## Ringkasan
 
-Tahap 1, 2, dan 3 selesai dan sudah diuji otomatis. Game sudah bisa dimainkan
-sebagai sandbox sederhana: satu mobil template bisa dikemudikan di arena datar,
-mesin bisa diubah di Lab Mesin, dan hasilnya langsung terlihat di dyno serta di
-jalan.
+Tahap 1, 2, dan 3 selesai. Tahap 4 sudah sebagian besar: editor rangka dan bodi
+berbasis data, pusat massa, suspensi, dan test drive sudah jalan. Yang belum dari
+tahap 4 hanya editor bentuk bebas (vertex, ekstrusi, lengkung). Dari 240 item
+CHECKLIST, 84 SELESAI, 51 SEBAGIAN, 105 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -19,14 +19,22 @@ jalan.
   angkat klep, panjang intake, batas putaran, pegas klep, gaya pegas, dan
   radiator. Grafik tenaga/torsi, peringatan valve float, tabrakan klep-piston,
   detonasi, dan overheat muncul langsung.
-- Rakit: taruh part di grid, putar, hapus, undo/redo, ukur jarak, simpan.
-  Part menambah massa nyata ke mobil yang dikemudikan.
+- Rakit: 20 jenis part dari data (rangka ladder/tubular/monokok/motor/bus/truk,
+  panel, pipa, kaca, jok, tangki, roll cage, bemper, spion, roof rack, dan lain
+  lain). Pilih material (baja, chromoly, aluminium, carbon, fiberglass, plastik,
+  busa, kaca, kayu), profil (pipa bulat/kotak, plat, cangkang, balok), panjang,
+  lebar, tinggi, dan tebal. Massa, kekuatan, dan biaya dihitung otomatis.
+  Pilih preset rangka (7 macam) dan suspensi (5 macam), atur per, damper, dan
+  jarak tanah. Marker CoM merah menunjukkan pusat massa dan berat total.
+  Tombol Pindah/Putar/Hapus/Undo/Redo/Ukur/Snap/Simpan/Uji tersedia.
+- Uji dari mode rakit: mobil langsung dikemudikan dengan massa, pusat massa,
+  suspensi, dan part yang baru dibuat.
 - Pengaturan: bahasa Indonesia/Inggris, kualitas grafis, kedalaman simulasi,
   ukuran tombol, kopling otomatis.
 
 ## Lokasi APK dan cara memasang
 
-- APK: `build/RakitKendaraan.apk` (27,6 MB, arm64-v8a, Android 7.0+).
+- APK: `build/RakitKendaraan.apk` (27,7 MB, arm64-v8a, Android 7.0+).
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -34,8 +42,9 @@ jalan.
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **294 lulus, 0 gagal**
-  (exit code 0).
+- `godot --headless --path . tests/test_scene.tscn` -> **403 lulus, 0 gagal**
+  (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
+  4000 part, dan integrasi rakit -> kemudikan -> simpan -> muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
   bisa dibuka tanpa error.
@@ -102,3 +111,37 @@ mode rakit belum mengubah pusat massa, dan belum ada sistem listrik/fluida.
 3. Model kerusakan: penyok, kebocoran, ban bocor.
 4. Interior campervan dan bus.
 5. Optimasi dan uji di HP asli lewat ADB.
+
+
+## Tahap 4 - rincian
+
+Selesai:
+
+- Data part di `data/parts/` (material, katalog 20 part, 5 suspensi, 7 rangka).
+- `PartPhysics`: volume, massa, kekuatan lentur, pusat massa, pemetaan suspensi.
+- Blueprint versi 2 (rangka, suspensi, part dengan material/profil/dimensi),
+  migrasi otomatis dari versi 1.
+- Pusat massa dipakai `Car.center_of_mass` dan dilaporkan di state.
+- Massa mobil = curb - rangka stok + rangka preset + semua part.
+- Massa, kekuatan, dan biaya tampil saat part dipilih.
+- Slider per, damper, jarak tanah langsung mengubah roda mobil.
+- Tombol Uji membawa blueprint ke arena.
+- Tes: 403 lulus. Screenshot: `shot_build.png`, `shot_build_drive.png`.
+
+Belum (tercatat di KNOWN_ISSUES):
+
+- Editor bentuk bebas: vertex, ekstrusi, lengkung.
+- Sambungan fisik antar part (baut/las).
+- Anti-roll bar belum memengaruhi redaman roll.
+- Collider mobil belum mengikuti bentuk rakitan.
+
+## Langkah berikutnya (tahap 5)
+
+1. Kapasitas tangki dan jarak tempuh: `fuel_capacity_l`, konsumsi L/100 km di HUD,
+   isi ulang di arena.
+2. Listrik dasar: aki 12 V, alternator, starter, sekring, relay, kabel, jatuh
+   tegangan, panas kabel; lampu mati jika aki habis.
+3. Rem angin untuk bus/truk, tekanan ban, dan pelek.
+4. Fluida: jalur bahan bakar/oli/coolant dengan pompa dan filter, bocor jika
+   jalur salah.
+5. Update CHECKLIST/PROGRESS, tes, screenshot, APK tahap 5.

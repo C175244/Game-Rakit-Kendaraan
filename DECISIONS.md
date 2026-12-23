@@ -63,3 +63,32 @@ Keputusan yang tidak diatur SPEC, beserta alasannya.
 
 16. **APK debug disertakan di repo (27.6 MB).**
     Pemilik proyek tidak bisa coding dan butuh file yang bisa langsung dipasang.
+
+## 17. Part rakitan memakai geometri parametrik
+
+Tanggal: 23 Desember 2026.
+
+Keputusan: part dirakit dari pipa, plat, cangkang, dan balok dengan dimensi
+yang bisa diubah, bukan editor vertex bebas.
+
+Alasan: massa, kekuatan, dan pusat massa bisa dihitung langsung dan diuji, dan
+pemain tetap bisa membuat ukuran apa pun. Editor bentuk bebas (vertex,
+ekstrusi, lengkung) tetap dicatat sebagai pekerjaan tahap 4 lanjutan.
+
+## 18. Bodi bawaan disembunyikan saat ada part rakitan
+
+Keputusan: jika blueprint berisi part, mesh bodi dan kabin bawaan
+disembunyikan, tetapi collider tetap dipakai.
+
+Alasan: part rakitan berada di dalam bodi sehingga tidak terlihat. Collider
+tetap membuat mobil bisa dikemudikan walau rakitan belum punya bodi penuh.
+Batas: collider belum mengikuti bentuk rakitan.
+
+## 19. Pemetaan suspensi linear terhadap nilai Godot
+
+Keputusan: stiffness = 0,91 x spring rate (N/mm), damping = 0,024 x damper
+(Ns/mm), jarak tanah = `wheel_rest_length`.
+
+Alasan: nilai bawaan mobil (35 N/mm, 100 Ns/mm) harus menghasilkan perilaku
+yang sama seperti sebelum tahap 4. Angka ini dikalibrasi dari perilaku roda
+saat ini, bukan dari persamaan suspensi penuh. Batas dicatat di PHYSICS.md.

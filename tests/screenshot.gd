@@ -36,10 +36,37 @@ func _ready() -> void:
     editor.queue_free()
     await get_tree().process_frame
 
+    GameState.blueprint = {}
     var build := BuildMode.new()
     get_tree().root.add_child(build)
     await _settle()
+    build.add_part("chassis_ladder", Vector3(0.0, 0.0, 0.0))
+    build.add_part("body_panel", Vector3(0.0, 0.0, 1.4))
+    build.add_part("seat", Vector3(-0.35, 0.0, 0.2))
+    build.add_part("seat", Vector3(0.35, 0.0, 0.2))
+    build.add_part("fuel_tank", Vector3(0.0, 0.0, 2.4))
+    build.add_part("roll_cage", Vector3(0.0, 0.0, 0.4))
+    build.add_part("body_pipe", Vector3(0.0, 0.0, -1.2))
+    build.select_part(2)
+    await _settle()
     _save("res://build/shot_build.png")
+
+    var blueprint := build.blueprint()
+    build.queue_free()
+    await get_tree().process_frame
+    var built_car := Arena.new()
+    built_car.blueprint = blueprint
+    get_tree().root.add_child(built_car)
+    await _settle()
+    built_car.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    built_car.camera_rig.mode = 2
+    built_car.camera_rig.drone_yaw = 2.5
+    built_car.camera_rig.drone_pitch = 0.35
+    built_car.camera_rig.drone_distance = 9.0
+    await _settle()
+    _save("res://build/shot_build_drive.png")
+    built_car.queue_free()
+    GameState.blueprint = {}
     get_tree().quit()
 
 

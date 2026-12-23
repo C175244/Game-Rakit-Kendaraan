@@ -10,6 +10,7 @@ var map_name := "arena"
 var spawn_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 0.0))
 var weather := "clear"
 var ambient_c := 25.0
+var blueprint: Dictionary = {}
 
 
 func _ready() -> void:
@@ -119,7 +120,7 @@ func _spawn_car() -> void:
         vehicle = PartDB.vehicle("sedan_template")
     var engine_id := String(vehicle.get("engine_id", "k20a"))
     var engine_data: Dictionary = PartDB.engines.get(engine_id, {})
-    car.setup(vehicle, engine_data)
+    car.setup(vehicle, engine_data, blueprint)
     car.ambient_c = ambient_c
     car.state_changed.connect(_on_car_state)
 

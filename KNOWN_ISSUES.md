@@ -1,5 +1,18 @@
 # KNOWN_ISSUES.md
 
+## Tahap 4 (terbaru)
+
+- Editor bentuk bebas (vertex, ekstrusi, lengkung) belum ada; part memakai
+  geometri parametrik.
+- Part rakitan belum punya sambungan fisik (baut/las); part hanya menempel di
+  grid dan menambah massa/kekuatan.
+- Anti-roll bar tersimpan di blueprint tetapi belum memengaruhi redaman roll.
+- Collider mobil tidak mengikuti bentuk rakitan; bodi bawaan hanya
+  disembunyikan.
+- Bagian yang terlihat di mobil dibatasi 250 mesh pertama (alasan performa).
+- Warna part belum bisa diubah pemain (masih dari katalog).
+
+
 Diurutkan dari yang paling terasa.
 
 ## Tampilan dan isi

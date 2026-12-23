@@ -37,10 +37,11 @@ func show_menu() -> void:
     current_screen = menu
 
 
-func show_drive() -> void:
+func show_drive(p_blueprint: Dictionary = {}) -> void:
     _clear()
     arena = Arena.new()
     arena.map_name = "arena"
+    arena.blueprint = p_blueprint.duplicate(true)
     add_child(arena)
     current_screen = arena
 
@@ -68,6 +69,7 @@ func show_build() -> void:
     _clear()
     var build := BuildMode.new()
     build.closed.connect(show_menu)
+    build.test_drive_requested.connect(show_drive)
     add_child(build)
     current_screen = build
 

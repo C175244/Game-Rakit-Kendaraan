@@ -30,6 +30,8 @@ var ambient_c := 25.0
 var fuel_kg := 45.0
 var distance_m := 0.0
 
+var _body_mesh: MeshInstance3D
+var _cabin_mesh: MeshInstance3D
 var _horn_player: AudioStreamPlayer3D
 var _headlights: Array[SpotLight3D] = []
 var _wiper: Node3D
@@ -70,30 +72,83 @@ func apply_command(command: Dictionary) -> void:
         set_horn(bool(command["horn"]))
 
 
-func setup(vehicle: Dictionary, engine_data: Dictionary) -> void:
+func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary = {}) -> void:
     vehicle_data = vehicle
     engine = EngineModel.new(engine_data)
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
-    blueprint = GameState.blueprint.duplicate(true)
-    mass = VehiclePerf.mass_kg(vehicle, engine) + _blueprint_mass()
+    blueprint = p_blueprint.duplicate(true) if not p_blueprint.is_empty() else GameState.blueprint.duplicate(true)
+    var base_mass := VehiclePerf.mass_kg(vehicle, engine)
+    mass = maxf(60.0, base_mass + _blueprint_extra_mass())
     _build_body()
+    _build_blueprint_parts()
+    if not blueprint.get("parts", []).is_empty():
+        _body_mesh.visible = false
+        _cabin_mesh.visible = false
     _build_wheels(vehicle.get("wheels", {}))
     _build_lights()
     _build_wiper()
     _build_horn()
-    center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-    center_of_mass = Vector3(0.0, -0.25, 0.0)
+    _apply_center_of_mass(base_mass)
     can_sleep = false
     engine_rpm = engine.idle_rpm()
     _last_pos = global_position
 
 
-func _blueprint_mass() -> float:
-    var total := 0.0
-    for part in blueprint.get("parts", []):
-        total += float(part.get("mass_kg", 0.0))
-    return total
+func _blueprint_extra_mass() -> float:
+    var stock := float(vehicle_data.get("chassis_mass_kg", 220.0))
+    var extra := 0.0
+    var preset := PartDB.chassis_preset(String(blueprint.get("chassis", {}).get("preset", "")))
+    if not preset.is_empty():
+        extra += float(preset.get("base_mass_kg", stock)) - stock
+    extra += PartDB.blueprint_mass(blueprint)
+    return extra
+
+
+func _apply_center_of_mass(base_mass: float) -> void:
+    var stock := float(vehicle_data.get("chassis_mass_kg", 220.0))
+    var chassis_mass := stock
+    var preset := PartDB.chassis_preset(String(blueprint.get("chassis", {}).get("preset", "")))
+    if not preset.is_empty():
+        chassis_mass = float(preset.get("base_mass_kg", stock))
+    var engine_mass := float(engine.spec.get("mass_kg", 150.0))
+    var entries: Array = [
+        {"mass_kg": chassis_mass, "pos": [0.0, 0.45, 0.0]},
+        {"mass_kg": engine_mass, "pos": [0.0, 0.35, -1.1]},
+        {"mass_kg": maxf(0.0, base_mass - stock - engine_mass), "pos": [0.0, 0.6, 0.15]},
+    ]
+    var result := PartPhysics.blueprint_com(blueprint, PartDB.catalog, PartDB.materials, entries)
+    var com: Array = result.get("com", [0.0, 0.45, 0.0])
+    center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+    center_of_mass = Vector3(
+        clampf(float(com[0]), -0.9, 0.9),
+        clampf(float(com[1]) - 0.45, -0.55, 0.85),
+        clampf(float(com[2]), -2.0, 2.0))
+
+
+func _build_blueprint_parts() -> void:
+    var parts: Array = blueprint.get("parts", [])
+    var limit := mini(parts.size(), 250)
+    for i in range(limit):
+        var part: Dictionary = parts[i]
+        var resolved := PartDB.resolve_part(part)
+        var size: Vector3 = resolved.get("size", Vector3.ONE)
+        var mesh_instance := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = size
+        mesh_instance.mesh = box
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = Color(String(resolved.get("color", "#8a8f96")))
+        mat.metallic = 0.45
+        mat.roughness = 0.5
+        mesh_instance.material_override = mat
+        var pos: Array = part.get("pos", [0.0, 0.0, 0.0])
+        mesh_instance.position = Vector3(
+            float(pos[0]) if pos.size() > 0 else 0.0,
+            (float(pos[1]) if pos.size() > 1 else 0.0) + size.y * 0.5 - 0.45,
+            float(pos[2]) if pos.size() > 2 else 0.0)
+        mesh_instance.rotation.y = deg_to_rad(float(part.get("rot_y", 0.0)))
+        add_child(mesh_instance)
 
 
 func _build_body() -> void:
@@ -121,6 +176,7 @@ func _build_body() -> void:
     mesh_instance.material_override = mat
     mesh_instance.position = Vector3(0.0, size.y * 0.32, 0.0)
     add_child(mesh_instance)
+    _body_mesh = mesh_instance
 
     var cabin := MeshInstance3D.new()
     var cabin_mesh := BoxMesh.new()
@@ -134,6 +190,7 @@ func _build_body() -> void:
     cabin.material_override = glass
     cabin.position = Vector3(0.0, size.y * 0.62, -size.z * 0.05)
     add_child(cabin)
+    _cabin_mesh = cabin
 
 
 func _build_wheels(wheels: Dictionary) -> void:
@@ -147,6 +204,14 @@ func _build_wheels(wheels: Dictionary) -> void:
     var stiffness := float(suspension.get("stiffness", 32.0))
     var damping := float(suspension.get("damping", 2.4))
     var travel := float(suspension.get("travel_m", 0.22))
+    var override: Dictionary = blueprint.get("suspension", {})
+    if override.has("spring_rate_n_mm"):
+        stiffness = PartPhysics.suspension_stiffness(float(override["spring_rate_n_mm"]))
+    if override.has("damper_ns_mm"):
+        damping = PartPhysics.suspension_damping(float(override["damper_ns_mm"]))
+    if override.has("travel_m"):
+        travel = clampf(float(override["travel_m"]), 0.08, 0.5)
+    var rest_length := clampf(float(override.get("ride_height_m", travel)), 0.08, 0.5)
     var driven_type := String(wheels.get("driven", "rwd"))
 
     var positions: Array[Vector3] = []
@@ -173,7 +238,7 @@ func _build_wheels(wheels: Dictionary) -> void:
         wheel.damping_compression = damping
         wheel.damping_relaxation = damping * 1.4
         wheel.suspension_travel = travel
-        wheel.wheel_rest_length = travel
+        wheel.wheel_rest_length = rest_length
         wheel.suspension_max_force = 12000.0
         var is_front := positions[i].z < 0.0
         var is_driven := false
@@ -413,6 +478,9 @@ func state() -> Dictionary:
         "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
         "lights": lights_on,
         "wipers": wipers_on,
+        "mass_kg": mass,
+        "com_x": center_of_mass.x,
+        "com_z": center_of_mass.z,
     }
 
 
