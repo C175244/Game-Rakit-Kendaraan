@@ -273,6 +273,17 @@ func _ready() -> void:
     circuit.camera_rig.drone_distance = 40.0
     await _settle()
     _save("res://build/shot_map_sirkuit.png")
+    circuit.lap_timer.lap_count = 2
+    circuit.lap_timer.last_lap_s = 77.8
+    circuit.lap_timer.best_lap_s = 75.2
+    circuit.lap_timer.lap_time_s = 12.3
+    circuit.lap_message = GameState.t("lap") + " 2: 01:17.8"
+    var circuit_hud := Hud.new()
+    circuit_hud.setup(circuit.car, circuit)
+    get_tree().root.add_child(circuit_hud)
+    await _settle()
+    _save("res://build/shot_lap.png")
+    circuit_hud.queue_free()
     circuit.queue_free()
     await get_tree().process_frame
     var city := Arena.new()

@@ -18,6 +18,7 @@ var _air: Label
 var _load: Label
 var _power: Label
 var _warnings: Label
+var _lap: Label
 var _mission: Label
 var _info: Label
 var _state: Dictionary = {}
@@ -83,6 +84,13 @@ func _ready() -> void:
     _warnings.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _warnings.add_theme_color_override("font_color", Color(1.0, 0.72, 0.25))
 
+    _lap = _label(root, "", 15)
+    _lap.position = Vector2(780.0, 18.0)
+    _lap.size = Vector2(480.0, 24.0)
+    _lap.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    _lap.add_theme_color_override("font_color", Color(0.62, 0.92, 0.72))
+    _lap.visible = false
+
     _mission = _label(root, "", 19)
     _mission.position = Vector2(0.0, 132.0)
     _mission.size = Vector2(1280.0, 28.0)
@@ -99,6 +107,19 @@ func _ready() -> void:
     _info.offset_bottom = -6.0
     _info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _info.add_theme_color_override("font_color", Color(0.8, 0.85, 0.9))
+
+
+func _update_lap() -> void:
+    if arena == null or arena.lap_timer == null:
+        _lap.visible = false
+        return
+    _lap.visible = true
+    var status := arena.lap_status()
+    var text := "%s %d | %s" % [GameState.t("lap"), int(status.get("lap", 1)),
+        LapTimer.format_time(float(status.get("time_s", 0.0)))]
+    if float(status.get("best_s", 0.0)) > 0.0:
+        text += " | Best %s" % LapTimer.format_time(float(status["best_s"]))
+    _lap.text = text
 
 
 func _update_mission() -> void:
@@ -132,6 +153,7 @@ func _on_state(state: Dictionary) -> void:
 
 
 func _process(_dt: float) -> void:
+    _update_lap()
     _update_mission()
     if _state.is_empty():
         return

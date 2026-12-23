@@ -383,3 +383,9 @@ beban, kesehatan mesin, katalis, jenis bahan bakar, dan ketinggian. Alasan:
 tidak ada sensor gas atau siklus WLTP; model faktor ini cukup untuk Uji KIR
 dan memberi umpan balik servis. Batas: bukan model pembakaran per siklus atau
 sertifikasi emisi nyata.
+
+## 52. Lap dihitung dari sudut, bukan gate fisika
+Keputusan: lap dihitung dari akumulasi sudut positif terhadap pusat sirkuit,
+dengan batas radius track. Alasan: sirkuit oval datar, sehingga cara ini
+tahan terhadap mobil memotong garis start berulang kali. Batas: belum ada
+sektor, validasi pit, atau penalti memotong track.

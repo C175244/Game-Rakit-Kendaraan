@@ -45,6 +45,7 @@ func _ready() -> void:
     _test_connections()
     _test_weather()
     _test_emissions_and_legal()
+    _test_lap_timer()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1941,6 +1942,52 @@ func _test_emissions_and_legal() -> void:
     check(panel._rows.get_child_count() == 7, "roadworthiness panel lists all checks")
     panel.free()
     GameState.blueprint = {}
+
+
+func _test_lap_timer() -> void:
+    print("-- circuit lap timing")
+    var timer := LapTimer.new(Vector2.ZERO, 12.0, 45.0)
+    timer.reset(Vector3(28.0, 0.0, 0.0))
+    check(timer.lap_number() == 1, "lap timer starts on lap 1")
+    for i in range(1, 13):
+        var angle := TAU * float(i) / 12.0
+        timer.step(Vector3(cos(angle) * 28.0, 0.0, sin(angle) * 28.0), 1.0)
+    check(timer.lap_count == 1, "full circle completes one lap")
+    check_near(timer.last_lap_s, 11.0, 0.1, "lap time accumulates")
+    check_near(timer.best_lap_s, 11.0, 0.1, "first lap becomes best")
+    check(timer.lap_number() == 2, "lap number advances")
+    check(LapTimer.format_time(83.4) == "01:23.4", "lap time formats as mm:ss.t")
+
+    var reverse := LapTimer.new(Vector2.ZERO, 12.0, 45.0)
+    reverse.reset(Vector3(28.0, 0.0, 0.0))
+    for i in range(1, 13):
+        var angle := -TAU * float(i) / 12.0
+        reverse.step(Vector3(cos(angle) * 28.0, 0.0, sin(angle) * 28.0), 1.0)
+    check(reverse.lap_count == 0, "wrong-way driving does not count a lap")
+
+    var off := LapTimer.new(Vector2.ZERO, 12.0, 45.0)
+    off.reset(Vector3(28.0, 0.0, 0.0))
+    for i in range(1, 13):
+        var angle := TAU * float(i) / 12.0
+        off.step(Vector3(cos(angle) * 5.0, 0.0, sin(angle) * 5.0), 1.0)
+    check(off.lap_count == 0, "driving inside the track does not count a lap")
+
+    var arena := Arena.new()
+    arena.map_name = "sirkuit"
+    get_tree().root.add_child(arena)
+    check(arena.lap_timer != null, "circuit arena owns a lap timer")
+    check(arena.car.global_position.distance_to(Vector3(28.0, 1.1, 0.0)) < 0.5,
+        "circuit car starts on the start line")
+    var status := arena.lap_status()
+    check(int(status.get("lap", 0)) == 1, "lap status reports lap 1")
+    var hud := Hud.new()
+    hud.setup(arena.car, arena)
+    get_tree().root.add_child(hud)
+    await get_tree().process_frame
+    hud._update_lap()
+    check(hud._lap.visible and hud._lap.text.contains("Lap"), "HUD shows lap timing")
+    hud.free()
+    arena.free()
 
 
 func _test_help() -> void:

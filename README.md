@@ -90,6 +90,13 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Sirkuit dan lap
+
+Peta sirkuit memulai mobil di garis start dan mencatat setiap putaran.
+HUD menampilkan lap sekarang, waktu putaran berjalan, waktu terbaik, dan waktu
+terakhir. Berkendara mundur atau keluar dari area track tidak dihitung sebagai
+lap.
+
 ## Cuaca dan peta
 
 Pengaturan menyediakan lima cuaca: cerah, hujan, salju, kabut, dan gurun.

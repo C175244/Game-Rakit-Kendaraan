@@ -392,3 +392,10 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Uji KIR memeriksa emisi, 2 lampu depan + lampu belakang, kampas rem, ban
   (tekanan, aus, bocor), kaca, bodi, dan rangka. Hasil bisa diabaikan lewat
   `Tetap jalan`; flag disimpan di save.
+
+## 25. Pencatatan lap sirkuit
+- Timer menghitung perubahan sudut positif di sekitar pusat sirkuit; satu
+  putaran penuh 2 pi. Arah mundur tidak menambah sudut.
+- Mobil di luar radius 12-45 m dianggap off-track dan tidak menambah sudut.
+- Waktu putaran, waktu terakhir, dan waktu terbaik disimpan di Arena dan
+  ditampilkan HUD. Garis start berada di x=28 m dan mobil mulai di sana.

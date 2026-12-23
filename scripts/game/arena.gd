@@ -18,6 +18,8 @@ var mission_time_s := 0.0
 var mission_done := false
 var mission_success := false
 var mission_message := ""
+var lap_timer: LapTimer
+var lap_message := ""
 var _last_mission_pos := Vector3.ZERO
 
 
@@ -35,16 +37,40 @@ func _ready() -> void:
     camera_rig.drone_distance = clampf(length * 2.2, 6.0, 26.0)
     mission_job = CareerSystem.active_job(GameState.progress)
     _last_mission_pos = car.global_position
+    if map_name == "sirkuit":
+        lap_timer = LapTimer.new(Vector2.ZERO, 12.0, 45.0)
+        lap_timer.reset(car.global_position)
 
 
 func _physics_process(dt: float) -> void:
-    if car == null or mission_done or mission_job.is_empty():
+    if car == null:
+        return
+    _update_lap(dt)
+    if mission_done or mission_job.is_empty():
         return
     mission_time_s += dt
     var pos := car.global_position
     mission_distance_m += Vector2(pos.x - _last_mission_pos.x, pos.z - _last_mission_pos.z).length()
     _last_mission_pos = pos
     check_mission()
+
+
+func _update_lap(dt: float) -> void:
+    if lap_timer == null:
+        return
+    if lap_timer.step(car.global_position, dt):
+        lap_message = "%s %d: %s" % [GameState.t("lap"), lap_timer.lap_count,
+            LapTimer.format_time(lap_timer.last_lap_s)]
+
+
+func lap_status() -> Dictionary:
+    if lap_timer == null:
+        return {}
+    return {
+        "lap": lap_timer.lap_number(), "lap_count": lap_timer.lap_count,
+        "time_s": lap_timer.lap_time_s, "last_s": lap_timer.last_lap_s,
+        "best_s": lap_timer.best_lap_s, "message": lap_message,
+    }
 
 
 func check_mission() -> void:
@@ -163,11 +189,13 @@ func _build_circuit() -> void:
     var box := BoxMesh.new()
     box.size = Vector3(8.0, 0.03, 1.2)
     start_line.mesh = box
-    start_line.position = Vector3(0.0, 0.04, -49.0)
+    start_line.position = Vector3(28.0, 0.04, 0.0)
+    start_line.rotation_degrees.y = 90.0
     var start_mat := StandardMaterial3D.new()
     start_mat.albedo_color = Color(0.95, 0.95, 0.95)
     start_line.material_override = start_mat
     add_child(start_line)
+    spawn_transform = Transform3D(Basis(Vector3.UP, PI), Vector3(28.0, 1.1, 0.0))
 
 
 func _build_city() -> void:
