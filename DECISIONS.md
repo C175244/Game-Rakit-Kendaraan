@@ -389,3 +389,9 @@ Keputusan: lap dihitung dari akumulasi sudut positif terhadap pusat sirkuit,
 dengan batas radius track. Alasan: sirkuit oval datar, sehingga cara ini
 tahan terhadap mobil memotong garis start berulang kali. Batas: belum ada
 sektor, validasi pit, atau penalti memotong track.
+
+## 53. Lalu lintas kota memakai mobil kinematik sederhana
+Keputusan: mobil lalu lintas adalah StaticBody3D yang dipindahkan setiap
+frame di jalur lurus, tanpa AI belok, lampu lalu lintas, atau deteksi pemain.
+Alasan: memberi rasa kota hidup dan tabrakan dasar tanpa pathfinding.
+Batas: belum ada lampu merah, belok, kemacetan, atau reaksi menghindar.

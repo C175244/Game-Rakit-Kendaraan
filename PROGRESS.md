@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-181 SELESAI, 38 SEBAGIAN, 21 BELUM.
+182 SELESAI, 37 SEBAGIAN, 21 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -25,6 +25,8 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   angkat klep, panjang intake, batas putaran, pegas klep, gaya pegas, dan
   radiator. Grafik tenaga/torsi, peringatan valve float, tabrakan klep-piston,
   detonasi, dan overheat muncul langsung.
+- Kota: jaringan jalan utama + persimpangan, marka, gedung, 16 mobil
+  lalu lintas dua arah yang berputar di ujung jalan dan bisa ditabrak.
 - Sirkuit: mobil mulai di garis start, timer putaran, waktu terakhir dan
   terbaik tampil di HUD; salah arah dan off-track tidak dihitung.
 - Emisi dan Uji KIR: CO2/CO/HC/NOx/PM, standar Euro 3-5, cek lampu, rem,
@@ -89,7 +91,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1106 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1122 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -278,11 +280,11 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1106 lulus.
+- Tes: 1122 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Cuaca, Uji KIR, dan pencatatan lap selesai. Lanjut lalu lintas kota dan item D yang masih SEBAGIAN.
+1. Cuaca, Uji KIR, lap, dan lalu lintas kota selesai. Lanjut map baru dan item D yang masih SEBAGIAN.
 2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.

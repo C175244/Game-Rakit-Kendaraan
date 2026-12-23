@@ -399,3 +399,13 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Mobil di luar radius 12-45 m dianggap off-track dan tidak menambah sudut.
 - Waktu putaran, waktu terakhir, dan waktu terbaik disimpan di Arena dan
   ditampilkan HUD. Garis start berada di x=28 m dan mobil mulai di sana.
+
+## 26. Jaringan jalan dan lalu lintas kota
+- Dua jalan: avenue utara-selatan di x=0 dan jalan silang timur-barat di z=0,
+  lebar 14 m, panjang 260 m.
+- Setiap jalan punya dua lajur pada offset 3,5 m; mobil lalu lintas berjalan
+  dua arah dan berputar ke ujung lain saat mencapai 130 m.
+- 16 mobil (4 per lajur per jalan) memakai StaticBody3D dengan layer 1 agar
+  bertabrakan dengan kendaraan pemain. Kecepatan 9-14 m/s.
+- Titik pemain di kota mulai di (10,10), di luar jalan, agar tidak langsung
+  tertabrak.

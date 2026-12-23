@@ -20,6 +20,7 @@ var mission_success := false
 var mission_message := ""
 var lap_timer: LapTimer
 var lap_message := ""
+var traffic: TrafficSystem
 var _last_mission_pos := Vector3.ZERO
 
 
@@ -161,6 +162,7 @@ func _build_ground() -> void:
         return
     if map_name == "kota":
         _build_city()
+        return
     for i in range(-6, 7):
         var line := MeshInstance3D.new()
         var line_mesh := BoxMesh.new()
@@ -199,11 +201,24 @@ func _build_circuit() -> void:
 
 
 func _build_city() -> void:
+    _add_road(Vector3(14.0, 0.03, 260.0), Vector3(0.0, 0.02, 0.0))
+    _add_road(Vector3(260.0, 0.03, 14.0), Vector3(0.0, 0.025, 0.0))
+    var dash_mat := StandardMaterial3D.new()
+    dash_mat.albedo_color = Color(0.92, 0.9, 0.72)
+    for i in range(-11, 12):
+        if absi(i) % 2 == 0:
+            _add_mark(Vector3(0.18, 0.02, 3.6), Vector3(0.0, 0.05, i * 10.0), dash_mat)
+            _add_mark(Vector3(3.6, 0.02, 0.18), Vector3(i * 10.0, 0.05, 0.0), dash_mat)
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(10.0, 1.1, 10.0))
+    traffic = TrafficSystem.new()
+    add_child(traffic)
     var concrete := StandardMaterial3D.new()
     concrete.albedo_color = Color(0.55, 0.54, 0.50)
     concrete.roughness = 0.9
     for side in [-1.0, 1.0]:
         for i in range(5):
+            if i == 2:
+                continue
             for height in [8.0, 14.0, 20.0]:
                 var building := StaticBody3D.new()
                 building.position = Vector3(side * (26.0 + height * 0.4), height * 0.5,
@@ -220,6 +235,29 @@ func _build_city() -> void:
                 mesh.material_override = concrete
                 building.add_child(mesh)
                 add_child(building)
+
+
+func _add_road(size: Vector3, at: Vector3) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = size
+    mesh_instance.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.10, 0.10, 0.11)
+    mat.roughness = 0.98
+    mesh_instance.material_override = mat
+    mesh_instance.position = at
+    add_child(mesh_instance)
+
+
+func _add_mark(size: Vector3, at: Vector3, mat: StandardMaterial3D) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = size
+    mesh_instance.mesh = box
+    mesh_instance.material_override = mat
+    mesh_instance.position = at
+    add_child(mesh_instance)
 
 
 func _build_props() -> void:

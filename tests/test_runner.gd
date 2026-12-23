@@ -46,6 +46,7 @@ func _ready() -> void:
     _test_weather()
     _test_emissions_and_legal()
     _test_lap_timer()
+    _test_city_traffic()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1988,6 +1989,53 @@ func _test_lap_timer() -> void:
     check(hud._lap.visible and hud._lap.text.contains("Lap"), "HUD shows lap timing")
     hud.free()
     arena.free()
+
+
+func _test_city_traffic() -> void:
+    print("-- city road network and traffic")
+    check(RoadNetwork.roads().size() == 2, "city has two connected roads")
+    check(RoadNetwork.point_on_road(Vector2(0.0, 80.0)), "main avenue is drivable")
+    check(RoadNetwork.point_on_road(Vector2(-80.0, 0.0)), "cross street is drivable")
+    check(not RoadNetwork.point_on_road(Vector2(22.0, 22.0)),
+        "building block is not on a road")
+    check(RoadNetwork.point_on_road(Vector2(8.0, 8.0), 1.5),
+        "road margin accepts the intersection")
+    var spawns := RoadNetwork.traffic_spawns()
+    check(spawns.size() == 16, "both roads get four cars per lane")
+    var clip := TrafficCar.new()
+    get_tree().root.add_child(clip)
+    clip.setup("z", -3.5, 1, 0.0, 10.0, Color.BLUE)
+    clip.advance(1.0)
+    check_near(float(clip.progress), 10.0, 0.01, "traffic advances at its speed")
+    check(clip.position.z >= 9.9, "traffic moves along the z road")
+    clip.advance(1000.0)
+    check(absf(clip.progress) <= 130.0, "traffic wraps at the road end")
+    clip.queue_free()
+
+    var system := TrafficSystem.new()
+    get_tree().root.add_child(system)
+    check(system.cars.size() == 16, "traffic system spawns all city cars")
+    var on_road := 0
+    for car in system.cars:
+        if RoadNetwork.point_on_road(Vector2(car.position.x, car.position.z)):
+            on_road += 1
+    check(on_road == 16, "every traffic car starts on a road")
+    system.set_paused(true)
+    var before := system.cars[0].position
+    system._physics_process(1.0)
+    check(system.cars[0].position.is_equal_approx(before), "paused traffic stays put")
+    system.queue_free()
+
+    var arena := Arena.new()
+    arena.map_name = "kota"
+    get_tree().root.add_child(arena)
+    check(arena.traffic != null, "city arena creates traffic")
+    check(arena.traffic.cars.size() == 16, "city arena has 16 moving cars")
+    check(arena.car.global_position.distance_to(Vector3(10.0, 1.1, 10.0)) < 0.5,
+        "city car spawns beside the road")
+    check(RoadNetwork.point_on_road(Vector2(arena.traffic.cars[0].position.x,
+        arena.traffic.cars[0].position.z)), "city traffic is on the network")
+    arena.queue_free()
 
 
 func _test_help() -> void:

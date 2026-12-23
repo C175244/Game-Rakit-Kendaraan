@@ -90,6 +90,13 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Kota dan lalu lintas
+
+Peta kota punya jalan utama utara-selatan, jalan silang timur-barat,
+persimpangan, marka putus-putus, dan gedung. Enam belas mobil lalu lintas
+berjalan dua arah, berputar di ujung jalan, dan bisa ditabrak. Mobil pemain
+mulai di sisi jalan agar tidak langsung bertabrakan.
+
 ## Sirkuit dan lap
 
 Peta sirkuit memulai mobil di garis start dan mencatat setiap putaran.
