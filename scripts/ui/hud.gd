@@ -8,6 +8,7 @@ var arena: Arena
 var _speed: Label
 var _rpm: Label
 var _gear: Label
+var _lights: Label
 var _temp: Label
 var _fuel: Label
 var _tires: Label
@@ -58,6 +59,8 @@ func _ready() -> void:
     _speed = _label(box, "0 km/j", 30)
     _rpm = _label(box, "RPM 0", 17)
     _gear = _label(box, "Gigi N", 17)
+    _lights = _label(box, "", 14)
+    _lights.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
     _temp = _label(box, "Suhu 25 C", 17)
     _fuel = _label(box, "", 15)
     _tires = _label(box, "", 15)
@@ -134,6 +137,16 @@ func _process(_dt: float) -> void:
     _speed.text = "%.0f %s" % [_state.get("speed_kmh", 0.0), speed_unit]
     _rpm.text = "RPM %.0f" % _state.get("rpm", 0.0)
     _gear.text = "%s %s" % [GameState.t("gear"), _state.get("gear", "N")]
+    var light_tags: Array[String] = []
+    if bool(_state.get("lights", false)):
+        light_tags.append(GameState.t("lights"))
+    if bool(_state.get("hazards", false)):
+        light_tags.append(GameState.t("hazards"))
+    elif bool(_state.get("signal_left", false)):
+        light_tags.append(GameState.t("signal_left"))
+    elif bool(_state.get("signal_right", false)):
+        light_tags.append(GameState.t("signal_right"))
+    _lights.text = " | ".join(light_tags)
     _temp.text = "%s %.0f C" % [GameState.t("temp"), _state.get("coolant_c", 25.0)]
     _power.text = "%s %.0f kW  %s %.0f Nm" % [
         GameState.t("power"), _state.get("power_kw", 0.0),

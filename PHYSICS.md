@@ -347,3 +347,10 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
   bentuk non-konveks tetap terlihat.
 - Massa, kekuatan, dan pusat massa part mengikuti ukuran mesh. Batas: belum ada
   tabrakan per bentuk dan belum ada UV.
+
+## 20. Lampu kendaraan
+- Lampu depan memakai 2 SpotLight3D dan mengikuti relay serta status kabel lampu.
+- Lampu tail menyala 0,45 saat sakelar lampu hidup; rem/rem tangan menaikkan
+  energi ke 1,8. Lampu rem tetap aman walau sakelar lampu mati.
+- Sein kiri/kanan dan hazard memakai OmniLight3D amber dengan blink 0,45 detik.
+- Lampu mundur menyala putih saat gigi -1. Semua lampu punya mesh emissive.

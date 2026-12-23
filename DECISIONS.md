@@ -351,3 +351,9 @@ Keputusan: vertex, ekstrusi, dan lengkung dihasilkan dari data di blueprint.
 Alasan: pemilik tidak perlu impor model 3D dan semua bentuk bisa disimpan,
 di-undo, serta dihitung massanya. Batas: hanya 8 vertex untuk mode vertex, belum
 ada lubang, subdivision, tabrakan khusus, atau tekstur UV.
+
+## 47. Lampu rem, sein, dan hazard memakai OmniLight3D sederhana
+Keputusan: lampu belakang dan sein dibuat dari OmniLight3D kecil plus mesh
+emissive, bukan sistem lampu berbayang penuh. Alasan: terlihat di siang/malam,
+murah, dan mudah diuji lewat energi lampu. Batas: belum ada lensa, animasi
+reflektor, atau lampu sein per sisi yang mengikuti roda.

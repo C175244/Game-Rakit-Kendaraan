@@ -962,6 +962,33 @@ func _test_electrical_paint_accessories() -> void:
     good_car.toggle_lights()
     check(good_car.headlight_energy > 0.0, "good wiring lights the headlights")
     check(good_car._headlights[0].light_energy > 0.0, "headlight node emits light")
+    good_car._update_lights(0.0)
+    check(good_car.tail_light_energy > 0.0, "tail lights follow the headlight switch")
+    good_car.set_inputs(0.0, 1.0, 0.0, false, 0.0)
+    good_car._update_lights(0.0)
+    check(good_car.brake_light_energy > good_car.tail_light_energy * 0.5,
+        "brake lights get brighter than tail lights")
+    good_car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    good_car.toggle_left_signal()
+    good_car._update_lights(0.0)
+    check(good_car.signal_left and not good_car.signal_right, "left signal cancels right")
+    check(good_car.indicator_energy > 0.0, "turn signal blinks on")
+    check(good_car._lamps.filter(func(lamp): return String(lamp["kind"]) == "left").all(
+        func(lamp): return float(lamp["light"].light_energy) > 0.0),
+        "left lamps emit light")
+    good_car.toggle_right_signal()
+    good_car._update_lights(0.0)
+    check(good_car.signal_right and not good_car.signal_left, "right signal cancels left")
+    good_car.toggle_hazards()
+    good_car._update_lights(0.0)
+    check(good_car.hazards and not good_car.signal_left, "hazards clear the turn signal")
+    check(good_car._lamps.filter(func(lamp): return String(lamp["kind"]) == "left").all(
+        func(lamp): return float(lamp["light"].light_energy) > 0.0),
+        "hazards blink both sides")
+    good_car.drivetrain.gear = -1
+    good_car._update_lights(0.0)
+    check(good_car.reverse_light_energy > 0.0, "reverse lights turn on in reverse")
+    good_car.drivetrain.gear = 0
     good_car.toggle_wipers()
     check(good_car._wiper.visible and good_car.wiper_speed > 0.0, "good wiring moves the wiper")
     good_car._process(0.2)

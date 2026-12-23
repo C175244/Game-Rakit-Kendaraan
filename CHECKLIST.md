@@ -19,7 +19,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | R. Riset dan lisensi | 5 | 2 | 2 | 1 |
 | T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
 | K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
-| S. Sistem yang bisa dikustom | 104 | 99 | 5 | 0 |
+| S. Sistem yang bisa dikustom | 104 | 100 | 4 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
@@ -27,7 +27,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **172** | **44** | **24** |
+| **Total** | **240** | **173** | **43** | **24** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -200,7 +200,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S67 | Sekring | SELESAI | Sekring putus jika arus > rating (tes) |
 | S68 | Relay | SELESAI | Relay per sirkuit (lampu/wiper/klakson) bisa dimatikan; sirkuit mati diberi peringatan (tes) |
 | S69 | Kabel | SELESAI | Kabel per sirkuit: ukuran mm2, panjang, resistansi, jatuh tegangan, panas, dan peringatan (tes) |
-| S70 | Semua lampu | SEBAGIAN | Lampu depan SpotLight menyala dan energi ikut kabel; lampu rem/sen belum ada |
+| S70 | Semua lampu | SELESAI | Lampu depan, rem, tail, sein kiri/kanan, hazard, dan mundur; energi ikut kelistrikan, HUD menampilkan status (tes) |
 | S71 | Klakson | SELESAI | Suara |
 | S72 | Wiper | SELESAI | Wiper beranimasi; kecepatan ikut relay dan ukuran kabel (tes) |
 
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1015 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1024 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

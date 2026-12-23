@@ -88,6 +88,17 @@ func _ready() -> void:
     _make_button(top2, GameState.t("engine"), Vector2(100.0, 50.0) * _scale,
         func(): if car != null: car.request_start(), func(): pass)
 
+    var top3 := HBoxContainer.new()
+    top3.add_theme_constant_override("separation", 8)
+    _place(top3, Vector2(18.0, 300.0 * _scale), Vector2(410.0, 50.0) * _scale)
+    root.add_child(top3)
+    _make_button(top3, GameState.t("signal_left"), Vector2(120.0, 46.0) * _scale,
+        func(): if car != null: car.toggle_left_signal(), func(): pass)
+    _make_button(top3, GameState.t("signal_right"), Vector2(120.0, 46.0) * _scale,
+        func(): if car != null: car.toggle_right_signal(), func(): pass)
+    _make_button(top3, GameState.t("hazards"), Vector2(120.0, 46.0) * _scale,
+        func(): if car != null: car.toggle_hazards(), func(): pass)
+
 
 func _place(c: Control, pos: Vector2, size: Vector2) -> void:
     c.position = pos
@@ -246,8 +257,17 @@ func _keyboard(event: InputEventKey) -> void:
             if camera_rig != null:
                 camera_rig.cycle_mode()
         KEY_L:
-            if car != null:
+            if car != null and not event.echo:
                 car.toggle_lights()
+        KEY_J:
+            if car != null and not event.echo:
+                car.toggle_left_signal()
+        KEY_K:
+            if car != null and not event.echo:
+                car.toggle_right_signal()
+        KEY_H:
+            if car != null and not event.echo:
+                car.toggle_hazards()
 
 
 func _input(event: InputEvent) -> void:

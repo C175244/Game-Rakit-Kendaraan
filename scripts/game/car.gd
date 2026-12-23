@@ -23,6 +23,11 @@ var handbrake := false
 var clutch_input := 0.0
 var engine_rpm := 800.0
 var lights_on := false
+var signal_left := false
+var signal_right := false
+var hazards := false
+var turn_timer := 0.0
+var turn_phase := false
 var wipers_on := false
 var horn_on := false
 var auto_gearbox := true
@@ -91,9 +96,14 @@ var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
 var _horn_player: AudioStreamPlayer3D
 var _headlights: Array[SpotLight3D] = []
+var _lamps: Array[Dictionary] = []
 var _wiper: Node3D
 var _wiper_angle := 0.0
 var headlight_energy := 0.0
+var brake_light_energy := 0.0
+var tail_light_energy := 0.0
+var reverse_light_energy := 0.0
+var indicator_energy := 0.0
 var wiper_speed := 0.0
 var _last_pos := Vector3.ZERO
 var _state_timer := 0.0
@@ -126,6 +136,12 @@ func apply_command(command: Dictionary) -> void:
         shift_down()
     if command.get("toggle_lights", false):
         toggle_lights()
+    if command.get("toggle_left_signal", false):
+        toggle_left_signal()
+    if command.get("toggle_right_signal", false):
+        toggle_right_signal()
+    if command.get("toggle_hazards", false):
+        toggle_hazards()
     if command.get("toggle_wipers", false):
         toggle_wipers()
     if command.has("horn"):
@@ -891,6 +907,36 @@ func _build_lights() -> void:
         light.spot_angle = 32.0
         add_child(light)
         _headlights.append(light)
+    _build_lamp(Vector3(-width * 0.34, 0.18, length * 0.5), Color(1.0, 0.12, 0.08), "tail")
+    _build_lamp(Vector3(width * 0.34, 0.18, length * 0.5), Color(1.0, 0.12, 0.08), "tail")
+    _build_lamp(Vector3(-width * 0.38, 0.18, length * 0.5), Color(1.0, 0.62, 0.08), "left")
+    _build_lamp(Vector3(width * 0.38, 0.18, length * 0.5), Color(1.0, 0.62, 0.08), "right")
+    _build_lamp(Vector3(-width * 0.34, 0.18, -length * 0.5), Color(1.0, 0.62, 0.08), "left")
+    _build_lamp(Vector3(width * 0.34, 0.18, -length * 0.5), Color(1.0, 0.62, 0.08), "right")
+    _build_lamp(Vector3(-width * 0.22, 0.18, length * 0.5), Color(0.9, 0.95, 1.0), "reverse")
+    _build_lamp(Vector3(width * 0.22, 0.18, length * 0.5), Color(0.9, 0.95, 1.0), "reverse")
+
+
+func _build_lamp(pos: Vector3, color: Color, kind: String) -> void:
+    var light := OmniLight3D.new()
+    light.position = pos
+    light.light_color = color
+    light.omni_range = 5.0
+    light.light_energy = 0.0
+    light.shadow_enabled = false
+    add_child(light)
+    var mesh_instance := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(0.22, 0.12, 0.05)
+    mesh_instance.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.emission_enabled = true
+    mat.emission = color
+    mat.emission_energy_multiplier = 0.0
+    mesh_instance.material_override = mat
+    light.add_child(mesh_instance)
+    _lamps.append({"light": light, "material": mat, "kind": kind})
 
 
 func _build_wiper() -> void:
@@ -961,11 +1007,71 @@ func _apply_electrical() -> void:
         wiper_speed = 6.0 if wiper_status == "ok" else (3.0 if wiper_status == "overload" else 0.0)
     for light in _headlights:
         light.light_energy = headlight_energy
+    _update_lights(0.0)
 
 
 func toggle_lights() -> void:
     lights_on = not lights_on
     _apply_electrical()
+
+
+func toggle_left_signal() -> void:
+    signal_left = not signal_left
+    if signal_left:
+        signal_right = false
+        hazards = false
+    turn_timer = 0.0
+    turn_phase = true
+
+
+func toggle_right_signal() -> void:
+    signal_right = not signal_right
+    if signal_right:
+        signal_left = false
+        hazards = false
+    turn_timer = 0.0
+    turn_phase = true
+
+
+func toggle_hazards() -> void:
+    hazards = not hazards
+    if hazards:
+        signal_left = false
+        signal_right = false
+    turn_timer = 0.0
+    turn_phase = true
+
+
+func _update_lights(dt: float) -> void:
+    var turn_active := signal_left or signal_right or hazards
+    if turn_active:
+        turn_timer += dt
+        if turn_timer >= 0.45:
+            turn_timer = 0.0
+            turn_phase = not turn_phase
+    else:
+        turn_timer = 0.0
+        turn_phase = false
+    brake_light_energy = 1.8 if brake_input > 0.08 or handbrake else 0.0
+    tail_light_energy = brake_light_energy if brake_light_energy > 0.0 \
+        else (0.45 if lights_on else 0.0)
+    reverse_light_energy = 1.1 if drivetrain != null and drivetrain.gear < 0 else 0.0
+    indicator_energy = 1.25 if turn_active and turn_phase else 0.0
+    for lamp in _lamps:
+        var energy := 0.0
+        match String(lamp.get("kind", "")):
+            "tail":
+                energy = tail_light_energy
+            "left":
+                energy = indicator_energy if signal_left or hazards else 0.0
+            "right":
+                energy = indicator_energy if signal_right or hazards else 0.0
+            "reverse":
+                energy = reverse_light_energy
+        var light: OmniLight3D = lamp["light"]
+        var material: StandardMaterial3D = lamp["material"]
+        light.light_energy = energy
+        material.emission_energy_multiplier = energy * 1.3
 
 
 func toggle_wipers() -> void:
@@ -1139,6 +1245,7 @@ func _update_thermal(dt: float) -> void:
 
 
 func _process(dt: float) -> void:
+    _update_lights(dt)
     if wipers_on and _wiper != null:
         _wiper_angle += dt * wiper_speed
         _wiper.rotation.z = sin(_wiper_angle) * 0.9
@@ -1316,8 +1423,15 @@ func state() -> Dictionary:
         "power_kw": engine.brake_power_kw(engine_rpm, throttle) if engine != null else 0.0,
         "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
         "lights": lights_on,
+        "signal_left": signal_left,
+        "signal_right": signal_right,
+        "hazards": hazards,
         "wipers": wipers_on,
         "headlight_energy": headlight_energy,
+        "brake_light_energy": brake_light_energy,
+        "tail_light_energy": tail_light_energy,
+        "reverse_light_energy": reverse_light_energy,
+        "indicator_energy": indicator_energy,
         "wiper_speed": wiper_speed,
         "wire_status": electrical.circuit_status("lights", _circuit_load("lights")) \
             if electrical != null else "off",

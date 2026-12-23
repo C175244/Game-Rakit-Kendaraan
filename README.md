@@ -94,7 +94,9 @@ blueprint.
 | `I` | Starter mesin, dengan peringatan risiko |
 | `Z` / Undo | Kembalikan posisi 3 detik terakhir |
 | Rem tangan | Menahan mobil |
-| Lampu, Wiper, Klakson | Aksesori |
+| Lampu (L), Wiper, Klakson | Aksesori; lampu rem menyala otomatis saat mengerem |
+| Sein kiri / kanan (J/K) | Lampu sein berkedip |
+| Hazard (H) | Kedua sein berkedip |
 | Kamera | Orang pertama -> orang ketiga -> drone |
 | Reset | Kembalikan mobil ke titik awal |
 

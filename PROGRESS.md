@@ -11,15 +11,16 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-172 SELESAI, 44 SEBAGIAN, 24 BELUM.
+173 SELESAI, 43 SEBAGIAN, 24 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
 - Menu utama: Kemudikan, Karier, Servis, Lab Mesin, Rakit, Pengaturan,
   Bantuan, Keluar.
 - Kemudikan: mobil sedan template di arena datar. Gas, rem, kopling, rem tangan,
-  gigi naik/turun, lampu, wiper, klakson, kamera (orang pertama, orang ketiga,
-  drone), dan reset.
+  gigi naik/turun, lampu depan/tail/rem, sein kiri/kanan, hazard, lampu mundur,
+  wiper, klakson, kamera (orang pertama, orang ketiga, drone), dan reset.
+  HUD menampilkan status lampu dan sein; tombol J/K/H juga tersedia.
 - Lab Mesin: ubah bore, stroke, jumlah silinder, rasio kompresi, durasi cam,
   angkat klep, panjang intake, batas putaran, pegas klep, gaya pegas, dan
   radiator. Grafik tenaga/torsi, peringatan valve float, tabrakan klep-piston,
@@ -79,7 +80,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1015 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1024 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -268,11 +269,11 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1015 lulus.
+- Tes: 1024 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: 99 dari 104 selesai; 5 item SEBAGIAN (S11, S49, S53, S54, S70). Lanjut map, cuaca, legalitas, dan item D yang masih SEBAGIAN.
+1. Bagian S: 100 dari 104 selesai; 4 item SEBAGIAN (S11, S49, S53, S54). Lanjut map, cuaca, legalitas, dan item D yang masih SEBAGIAN.
 2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.
