@@ -6,7 +6,9 @@ Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
 
 Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 hampir selesai: drivetrain,
 kopling, ban, pelek, kemudi Ackermann, ARB, rem angin, bahan bakar, dan listrik
-dasar sudah ada. Dari 240 item CHECKLIST, 99 SELESAI, 48 SEBAGIAN, 93 BELUM.
+dasar sudah ada. Tahap 6 sudah mulai: baut dengan ukuran/grade/torsi, alat torsi
+manual, dan "Kencangkan semua". Dari 240 item CHECKLIST, 101 SELESAI,
+48 SEBAGIAN, 91 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -42,10 +44,10 @@ dasar sudah ada. Dari 240 item CHECKLIST, 99 SELESAI, 48 SEBAGIAN, 93 BELUM.
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **504 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **531 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
-  4000 part, dan integrasi rakit -> kemudikan -> simpan -> muat.
+  baut/torsi, 4000 part, dan integrasi rakit -> kemudikan -> simpan -> muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
   bisa dibuka tanpa error.
@@ -160,7 +162,11 @@ Belum (tercatat di KNOWN_ISSUES):
   mobil tetap gardan (0,92).
 - Pengaturan: pilihan kendaraan sedan, pikap, bus, camper, motor, skuter.
 - Kamera mundur otomatis menjauh untuk kendaraan panjang.
-- Tes: 504 lulus.
+- Baut: tiap jenis part punya jumlah/ukuran/grade baut dan torsi spesifikasi.
+  Alat torsi manual (slider + tombol Kencangkan/Spesifikasi) dan tombol
+  Kencangkan semua. Part longgar menambah getaran, memunculkan peringatan, dan
+  bisa lepas di atas 43 km/jam; massa mobil ikut turun.
+- Tes: 531 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

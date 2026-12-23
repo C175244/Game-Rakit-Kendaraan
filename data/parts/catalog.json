@@ -89,7 +89,12 @@
         0.0015
       ],
       "thickness_m": 0.0015,
-      "color": "#b8402f"
+      "color": "#b8402f",
+      "bolts": {
+        "count": 4,
+        "size": "M8",
+        "grade": "8.8"
+      }
     },
     "body_plate_steel": {
       "name": "Plat bodi baja",
@@ -167,7 +172,12 @@
         0.55
       ],
       "thickness_m": 0.0,
-      "color": "#22262c"
+      "color": "#22262c",
+      "bolts": {
+        "count": 4,
+        "size": "M8",
+        "grade": "8.8"
+      }
     },
     "dashboard": {
       "name": "Dashboard",
@@ -194,7 +204,12 @@
       ],
       "thickness_m": 0.002,
       "color": "#9aa0a6",
-      "capacity_l": 45.0
+      "capacity_l": 45.0,
+      "bolts": {
+        "count": 2,
+        "size": "M10",
+        "grade": "8.8"
+      }
     },
     "roll_cage": {
       "name": "Roll cage",
@@ -207,7 +222,12 @@
         0.045
       ],
       "thickness_m": 0.003,
-      "color": "#c8a02e"
+      "color": "#c8a02e",
+      "bolts": {
+        "count": 4,
+        "size": "M10",
+        "grade": "10.9"
+      }
     },
     "engine_mount": {
       "name": "Dudukan mesin",
@@ -220,7 +240,12 @@
         0.3
       ],
       "thickness_m": 0.004,
-      "color": "#3f5a70"
+      "color": "#3f5a70",
+      "bolts": {
+        "count": 4,
+        "size": "M12",
+        "grade": "10.9"
+      }
     },
     "bumper": {
       "name": "Bemper",
@@ -233,7 +258,12 @@
         0.002
       ],
       "thickness_m": 0.002,
-      "color": "#30343a"
+      "color": "#30343a",
+      "bolts": {
+        "count": 4,
+        "size": "M10",
+        "grade": "8.8"
+      }
     },
     "mirror": {
       "name": "Spion",
@@ -259,7 +289,12 @@
         0.03
       ],
       "thickness_m": 0.002,
-      "color": "#9aa3ad"
+      "color": "#9aa3ad",
+      "bolts": {
+        "count": 4,
+        "size": "M8",
+        "grade": "8.8"
+      }
     }
   }
 }

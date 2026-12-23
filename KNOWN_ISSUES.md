@@ -1,6 +1,14 @@
 # KNOWN_ISSUES.md
 
-## Tahap 5 (terbaru)
+## Tahap 6 (terbaru)
+
+- Baut memakai satu nilai torsi per part, bukan per buah.
+- Torsi berlebih baru memberi peringatan; ulir dol/patah baut belum.
+- Memotong, mengebor, menekuk, menjepit, dan las belum ada.
+- Part longgar lepas setelah 6 detik di atas 43 km/jam; belum ada suara/getaran
+  kamera.
+
+## Tahap 5
 
 - ARB hanya menambah kekakuan; belum memindahkan beban saat body roll.
 - Rem angin belum punya kebocoran, panas, atau fade; rem parkir belum terpisah.

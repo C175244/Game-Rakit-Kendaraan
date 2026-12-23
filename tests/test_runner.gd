@@ -28,6 +28,7 @@ func _ready() -> void:
     _test_fuel_clutch_tires()
     _test_electrical()
     _test_handling_systems()
+    _test_bolts_and_torque()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -604,6 +605,32 @@ func _test_handling_systems() -> void:
     check(float(bus.get("wheels", {}).get("rim_inch", 0.0)) > 20.0, "bus has 22.5 inch rims")
 
 
+func _test_bolts_and_torque() -> void:
+    print("-- bolts, torque spec and over/under torque")
+    check_near(PartPhysics.bolt_torque_nm("M8", "8.8"), 25.0, 0.001, "M8 8.8 torque")
+    check_near(PartPhysics.bolt_torque_nm("M10", "10.9"), 70.0, 0.001, "M10 10.9 torque")
+    check_near(PartPhysics.bolt_torque_nm("M12", "10.9"), 126.0, 0.001, "M12 10.9 torque")
+    check_near(PartPhysics.bolt_torque_nm("M99", "8.8"), 25.0, 0.001,
+        "unknown bolt size falls back to M8")
+    var spec := PartPhysics.bolt_spec({"bolts": {"count": 4, "size": "M10", "grade": "10.9"}})
+    check(int(spec["count"]) == 4, "bolt count comes from the part")
+    check_near(float(spec["torque_nm"]), 70.0, 0.001, "bolt spec torque")
+    var fallback := PartPhysics.bolt_spec({})
+    check(int(fallback["count"]) == 2 and String(fallback["size"]) == "M8",
+        "parts without bolts data use two M8 bolts")
+    check(PartPhysics.torque_status(0.0, 25.0) == "loose", "zero torque is loose")
+    check(PartPhysics.torque_status(15.0, 25.0) == "spec", "60 percent is at spec")
+    check(PartPhysics.torque_status(30.0, 25.0) == "spec", "120 percent is still at spec")
+    check(PartPhysics.torque_status(40.0, 25.0) == "over", "160 percent is over torque")
+    check(PartPhysics.torque_status(10.0, 0.0) == "spec", "zero spec cannot be loose")
+    var cage: Dictionary = PartDB.part_entry("roll_cage")
+    check_near(float(PartPhysics.bolt_spec(cage)["torque_nm"]), 70.0, 0.001,
+        "roll cage uses 70 Nm bolts")
+    var mount: Dictionary = PartDB.part_entry("engine_mount")
+    check_near(float(PartPhysics.bolt_spec(mount)["torque_nm"]), 126.0, 0.001,
+        "engine mount uses 126 Nm bolts")
+
+
 func _test_build_integration() -> void:
     print("-- integration: assemble, centre of mass, suspension, test drive")
     GameState.blueprint = {}
@@ -619,6 +646,19 @@ func _test_build_integration() -> void:
         build.add_part("seat", Vector3(0.0, 0.0, 2.5))
     build.move_part(0, Vector3(0.5, 0.0, -0.5))
     check_near(float(build.parts[0]["pos"][0]), 0.5, 0.001, "parts can be moved after placing")
+    var loose_index := 0
+    check(build.torque_status(loose_index) == "loose", "new parts start with loose bolts")
+    build.set_torque(loose_index, 25.0)
+    check(build.torque_status(loose_index) == "spec", "25 Nm is on spec for the chassis")
+    build.set_torque(loose_index, 35.0)
+    check(build.torque_status(loose_index) == "over", "35 Nm is over the chassis spec")
+    build.set_torque(loose_index, 500.0)
+    check_near(float(build.parts[loose_index]["torque_nm"]), 40.0, 0.1,
+        "torque tool clamps at 160 percent of spec")
+    build.set_torque(loose_index, 0.0)
+    build.tighten_all()
+    check(build.torque_status(loose_index) == "spec", "tighten all sets every part to spec")
+    build.set_torque(loose_index, 0.0)
     build.rim_inch = 19.0
     build.spring_rate_n_mm = 60.0
     build.damper_ns_mm = 150.0
@@ -631,6 +671,8 @@ func _test_build_integration() -> void:
         "blueprint stores the spring rate")
     check_near(float(blueprint.get("wheels", {}).get("rim_inch", 0.0)), 19.0, 0.01,
         "blueprint stores the rim size")
+    check_near(float(blueprint.get("parts", [])[loose_index].get("torque_nm", -1.0)), 0.0, 0.01,
+        "blueprint stores bolt torque")
 
     var expected_mass := build.total_mass()
     check(expected_mass > 1400.0, "assembled mass includes chassis and parts (%.0f kg)" % expected_mass)
@@ -660,6 +702,16 @@ func _test_build_integration() -> void:
             await get_tree().physics_frame
         var speed := arena.car.linear_velocity.length() * 3.6
         check(is_finite(speed) and speed > 3.0, "assembled car drives (%.1f km/h)" % speed)
+        check(arena.car.loose_parts() > 0, "loose bolts reach the car")
+        var loose_state := arena.car.state()
+        check(loose_state["warnings"].has("bolt_loose"), "loose bolts raise a warning")
+        check(float(loose_state["vibration"]) >= 0.0, "vibration is reported")
+        var mass_before_detach := arena.car.mass
+        check(arena.car.detach_loose_part(), "a loose part can fall off")
+        check(arena.car.mass < mass_before_detach, "falling part removes its mass")
+        check(int(arena.car.state()["detached_parts"]) >= 1, "detached part is counted")
+        arena.car.tighten_bolts()
+        check(arena.car.loose_parts() == 0, "service can tighten all bolts")
 
     var path := "user://test_blueprint_v2.json"
     check(GameState.save_blueprint(path, blueprint), "version 2 blueprint saved")

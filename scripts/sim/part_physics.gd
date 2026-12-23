@@ -134,6 +134,37 @@ static func total_mass(entries: Array) -> float:
     return total
 
 
+const BOLT_TORQUE_NM := {"M6": 10.0, "M8": 25.0, "M10": 50.0, "M12": 90.0}
+
+
+static func bolt_torque_nm(size: String, grade: String) -> float:
+    var base := float(BOLT_TORQUE_NM.get(size, 25.0))
+    return base * (1.4 if grade == "10.9" else 1.0)
+
+
+static func bolt_spec(entry: Dictionary) -> Dictionary:
+    var bolts: Dictionary = entry.get("bolts", {})
+    var size := String(bolts.get("size", "M8"))
+    var grade := String(bolts.get("grade", "8.8"))
+    return {
+        "count": maxi(int(bolts.get("count", 2)), 1),
+        "size": size,
+        "grade": grade,
+        "torque_nm": bolt_torque_nm(size, grade),
+    }
+
+
+static func torque_status(torque_nm: float, spec_nm: float) -> String:
+    if spec_nm <= 0.0:
+        return "spec"
+    var ratio := torque_nm / spec_nm
+    if ratio < 0.6:
+        return "loose"
+    if ratio > 1.2:
+        return "over"
+    return "spec"
+
+
 static func anti_roll_stiffness(arb_n_m_deg: float) -> float:
     return clampf(maxf(arb_n_m_deg, 0.0) * 0.6, 0.0, 40.0)
 

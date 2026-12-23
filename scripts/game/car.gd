@@ -33,6 +33,11 @@ var air_brakes: AirBrakeSystem
 var engine_running := true
 var _wheelbase := 2.6
 var _track := 1.52
+var _loose_parts: Array[Dictionary] = []
+var _over_torque_parts := 0
+var _detached_parts := 0
+var _loose_timer := 0.0
+var vibration := 0.0
 var tire_pressure_kpa := 220.0
 var tire_target_kpa := 220.0
 var tire_min_kpa := 120.0
@@ -146,6 +151,27 @@ func toggle_engine() -> bool:
     return engine_running
 
 
+func loose_parts() -> int:
+    return _loose_parts.size()
+
+
+func detach_loose_part() -> bool:
+    if _loose_parts.is_empty():
+        return false
+    var entry: Dictionary = _loose_parts.pop_front()
+    var node: Node = entry.get("node")
+    if node != null and is_instance_valid(node):
+        node.queue_free()
+    mass = maxf(100.0, mass - float(entry.get("mass_kg", 0.0)))
+    _detached_parts += 1
+    return true
+
+
+func tighten_bolts() -> void:
+    _loose_parts.clear()
+    _over_torque_parts = 0
+
+
 func refuel() -> void:
     if fuel != null:
         fuel.refuel(fuel.capacity_l)
@@ -216,6 +242,14 @@ func _build_blueprint_parts() -> void:
             float(pos[2]) if pos.size() > 2 else 0.0)
         mesh_instance.rotation.y = deg_to_rad(float(part.get("rot_y", 0.0)))
         add_child(mesh_instance)
+        var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+        var status := PartPhysics.torque_status(float(part.get("torque_nm", 0.0)),
+            float(spec["torque_nm"]))
+        if status == "loose":
+            _loose_parts.append({"index": i, "node": mesh_instance,
+                "mass_kg": float(resolved.get("mass_kg", 0.0))})
+        elif status == "over":
+            _over_torque_parts += 1
 
 
 func _build_body() -> void:
@@ -533,6 +567,15 @@ func _update_thermal(dt: float) -> void:
         electrical.step(dt, engine_rpm, engine_running, load)
     if air_brakes != null:
         air_brakes.step(dt, engine_running, brake_input)
+    var speed := linear_velocity.length()
+    vibration = clampf(_loose_parts.size() * speed / 40.0, 0.0, 1.0)
+    if not _loose_parts.is_empty() and speed > 12.0:
+        _loose_timer += dt
+        if _loose_timer >= 6.0:
+            _loose_timer = 0.0
+            detach_loose_part()
+    else:
+        _loose_timer = maxf(0.0, _loose_timer - dt)
 
 
 func _process(dt: float) -> void:
@@ -577,6 +620,10 @@ func state() -> Dictionary:
         warnings.append("fuse")
     if air_brakes != null and air_brakes.low_pressure():
         warnings.append("air_low")
+    if not _loose_parts.is_empty():
+        warnings.append("bolt_loose")
+    if _over_torque_parts > 0:
+        warnings.append("bolt_over")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -604,6 +651,10 @@ func state() -> Dictionary:
         "air_warning": air_brakes.low_pressure() if air_brakes != null else false,
         "wheel_radius_m": wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.0,
         "drive_type": drivetrain.drive_type,
+        "loose_parts": _loose_parts.size(),
+        "over_torque_parts": _over_torque_parts,
+        "detached_parts": _detached_parts,
+        "vibration": vibration,
         "arb_stiffness": PartPhysics.anti_roll_stiffness(
             float(blueprint.get("suspension", {}).get("arb_n_m_deg", 0.0))),
         "throttle": throttle,

@@ -53,6 +53,10 @@ var _damper_slider: HSlider
 var _ride_slider: HSlider
 var _susp_info: Label
 var _rim_option: OptionButton
+var _bolt_label: Label
+var _torque_slider: HSlider
+var _tighten_button: Button
+var _spec_button: Button
 var _test_button: Button
 
 
@@ -251,6 +255,27 @@ func _build_ui() -> void:
     _strength_label = _label("")
     _props.add_child(_strength_label)
 
+    _bolt_label = _label("")
+    _props.add_child(_bolt_label)
+    _torque_slider = HSlider.new()
+    _torque_slider.min_value = 0.0
+    _torque_slider.max_value = 160.0
+    _torque_slider.step = 1.0
+    _torque_slider.custom_minimum_size = Vector2(220.0, 24.0)
+    _torque_slider.value_changed.connect(_on_torque_changed)
+    _props.add_child(_torque_slider)
+    var bolt_row := HBoxContainer.new()
+    bolt_row.add_theme_constant_override("separation", 6)
+    _tighten_button = Button.new()
+    _tighten_button.text = GameState.t("tighten")
+    _tighten_button.pressed.connect(_apply_torque)
+    bolt_row.add_child(_tighten_button)
+    _spec_button = Button.new()
+    _spec_button.text = GameState.t("spec")
+    _spec_button.pressed.connect(_apply_spec_torque)
+    bolt_row.add_child(_spec_button)
+    _props.add_child(bolt_row)
+
     _props.add_child(_label(GameState.t("rim")))
     _rim_option = OptionButton.new()
     _rim_option.add_item(GameState.t("rim_default"))
@@ -298,6 +323,7 @@ func _build_ui() -> void:
     _action_button(actions, GameState.t("measure"), _toggle_measure)
     _action_button(actions, GameState.t("snap"), _toggle_snap)
     _action_button(actions, GameState.t("save"), _save)
+    _action_button(actions, GameState.t("tighten_all"), _tighten_all)
     _test_button = _action_button(actions, GameState.t("test_drive"), _test_drive)
     _action_button(actions, GameState.t("back"), func(): closed.emit())
 
@@ -429,6 +455,84 @@ func _sync_controls() -> void:
     for i in _rim_option.item_count:
         if is_equal_approx(float(_rim_option.get_item_metadata(i)), rim_inch):
             _rim_option.select(i)
+
+
+func _on_torque_changed(value: float) -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        return
+    part["torque_nm"] = value
+    _update_bolt_label(part)
+
+
+func _apply_torque() -> void:
+    _on_torque_changed(_torque_slider.value)
+
+
+func _apply_spec_torque() -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        return
+    var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+    _set_torque(_selected, float(spec["torque_nm"]))
+
+
+func set_torque(index: int, torque_nm: float) -> void:
+    if index < 0 or index >= parts.size():
+        return
+    var part: Dictionary = parts[index]
+    var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+    part["torque_nm"] = clampf(torque_nm, 0.0, float(spec["torque_nm"]) * 1.6)
+    if index == _selected:
+        _torque_slider.set_value_no_signal(float(part["torque_nm"]))
+        _update_bolt_label(part)
+
+
+func _set_torque(index: int, torque_nm: float) -> void:
+    set_torque(index, torque_nm)
+    _refresh()
+
+
+func torque_status(index: int) -> String:
+    if index < 0 or index >= parts.size():
+        return ""
+    var part: Dictionary = parts[index]
+    var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+    return PartPhysics.torque_status(float(part.get("torque_nm", 0.0)), float(spec["torque_nm"]))
+
+
+func tighten_all() -> void:
+    for i in parts.size():
+        var part: Dictionary = parts[i]
+        var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+        part["torque_nm"] = float(spec["torque_nm"])
+    _refresh()
+
+
+func _tighten_all() -> void:
+    _push_undo()
+    tighten_all()
+
+
+func _update_bolt_label(part: Dictionary) -> void:
+    if part.is_empty():
+        _bolt_label.text = GameState.t("no_part_selected")
+        return
+    var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+    var torque := float(part.get("torque_nm", 0.0))
+    var status := PartPhysics.torque_status(torque, float(spec["torque_nm"]))
+    var text := "%s %dx %s %s | %.0f / %.0f Nm" % [
+        GameState.t("bolts"), int(spec["count"]), String(spec["size"]),
+        String(spec["grade"]), torque, float(spec["torque_nm"])]
+    if status == "loose":
+        text += "  " + GameState.t("bolt_loose")
+        _bolt_label.modulate = Color(1.0, 0.55, 0.3)
+    elif status == "over":
+        text += "  " + GameState.t("bolt_over")
+        _bolt_label.modulate = Color(1.0, 0.3, 0.3)
+    else:
+        _bolt_label.modulate = Color(0.55, 1.0, 0.6)
+    _bolt_label.text = text
 
 
 func _on_rim_selected(index: int) -> void:
@@ -584,6 +688,10 @@ func _sync_properties() -> void:
         slider.editable = has_part
     if not has_part:
         _strength_label.text = GameState.t("no_part_selected")
+        _bolt_label.text = GameState.t("no_part_selected")
+        _torque_slider.editable = false
+        _tighten_button.disabled = true
+        _spec_button.disabled = true
         return
     var resolved := PartDB.resolve_part(part)
     for i in _material_option.item_count:
@@ -605,6 +713,13 @@ func _sync_properties() -> void:
         GameState.t("mass"), float(resolved["mass_kg"]),
         GameState.t("strength"), float(resolved["strength_nm"]),
         float(resolved["cost"])]
+    var bolt_spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
+    _torque_slider.editable = true
+    _torque_slider.max_value = float(bolt_spec["torque_nm"]) * 1.6
+    _torque_slider.set_value_no_signal(float(part.get("torque_nm", 0.0)))
+    _tighten_button.disabled = false
+    _spec_button.disabled = false
+    _update_bolt_label(part)
 
 
 func _selected_part() -> Dictionary:
@@ -714,6 +829,7 @@ func add_part(type_id: String, pos: Vector3, rot_y: float = 0.0) -> int:
         "profile": String(entry.get("profile", "box")),
         "dims": entry.get("dims", [1.0, 0.2, 0.2]).duplicate(),
         "thickness_m": float(entry.get("thickness_m", 0.002)),
+        "torque_nm": 0.0,
         "pos": [pos.x, 0.0, pos.z],
         "rot_y": rot_y,
     })
@@ -771,6 +887,7 @@ func _snapshot() -> Array:
             "profile": part.get("profile"),
             "dims": part.get("dims", [1.0, 0.2, 0.2]),
             "thickness_m": part.get("thickness_m", 0.002),
+            "torque_nm": part.get("torque_nm", 0.0),
             "pos": part.get("pos"),
             "rot_y": part.get("rot_y", 0.0),
         })

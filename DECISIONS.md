@@ -130,3 +130,13 @@ tank/kompresor/tunda, pelek menentukan radius dari rumus ban.
 Alasan: efeknya terasa dan bisa diuji tanpa solver suspensi penuh. Batas: ARB
 tidak memindahkan beban saat roll, rem angin belum punya kebocoran/panas/fade,
 dan massa pelek belum memengaruhi massa tak terdukung.
+
+## 24. Baut memakai satu nilai torsi per part
+
+Keputusan: setiap jenis part punya jumlah/ukuran/grade baut, dan pemain mengatur
+satu nilai torsi untuk semua baut part itu. Torsi di bawah 60% dianggap longgar,
+di atas 120% dianggap terlalu kencang.
+
+Alasan: cukup untuk mengajarkan torsi tanpa memaksa memutar 4 baut satu per satu.
+Batas: belum ada baut per buah, ulir dol, atau torsi sudut; akibat terlalu
+kencang masih peringatan, belum patah baut.
