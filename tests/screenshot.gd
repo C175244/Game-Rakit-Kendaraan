@@ -115,6 +115,12 @@ func _ready() -> void:
         fluid_scroll.scroll_vertical = 99999
         await _settle()
         _save("res://build/shot_fluids.png")
+        build.set_ev_config({"cells_series": 120, "cells_parallel": 8, "cell_ah": 100,
+            "inverter_max_kw": 300, "charger_kw": 150, "hybrid": true,
+            "bms": true, "cooling": true, "regen": true})
+        fluid_scroll.scroll_vertical = 99999
+        await _settle()
+        _save("res://build/shot_ev.png")
     var props_scroll := build._props.get_parent() as ScrollContainer
     if props_scroll != null:
         props_scroll.scroll_vertical = 1000

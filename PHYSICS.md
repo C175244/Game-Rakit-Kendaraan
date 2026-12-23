@@ -288,3 +288,19 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Efek: tenaga mesin `aliran_bahan_bakar^0,6 * aliran_udara^0,35`; tekanan oli
   dikali aliran oli; radiator UA dikali `aliran_coolant / faktor_panas`; gaya
   rem dikali aliran rem; AC mencapai 22 C bila pompa hidup dan tidak bocor.
+
+## 15. Baterai, motor bantu, dan regen (tahap 8)
+
+- Tegangan paket: `V = sel_seri * 3,7`. Energi: `E = V * sel_paralel * Ah / 1000`.
+- Berat paket: `0,75 kg * sel_seri * sel_paralel`.
+- Batas pelepasan: `3C * E`. Tanpa BMS dikali 0,65 dan faktor suhu 0,80.
+  Suhu di atas 55 C menurunkan batas 3% per derajat sampai 0,25.
+- Daya tersedia: `min(inverter_maks, batas_paket) * efisiensi_inverter`.
+- Konsumsi: `SOC -= daya / (ef_inverter * ef_motor) * dt / 3600 / E`.
+- Pengisian: `min(pengisi, 1C * E)`, turun 35% bila panas dan 50% bila dingin,
+  berhenti di SOC 1,0.
+- Regen: `min(rem * 60 kW * kecepatan/25, 0,6 * daya_tersedia) * 0,70`,
+  berhenti bila SOC >= 0,98 atau baterai panas.
+- Panas baterai: rugi daya + 2% keluaran, didinginkan
+  `1500 W/K * aliran udara` bila pendingin hidup, `25 W/K` bila mati.
+- Hybrid: torsi bantu `kW_bantu * 1000 / omega`, hanya bila SOC > 0,10.

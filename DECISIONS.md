@@ -315,3 +315,12 @@ pompa wajib. Efek disambungkan ke sistem yang sudah ada: tenaga mesin, tekanan
 oli, radiator UA, gaya rem, dan suhu kabin.
 Alasan: pemain bisa memasang jalur manual atau menekan Rute otomatis, dan
 setiap kesalahan punya akibat yang terlihat tanpa enam model terpisah.
+
+## 42. EV memakai satu paket baterai dan satu batas daya
+
+Keputusan: mobil listrik memakai EVSystem yang sama dengan hybrid. Baterai
+punya sel seri/paralel, BMS, pendingin, inverter, dan pengisi. Daya motor
+dibatasi paket dan inverter. Hybrid menambah torsi motor bantu di atas mesin
+bakar dan memakai SOC yang sama.
+Alasan: semua kendaraan listrik dan hybrid memakai jalur energi yang sama,
+sehingga pengisian, regen, panas, dan peringatan tidak perlu diduplikasi.

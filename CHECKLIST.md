@@ -208,14 +208,14 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S73 | Sel baterai seri/paralel | BELUM | Belum ada |
-| S74 | BMS | BELUM | Belum ada |
-| S75 | Pendinginan baterai | BELUM | Belum ada |
-| S76 | Motor listrik | SEBAGIAN | Kurva torsi motor listrik di EngineModel |
-| S77 | Inverter | BELUM | Belum ada |
-| S78 | Pengisian daya | BELUM | Belum ada |
-| S79 | Regenerative braking | BELUM | Belum ada |
-| S80 | Hybrid | BELUM | Belum ada |
+| S73 | Sel baterai seri/paralel | SELESAI | Jumlah sel seri/paralel dan kapasitas sel mengubah tegangan, energi, dan berat paket (tes) |
+| S74 | BMS | SELESAI | BMS bisa dimatikan; batas daya turun dan HUD memberi peringatan (tes) |
+| S75 | Pendinginan baterai | SELESAI | Pendingin baterai bisa dimatikan; suhu paket naik lebih cepat saat beban tinggi (tes) |
+| S76 | Motor listrik | SELESAI | Motor listrik dengan torsi konstan, batas inverter/paket, konsumsi SOC, dan HUD baterai traksi (tes) |
+| S77 | Inverter | SELESAI | Inverter dengan daya maksimum dan efisiensi membatasi keluaran motor (tes) |
+| S78 | Pengisian daya | SELESAI | Pengisian dengan daya pengisi, batas BMS, berhenti di penuh; tombol isi ulang mengisi EV (tes) |
+| S79 | Regenerative braking | SELESAI | Regenerative braking mengisi paket saat rem, bisa dimatikan, berhenti saat penuh/panas (tes) |
+| S80 | Hybrid | SELESAI | Hybrid: motor membantu mesin bakar dan memakai SOC; regen dan massa paket ikut (tes) |
 
 ### S8. Fluida dan jalur
 

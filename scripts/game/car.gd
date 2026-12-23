@@ -55,6 +55,7 @@ var tire_max_kpa := 320.0
 var distance_m := 0.0
 var oil_life := 1.0
 var fluids: FluidSystem
+var ev: EVSystem
 var cabin_c := 25.0
 var brake_wear := 0.0
 var tire_wear := 0.0
@@ -151,6 +152,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     fuel = FuelSystem.new()
     fuel.setup(_fuel_capacity())
     fluids = FluidSystem.new(blueprint.get("fluids", {}).get("circuits", {}))
+    ev = EVSystem.new(blueprint.get("ev", {}))
+    ev.ambient_c = ambient_c
     cabin_c = ambient_c
     electrical = ElectricalSystem.new()
     electrical.setup(vehicle.get("battery", {}))
@@ -167,6 +170,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
         air_brakes = AirBrakeSystem.new()
         air_brakes.setup(float(brakes.get("tank_l", 80.0)))
     var base_mass := VehiclePerf.mass_kg(vehicle, engine)
+    if engine.is_electric() or ev.hybrid:
+        base_mass += ev.pack_mass_kg()
     mass = maxf(60.0, base_mass + _blueprint_extra_mass() + load_kg)
     _build_body()
     _build_blueprint_parts()
@@ -333,8 +338,16 @@ func tighten_bolts() -> void:
 
 
 func refuel() -> void:
-    if fuel != null:
+    if ev != null and (engine.is_electric() or ev.hybrid):
+        ev.charge_full()
+    if engine != null and not engine.is_electric() and fuel != null:
         fuel.refuel(fuel.capacity_l)
+
+
+func charge_battery(dt: float, kw: float = -1.0) -> float:
+    if ev == null or not (engine.is_electric() or ev.hybrid):
+        return 0.0
+    return ev.charge(dt, kw)
 
 
 func set_tire_pressure(kpa: float) -> void:
@@ -917,7 +930,13 @@ func _update_engine(dt: float) -> void:
     var derate := thermal.power_derate()
     var fluid_power := clampf(
         pow(fluids.flow_factor("fuel"), 0.6) * pow(fluids.flow_factor("air"), 0.35), 0.25, 1.1)
-    var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale * fluid_power
+    var ev_factor := 1.0
+    if engine.is_electric():
+        ev_factor = ev.power_factor(engine.brake_power_kw(engine_rpm, throttle * derate))
+    var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) \
+        * _engine_force_scale * fluid_power * ev_factor
+    if ev.hybrid and not engine.is_electric():
+        torque += ev.assist_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale
     if throttle < 0.03 and drivetrain.gear != 0:
         torque = -minf(60.0, engine_rpm * 0.012)
     if fuel != null and fuel.fuel_l <= 0.0:
@@ -960,6 +979,14 @@ func _update_thermal(dt: float) -> void:
     var heat := engine.heat_to_coolant_w(engine_rpm, throttle)
     thermal.ambient_c = ambient_c
     thermal.step(dt, heat, linear_velocity.length())
+    if engine.is_electric() or ev.hybrid:
+        var ev_power := maxf(0.0, engine.brake_power_kw(engine_rpm, throttle)) \
+            * (ev.power_factor(engine.brake_power_kw(engine_rpm, throttle)) \
+            if engine.is_electric() else 1.0)
+        if ev.hybrid and not engine.is_electric():
+            ev_power += ev.hybrid_draw_kw(engine_rpm, throttle)
+        ev.step(dt, ev_power, linear_velocity.length(), fluids.flow_factor("coolant"))
+        ev.regen(dt, brake_input, linear_velocity.length())
     _update_cabin(dt)
     if fuel != null and engine_running:
         fuel.step(dt, engine.fuel_flow_kg_s(engine_rpm, throttle))
@@ -1039,6 +1066,15 @@ func state() -> Dictionary:
         warnings.append("bolt_over")
     if _bad_welds > 0:
         warnings.append("weld_bad")
+    if ev != null and (engine.is_electric() or ev.hybrid):
+        if ev.is_empty():
+            warnings.append("ev_empty")
+        elif ev.soc < 0.15:
+            warnings.append("ev_low")
+        if ev.is_hot():
+            warnings.append("ev_hot")
+        if not ev.bms_enabled:
+            warnings.append("ev_bms_off")
     if oil_life < 0.2:
         warnings.append("oil_low")
     if engine != null and engine_running and \
@@ -1109,6 +1145,12 @@ func state() -> Dictionary:
         "oil_pressure_bar": engine.oil_pressure_bar(engine_rpm) * fluids.flow_factor("oil") \
             if engine != null else 0.0,
         "cabin_c": cabin_c,
+        "ev_soc": ev.soc * 100.0 if ev != null else 0.0,
+        "electric": engine.is_electric(),
+        "hybrid": ev.hybrid if ev != null else false,
+        "ev_temp_c": ev.temp_c if ev != null else 0.0,
+        "ev_power_kw": ev.available_power_kw() if ev != null else 0.0,
+        "ev_regen_kw": ev.regen_kw_now if ev != null else 0.0,
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
         "volts": electrical.voltage if electrical != null else 0.0,
         "fuse_blown": electrical.fuse_blown if electrical != null else false,

@@ -138,10 +138,22 @@ func _process(_dt: float) -> void:
     _power.text = "%s %.0f kW  %s %.0f Nm" % [
         GameState.t("power"), _state.get("power_kw", 0.0),
         GameState.t("torque"), _state.get("torque_nm", 0.0)]
-    _fuel.text = "%s %.0f%% (%.1f L) | %s %.0f km" % [
-        GameState.t("fuel"), float(_state.get("fuel_fraction", 0.0)) * 100.0,
-        float(_state.get("fuel_l", 0.0)), GameState.t("range"),
-        float(_state.get("range_km", 0.0))]
+    if bool(_state.get("electric", false)):
+        _fuel.text = "%s %.0f%% | %s %.0f C | %s %.0f C" % [
+            GameState.t("traction_battery"), float(_state.get("ev_soc", 0.0)),
+            GameState.t("battery_temp"), float(_state.get("ev_temp_c", 25.0)),
+            GameState.t("cabin"), float(_state.get("cabin_c", 25.0))]
+    elif bool(_state.get("hybrid", false)):
+        _fuel.text = "%s %.0f%% (%.1f L) | %s %.0f%% | %s %.0f km" % [
+            GameState.t("fuel"), float(_state.get("fuel_fraction", 0.0)) * 100.0,
+            float(_state.get("fuel_l", 0.0)), GameState.t("traction_battery"),
+            float(_state.get("ev_soc", 0.0)), GameState.t("range"),
+            float(_state.get("range_km", 0.0))]
+    else:
+        _fuel.text = "%s %.0f%% (%.1f L) | %s %.0f km" % [
+            GameState.t("fuel"), float(_state.get("fuel_fraction", 0.0)) * 100.0,
+            float(_state.get("fuel_l", 0.0)), GameState.t("range"),
+            float(_state.get("range_km", 0.0))]
     var low_text := " | %s 4L" % GameState.t("low_range") if bool(_state.get("low_range", false)) else ""
     _tires.text = "%s %.0f kPa | %s %.0f%%%s" % [
         GameState.t("tire_pressure"), float(_state.get("tire_pressure_kpa", 0.0)),

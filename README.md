@@ -40,6 +40,12 @@ pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
 dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
 berbeda.
 
+## EV dan hybrid
+Panel EV mengatur jumlah sel seri/paralel, kapasitas sel, inverter, pengisi
+daya, BMS, pendingin baterai, regen, dan motor bantu hybrid. HUD kendaraan
+listrik menampilkan SOC baterai traksi, suhu baterai, dan suhu kabin. Tombol
+isi ulang mengisi baterai sampai penuh.
+
 ## Fluida dan jalur
 Panel fluida mengatur pompa, filter, diameter, panjang, rute, dan bocor untuk
 bahan bakar, oli, coolant, rem, udara, dan AC. Selang sempit membatasi tenaga,

@@ -45,6 +45,7 @@ var _material_option: OptionButton
 var paint_id := "merah"
 var electrical_circuits: Dictionary = ElectricalSystem.default_wires()
 var fluid_circuits: Dictionary = FluidSystem.default_circuits()
+var ev_config: Dictionary = EVSystem.default_config()
 var _paint_option: OptionButton
 var _circuit_option: OptionButton
 var _wire_gauge_option: OptionButton
@@ -59,6 +60,16 @@ var _fluid_length_slider: HSlider
 var _fluid_route: OptionButton
 var _fluid_leak: CheckButton
 var _fluid_label: Label
+var _ev_series_slider: HSlider
+var _ev_parallel_slider: HSlider
+var _ev_ah_slider: HSlider
+var _ev_inverter_slider: HSlider
+var _ev_charger_slider: HSlider
+var _ev_bms: CheckButton
+var _ev_cooling: CheckButton
+var _ev_regen: CheckButton
+var _ev_hybrid: CheckButton
+var _ev_label: Label
 var _elec_label: Label
 var _profile_option: OptionButton
 var _dim_sliders: Dictionary = {}
@@ -486,6 +497,53 @@ func _build_ui() -> void:
     _fluid_label.add_theme_font_size_override("font_size", 14)
     _props.add_child(_fluid_label)
 
+    _props.add_child(HSeparator.new())
+    var ev_title := Label.new()
+    ev_title.text = GameState.t("ev_hybrid")
+    ev_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(ev_title)
+    _ev_series_slider = _dim_slider(_props, "ev_series", GameState.t("ev_series"), 60.0, 120.0, 4.0)
+    _ev_parallel_slider = _dim_slider(_props, "ev_parallel", GameState.t("ev_parallel"), 1.0, 8.0, 1.0)
+    _ev_ah_slider = _dim_slider(_props, "ev_ah", GameState.t("ev_cell_ah"), 20.0, 120.0, 5.0)
+    _ev_inverter_slider = _dim_slider(_props, "ev_inverter", GameState.t("ev_inverter"), 50.0, 300.0, 10.0)
+    _ev_charger_slider = _dim_slider(_props, "ev_charger", GameState.t("ev_charger"), 3.0, 150.0, 1.0)
+    _ev_series_slider.value_changed.connect(func(value: float):
+        ev_config["cells_series"] = int(value); _sync_ev_ui())
+    _ev_parallel_slider.value_changed.connect(func(value: float):
+        ev_config["cells_parallel"] = int(value); _sync_ev_ui())
+    _ev_ah_slider.value_changed.connect(func(value: float):
+        ev_config["cell_ah"] = value; _sync_ev_ui())
+    _ev_inverter_slider.value_changed.connect(func(value: float):
+        ev_config["inverter_max_kw"] = value; _sync_ev_ui())
+    _ev_charger_slider.value_changed.connect(func(value: float):
+        ev_config["charger_kw"] = value; _sync_ev_ui())
+    var ev_toggles := GridContainer.new()
+    ev_toggles.columns = 2
+    ev_toggles.add_theme_constant_override("h_separation", 12)
+    ev_toggles.add_theme_constant_override("v_separation", 2)
+    _props.add_child(ev_toggles)
+    _ev_bms = CheckButton.new()
+    _ev_bms.text = "BMS"
+    _ev_bms.toggled.connect(func(pressed: bool): ev_config["bms"] = pressed; _sync_ev_ui())
+    ev_toggles.add_child(_ev_bms)
+    _ev_cooling = CheckButton.new()
+    _ev_cooling.text = GameState.t("ev_cooling")
+    _ev_cooling.toggled.connect(func(pressed: bool): ev_config["cooling"] = pressed; _sync_ev_ui())
+    ev_toggles.add_child(_ev_cooling)
+    _ev_regen = CheckButton.new()
+    _ev_regen.text = GameState.t("regen")
+    _ev_regen.toggled.connect(func(pressed: bool): ev_config["regen"] = pressed; _sync_ev_ui())
+    ev_toggles.add_child(_ev_regen)
+    _ev_hybrid = CheckButton.new()
+    _ev_hybrid.text = GameState.t("hybrid")
+    _ev_hybrid.toggled.connect(func(pressed: bool): ev_config["hybrid"] = pressed; _sync_ev_ui())
+    ev_toggles.add_child(_ev_hybrid)
+    _ev_label = _label("")
+    _ev_label.add_theme_font_size_override("font_size", 14)
+    _ev_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    _ev_label.custom_minimum_size = Vector2(300.0, 0.0)
+    _props.add_child(_ev_label)
+
     var actions := HBoxContainer.new()
     actions.position = Vector2(12.0, 672.0)
     actions.add_theme_constant_override("separation", 5)
@@ -582,6 +640,9 @@ func _load_existing() -> void:
     var saved_fluids: Dictionary = data.get("fluids", {}).get("circuits", {})
     if not saved_fluids.is_empty():
         fluid_circuits = FluidSystem.new(saved_fluids).circuits
+    var saved_ev: Dictionary = data.get("ev", {})
+    if not saved_ev.is_empty():
+        ev_config = EVSystem.new(saved_ev).config()
     if data.has("chassis"):
         var preset := String(data.get("chassis", {}).get("preset", ""))
         if not preset.is_empty():
@@ -827,6 +888,37 @@ func _on_relay_toggled(pressed: bool) -> void:
     wire["relay"] = pressed
     electrical_circuits[circuit] = wire
     _sync_electrical_ui()
+
+
+func _sync_ev_ui() -> void:
+    if _ev_series_slider == null:
+        return
+    var ev := EVSystem.new(ev_config)
+    _ev_series_slider.set_value_no_signal(float(ev.cells_series))
+    _ev_parallel_slider.set_value_no_signal(float(ev.cells_parallel))
+    _ev_ah_slider.set_value_no_signal(ev.cell_ah)
+    _ev_inverter_slider.set_value_no_signal(ev.inverter_max_kw)
+    _ev_charger_slider.set_value_no_signal(ev.charger_kw)
+    _dim_labels["ev_series"].text = "%s: %d" % [GameState.t("ev_series"), ev.cells_series]
+    _dim_labels["ev_parallel"].text = "%s: %d" % [GameState.t("ev_parallel"), ev.cells_parallel]
+    _dim_labels["ev_ah"].text = "%s: %.0f Ah" % [GameState.t("ev_cell_ah"), ev.cell_ah]
+    _dim_labels["ev_inverter"].text = "%s: %.0f kW" % [GameState.t("ev_inverter"), ev.inverter_max_kw]
+    _dim_labels["ev_charger"].text = "%s: %.0f kW" % [GameState.t("ev_charger"), ev.charger_kw]
+    _ev_bms.set_pressed_no_signal(ev.bms_enabled)
+    _ev_cooling.set_pressed_no_signal(ev.cooling_on)
+    _ev_regen.set_pressed_no_signal(ev.regen_enabled)
+    _ev_hybrid.set_pressed_no_signal(ev.hybrid)
+    _ev_label.text = "%s: %.1f kWh | %s: %.0f V\n%s: %.0f kW | %s: %.0f kg" % [
+        GameState.t("ev_pack"), ev.energy_kwh(), GameState.t("ev_voltage"),
+        ev.pack_voltage(), GameState.t("ev_power_limit"), ev.available_power_kw(),
+        GameState.t("ev_mass"), ev.pack_mass_kg()]
+    _ev_label.modulate = Color(1.0, 0.75, 0.35) if not ev.bms_enabled \
+        else Color(0.55, 0.95, 0.65)
+
+
+func set_ev_config(data: Dictionary) -> void:
+    ev_config = EVSystem.new(data).config()
+    _sync_ev_ui()
 
 
 func _current_fluid() -> String:
@@ -1103,6 +1195,7 @@ func _refresh() -> void:
     _sync_properties()
     _sync_electrical_ui()
     _sync_fluid_ui()
+    _sync_ev_ui()
 
 
 func _update_com_line() -> void:
@@ -1596,6 +1689,7 @@ func blueprint() -> Dictionary:
         "paint": paint_id,
         "electrical": {"circuits": electrical_circuits.duplicate(true)},
         "fluids": {"circuits": FluidSystem.new(fluid_circuits).circuits},
+        "ev": EVSystem.new(ev_config).config(),
         "parts": _snapshot(),
     }
 

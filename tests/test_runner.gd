@@ -36,6 +36,7 @@ func _ready() -> void:
     _test_engine_build_options()
     _test_engine_management()
     _test_fluids()
+    _test_ev_hybrid()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1278,6 +1279,93 @@ func _test_fluids() -> void:
     built_car.setup(vehicle, engine_data, blueprint)
     check(built_car.fluids.flow_factor("fuel") < 0.3, "build mode leak reaches the car")
     built_car.free()
+    build.free()
+
+
+func _test_ev_hybrid() -> void:
+    print("-- EV cells, BMS, cooling, inverter, charging, regen, hybrid")
+    var ev := EVSystem.new({})
+    check_near(ev.pack_voltage(), 355.2, 0.5, "default pack voltage is 355 V")
+    check_near(ev.energy_kwh(), 71.04, 0.5, "default pack stores 71 kWh")
+    check(ev.cell_count() == 384, "default pack has 384 cells")
+    check_near(ev.pack_mass_kg(), 288.0, 1.0, "pack mass follows cell count")
+
+    ev.setup({"cells_series": 120, "cells_parallel": 4, "cell_ah": 50.0})
+    check(ev.pack_voltage() > 440.0, "more series cells raise voltage")
+    var parallel_ev := EVSystem.new({"cells_series": 96, "cells_parallel": 8})
+    check(parallel_ev.energy_kwh() > ev.energy_kwh() * 0.7, "more parallel cells store more")
+
+    var no_bms := EVSystem.new({"bms": false})
+    check(no_bms.available_power_kw() < EVSystem.new({}).available_power_kw(),
+        "no BMS lowers the power limit")
+    var hot_ev := EVSystem.new({})
+    hot_ev.temp_c = 65.0
+    check(hot_ev.temperature_factor() < 0.8, "hot pack is derated")
+    var small_inverter := EVSystem.new({"inverter_max_kw": 60.0})
+    check(small_inverter.available_power_kw() <= 60.0, "inverter caps output power")
+
+    var cooled := EVSystem.new({})
+    var uncooled := EVSystem.new({"cooling": false})
+    for i in 120:
+        cooled.step(1.0, 120.0, 20.0, 1.0)
+        uncooled.step(1.0, 120.0, 20.0, 1.0)
+    check(cooled.temp_c < uncooled.temp_c, "battery cooling keeps the pack cooler")
+    check(uncooled.temp_c > cooled.temp_c + 5.0, "no cooling heats the pack")
+    check(cooled.soc < 1.0, "driving drains the pack")
+
+    var charged := EVSystem.new({})
+    charged.soc = 0.5
+    var kw := charged.charge(3600.0, 11.0)
+    check_near(kw, 11.0, 0.2, "charger accepts its rated power")
+    check(charged.soc > 0.65, "one hour of charging adds energy")
+    charged.soc = 1.0
+    check_near(charged.charge(3600.0, 11.0), 0.0, 0.01, "full pack accepts no charge")
+
+    var regen_ev := EVSystem.new({})
+    regen_ev.soc = 0.5
+    var gained := regen_ev.regen(10.0, 1.0, 25.0)
+    check(gained > 0.0, "braking recovers power")
+    check(regen_ev.soc > 0.5, "regen charges the pack")
+    var no_regen := EVSystem.new({"regen": false})
+    no_regen.soc = 0.5
+    check_near(no_regen.regen(10.0, 1.0, 25.0), 0.0, 0.01, "regen can be switched off")
+
+    var hybrid_ev := EVSystem.new({"hybrid": true, "assist_kw": 40.0})
+    hybrid_ev.soc = 0.8
+    check(hybrid_ev.assist_torque_nm(3000.0, 1.0) > 0.0, "hybrid motor assists")
+    check(hybrid_ev.hybrid_draw_kw(3000.0, 1.0) > 0.0, "assist draws pack power")
+    hybrid_ev.soc = 0.05
+    check_near(hybrid_ev.assist_torque_nm(3000.0, 1.0), 0.0, 0.01,
+        "empty pack stops the assist")
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var ev_engine: Dictionary = PartDB.engines.get("tpl_ev_motor_100", {})
+    var ev_car := Car.new()
+    ev_car.setup(vehicle, ev_engine, {"version": 2, "parts": []})
+    check(ev_car.engine.is_electric(), "car runs the electric motor")
+    check_near(ev_car.ev.soc, 1.0, 0.001, "EV starts fully charged")
+    check(ev_car.mass > 1300.0, "battery pack adds mass")
+    ev_car.ev.soc = 0.3
+    ev_car.charge_battery(3600.0, 50.0)
+    check(ev_car.ev.soc > 0.3, "car can charge the traction battery")
+    ev_car.ev.soc = 0.2
+    ev_car.refuel()
+    check_near(ev_car.ev.soc, 1.0, 0.001, "refuel charges an EV to full")
+    check_near(float(ev_car.state().get("ev_soc", 0.0)), 100.0, 0.01,
+        "HUD state reports EV charge")
+    ev_car.free()
+
+    var build := BuildMode.new()
+    build.set_ev_config({"cells_series": 120, "cells_parallel": 2, "cell_ah": 80,
+        "inverter_max_kw": 200, "regen": false, "hybrid": true})
+    var blueprint := build.blueprint()
+    check(int(blueprint["ev"]["cells_series"]) == 120, "build mode stores series cells")
+    check(bool(blueprint["ev"]["hybrid"]), "build mode stores hybrid")
+    var built_ev := Car.new()
+    built_ev.setup(vehicle, ev_engine, blueprint)
+    check(built_ev.ev.cells_series == 120, "blueprint EV pack reaches the car")
+    check(not built_ev.ev.regen_enabled, "blueprint regen setting reaches the car")
+    built_ev.free()
     build.free()
 
 
