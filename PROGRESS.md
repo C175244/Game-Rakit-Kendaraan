@@ -1,6 +1,6 @@
 # PROGRESS.md
 
-Diperbarui 23 Desember 2026 (sesi keempat, tahap 6 + karier).
+Diperbarui 23 Desember 2026 (sesi kelima, mesin, grafis, dokumentasi).
 
 ## Ringkasan
 
@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-232 SELESAI, 8 SEBAGIAN, 0 BELUM.
+236 SELESAI, 4 SEBAGIAN, 0 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -33,6 +33,9 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   kaca, api + asap, dan ban kempis. Ban serep bisa dipasang lewat tombol Serep.
 - Siklus mesin 0D per sudut engkol, detonasi real-time (severity + kerusakan),
   dan harness kabel rusak yang mematikan relay lampu/wiper.
+- Bodi dan kabin memakai rounded ArrayMesh, pelek alloy lima spoke, dan ban serep
+  hanya muncul saat ban kempis. Sumber rumus ada di `docs/SOURCES.md`; 46
+  screenshot beserta indeks ada di `docs/screenshots/`.
 - Kendaraan punya detail bodi sendiri: bus (jendela), pikap (bak), van (pintu
   belakang), camper (boks atap), motor, dan skuter.
 - Fisika: keausan mesin, kelelahan material, karat, Pacejka, panas kabel,
@@ -100,7 +103,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 ## Lokasi APK dan cara memasang
 
 - APK: `build/RakitKendaraan.apk` (27,9 MB, arm64-v8a, Android 7.0+),
-  md5 `bf7488164b2645d6ed9155b9111cc357`, tanda tangan terverifikasi.
+  md5 `697e010f5e750d0a9fb5c338b6ea9183`, tanda tangan terverifikasi.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -108,7 +111,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1326 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1333 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -297,11 +300,12 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1326 lulus.
+- Tes: 1333 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Semua item checklist sudah SELESAI atau SEBAGIAN. Sisa yang perlu perangkat nyata: ukur FPS HP (T04), cek ADB (T07), dan uji Wi-Fi (T17).
-2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
+1. Empat item masih SEBAGIAN: cek silang 10 angka mesin dengan sumber kedua (R03) dan tiga item yang butuh HP nyata: FPS 30/60 (T04), ADB (T07), dan ukur FPS/memori/waktu muat (Q08).
+2. Jalankan `tests/screenshot_scene.tscn` setelah perubahan visual dan perbarui
+   `docs/screenshots/INDEX.md`.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.

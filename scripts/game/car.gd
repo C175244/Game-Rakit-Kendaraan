@@ -130,6 +130,7 @@ var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
 var _paint_meshes: Array[MeshInstance3D] = []
 var _paint_home: Dictionary = {}
+var _body_size := Vector3.ONE
 var _crack_meshes: Array[MeshInstance3D] = []
 var _glass_shards: Array[MeshInstance3D] = []
 var _panel_lost := false
@@ -856,11 +857,10 @@ func _build_body() -> void:
     add_child(shape)
 
     var mesh_instance := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
     var track := float(dims.get("track", 1.52))
     var body_w := minf(size.x, track * 0.78)
-    mesh.size = Vector3(body_w, size.y * 0.56, size.z)
-    mesh_instance.mesh = mesh
+    _body_size = Vector3(body_w, size.y * 0.56, size.z)
+    mesh_instance.mesh = RoundedBoxMesh.make(_body_size, 0.11, 4)
     var mat := StandardMaterial3D.new()
     mat.albedo_color = paint_color()
     mat.metallic = 0.35
@@ -879,9 +879,8 @@ func _build_body() -> void:
     _build_spare_tire(size, body_w)
 
     var cabin := MeshInstance3D.new()
-    var cabin_mesh := BoxMesh.new()
-    cabin_mesh.size = Vector3(minf(size.x, track * 0.78) * 0.9, size.y * 0.42, size.z * 0.42)
-    cabin.mesh = cabin_mesh
+    cabin.mesh = RoundedBoxMesh.make(Vector3(
+        minf(size.x, track * 0.78) * 0.9, size.y * 0.42, size.z * 0.42), 0.20, 4)
     var glass := StandardMaterial3D.new()
     glass.albedo_color = Color(0.25, 0.35, 0.42, 0.75)
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -992,6 +991,7 @@ func _build_spare_tire(size: Vector3, body_w: float) -> void:
     mat.albedo_color = Color(0.07, 0.07, 0.08)
     mat.roughness = 0.85
     spare.material_override = mat
+    spare.visible = false
     add_child(spare)
     _spare_tire_mesh = spare
 
@@ -1118,12 +1118,9 @@ func _side_decal(color: Color, y_frac: float, height_frac: float,
 func _build_decals() -> void:
     if _body_mesh == null:
         return
-    var mesh := _body_mesh.mesh as BoxMesh
-    if mesh == null:
-        return
-    var width := mesh.size.x
-    var height := mesh.size.y
-    var length := mesh.size.z
+    var width := _body_size.x
+    var height := _body_size.y
+    var length := _body_size.z
     var accent := LiverySystem.accent_color(livery_id)
     var secondary := LiverySystem.secondary_color(livery_id)
     match livery_id:
@@ -1299,6 +1296,15 @@ func _add_wheel_mesh(wheel: VehicleWheel3D, radius: float, width: float) -> void
     rim_mat.roughness = 0.25
     rim.material_override = rim_mat
     wheel.add_child(rim)
+    for i in range(5):
+        var spoke := MeshInstance3D.new()
+        var spoke_mesh := BoxMesh.new()
+        spoke_mesh.size = Vector3(width * 0.22, radius * 0.82, radius * 0.09)
+        spoke.mesh = spoke_mesh
+        spoke.material_override = rim_mat
+        spoke.position = Vector3(0.0, 0.0, 0.0)
+        spoke.rotation.x = TAU * float(i) / 5.0
+        wheel.add_child(spoke)
 
 
 func _build_lights() -> void:

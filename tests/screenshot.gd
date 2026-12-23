@@ -257,6 +257,25 @@ func _ready() -> void:
     damaged.car._update_engine_health(0.0)
     await _settle()
     _save("res://build/shot_fire.png")
+    damaged.car.on_fire = false
+    damaged.car.fire_timer = 0.0
+    damaged.car.puncture_tire()
+    damaged.car._apply_damage_visuals()
+    damaged.camera_rig.mode = 1
+    damaged.camera_rig.distance = 5.2
+    damaged.camera_rig.height = 1.6
+    await _settle()
+    _save("res://build/shot_spare.png")
+    damaged.car.short_circuit = true
+    damaged.car.wiring_damaged = true
+    damaged.car._apply_wiring_damage()
+    var damaged_hud := Hud.new()
+    damaged_hud.setup(damaged.car)
+    get_tree().root.add_child(damaged_hud)
+    damaged_hud._on_state(damaged.car.state())
+    await _settle()
+    _save("res://build/shot_wiring.png")
+    damaged_hud.queue_free()
     damaged.queue_free()
     GameState.blueprint = {}
     GameState.selected_vehicle = "bus_template"
@@ -271,6 +290,19 @@ func _ready() -> void:
     _save("res://build/shot_bus_hud.png")
     bus.queue_free()
     bus_hud.queue_free()
+    await get_tree().process_frame
+    GameState.selected_vehicle = "van_template"
+    var van := Arena.new()
+    get_tree().root.add_child(van)
+    await _settle()
+    van.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    van.camera_rig.mode = 2
+    van.camera_rig.drone_yaw = 2.3
+    van.camera_rig.drone_pitch = 0.3
+    van.camera_rig.drone_distance = 8.0
+    await _settle()
+    _save("res://build/shot_van.png")
+    van.queue_free()
     await get_tree().process_frame
     GameState.selected_vehicle = "sedan_template"
     var circuit := Arena.new()

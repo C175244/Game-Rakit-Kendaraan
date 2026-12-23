@@ -23,6 +23,7 @@ func _ready() -> void:
     _test_example_valve_float()
     _test_example_cooling()
     _test_knock()
+    _test_rounded_box()
     _test_crank_cycle()
     _test_realtime_knock_and_wiring()
     _test_extremes()
@@ -283,6 +284,18 @@ func _test_knock() -> void:
     check(engine.knock_index(4000.0, 1.0, 90.0) > 0.0, "high compression on 90 RON knocks")
     check(engine.knock_index(4000.0, 1.0, 100.0) <
         engine.knock_index(4000.0, 1.0, 90.0), "higher octane reduces knock")
+
+
+func _test_rounded_box() -> void:
+    print("-- rounded box mesh")
+    var mesh := RoundedBoxMesh.make(Vector3(2.0, 1.0, 4.0), 0.15, 4)
+    var aabb := mesh.get_aabb()
+    check_near(aabb.size.x, 2.0, 0.01, "rounded box keeps width")
+    check_near(aabb.size.y, 1.0, 0.01, "rounded box keeps height")
+    check_near(aabb.size.z, 4.0, 0.01, "rounded box keeps length")
+    var flat := RoundedBoxMesh.make(Vector3(1.0, 1.0, 1.0), 0.0, 2)
+    check(flat.get_surface_count() == 1, "flat rounded box builds one surface")
+    check(mesh.get_surface_count() == 1, "rounded box builds one surface")
 
 
 func _test_crank_cycle() -> void:
@@ -2335,8 +2348,12 @@ func _test_wear_fatigue_rust_leaks() -> void:
     check(Array(car.state()["warnings"]).has("oil_leak"), "HUD warns about oil leak")
     check(car._paint_meshes.size() >= 5, "body has hood, trunk, roof, and mirror panels")
     check(car._body_mesh.get_child_count() >= 5, "body has bumpers, grille, and trim")
-    check(not car.wheel_nodes.is_empty() and car.wheel_nodes[0].get_child_count() >= 2,
-        "wheels have tire and alloy rim meshes")
+    check(not car.wheel_nodes.is_empty() and car.wheel_nodes[0].get_child_count() >= 7,
+        "wheels have tire, alloy rim, and five spokes")
+    check(car._body_mesh.mesh.get_surface_count() == 1,
+        "body uses the rounded ArrayMesh")
+    var body_vertices: Array = car._body_mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+    check(body_vertices.size() > 100, "rounded body has softened edge geometry")
     car.rust = 0.8
     car._apply_damage_visuals()
     var body_mat := car._body_mesh.material_override as StandardMaterial3D
