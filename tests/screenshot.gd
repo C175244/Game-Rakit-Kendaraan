@@ -103,6 +103,21 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_build_drive.png")
     built_car.queue_free()
+    await get_tree().process_frame
+    var damaged := Arena.new()
+    get_tree().root.add_child(damaged)
+    await _settle()
+    damaged.car.body_damage = 0.55
+    damaged.car.glass_damage = 0.75
+    damaged.car.chassis_damage = 0.3
+    damaged.car._apply_damage_visuals()
+    damaged.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    damaged.camera_rig.mode = 1
+    damaged.camera_rig.distance = 6.0
+    damaged.camera_rig.height = 2.2
+    await _settle()
+    _save("res://build/shot_damage.png")
+    damaged.queue_free()
     GameState.blueprint = {}
     GameState.selected_vehicle = "bus_template"
     var bus := Arena.new()

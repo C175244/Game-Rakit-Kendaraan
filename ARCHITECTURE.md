@@ -59,7 +59,8 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 - `scripts/sim/maintenance.gd` - keausan, kerusakan bodi/kaca/rangka, biaya servis.
 - `scripts/ui/service_panel.gd` - panel servis dan perbaikan.
 - Car memuat/menyimpan kondisi ke `GameState.progress.maintenance`; HUD
-  menampilkan peringatan oli/rem/ban dan kerusakan tabrakan.
+  menampilkan peringatan oli/rem/ban dan kerusakan tabrakan. Kerusakan juga
+  mengubah visual bodi/kaca dan bisa melepas part.
 - BuildMode punya `economy_mode`; `purchase()` memotong uang karier sebelum uji.
 - Arena menghitung jarak dan waktu misi; HUD menampilkan progres kontrak.
 - Pengaturan punya pilihan kendaraan (sedan, pikap, bus, camper, motor, skuter).

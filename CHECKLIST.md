@@ -304,10 +304,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| D01 | Penyok | SEBAGIAN | Bodi penyok dari tabrakan >18 km/j; belum ada deformasi mesh per panel |
-| D02 | Retak | SEBAGIAN | Rangka retak dari tabrakan >55 km/j; belum ada retak visual |
-| D03 | Patah | BELUM | Belum ada |
-| D04 | Kaca pecah | SEBAGIAN | Kaca retak dari tabrakan >35 km/j; belum ada pecahan/visual |
+| D01 | Penyok | SEBAGIAN | Bodi penyok dari tabrakan >18 km/j, mesh miring/memudar; belum ada deformasi per panel |
+| D02 | Retak | SEBAGIAN | Rangka retak >55 km/j; belum ada retak visual |
+| D03 | Patah | SEBAGIAN | Part patah/lepas saat benturan >70 km/j; panel struktur belum patah |
+| D04 | Kaca pecah | SEBAGIAN | Kaca retak >35 km/j dan material kaca berubah; belum ada pecahan |
 | D05 | Ban bocor | BELUM | Belum ada |
 | D06 | Kebocoran fluida | BELUM | Belum ada |
 | D07 | Korsleting | BELUM | Belum ada |

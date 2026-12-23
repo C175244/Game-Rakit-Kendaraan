@@ -205,3 +205,13 @@ rangka retak >55 km/j. Semua disimpan di `maintenance`.
 
 Alasan: tidak perlu mendeteksi kontak per panel, tetap terasa saat menabrak.
 Batas: belum ada deformasi visual, pecahan kaca, part lepas, atau kebocoran.
+
+## 32. Kerusakan visual dan part patah
+
+Keputusan: bodi yang penyok dimiringkan dan warna materialnya dipudarkan; kaca
+yang retak dibuat lebih keruh dan kasar. Benturan >70 km/j melepas satu part
+dari daftar part kendaraan (massa ikut turun).
+
+Alasan: memberi umpan balik visual tanpa deformasi mesh per titik. Batas: part
+yang patah kembali saat kendaraan dimuat ulang dari blueprint, dan kaca belum
+pecah menjadi serpihan.

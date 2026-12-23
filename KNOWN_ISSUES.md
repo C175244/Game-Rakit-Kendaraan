@@ -2,10 +2,11 @@
 
 ## Kerusakan (terbaru)
 
-- Bodi/kaca/rangka rusak dari selisih kecepatan; belum ada deformasi mesh,
-  pecahan kaca, atau panel yang lepas karena tabrakan.
-- Kerusakan tidak memengaruhi handling atau aerodinamika; baru peringatan dan
-  biaya perbaikan.
+- Bodi miring/memudar dan kaca mengeruh, tetapi belum ada deformasi per panel
+  atau pecahan kaca.
+- Part yang patah hilang selama sesi, tetapi kembali saat blueprint dimuat ulang.
+- Kerusakan tidak memengaruhi handling atau aerodinamika; baru peringatan,
+  massa part hilang, dan biaya perbaikan.
 - Belum ada ban bocor, kebocoran fluida, korsleting, kebakaran, atau mesin jebol.
 
 ## Map

@@ -55,6 +55,11 @@ var glass_damage := 0.0
 var chassis_damage := 0.0
 var crashes := 0
 var _base_distance_km := 0.0
+var _all_parts: Array[Dictionary] = []
+var _broken_parts := 0
+var _body_base_y := 0.0
+const BODY_BASE_COLOR := Color(0.72, 0.24, 0.18)
+const GLASS_BASE_COLOR := Color(0.25, 0.35, 0.42, 0.75)
 var _prev_speed := 0.0
 var _impact_cooldown := 0.0
 const IMPACT_MIN_DROP := 5.0
@@ -146,6 +151,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     _build_wiper()
     _build_horn()
     _apply_center_of_mass(base_mass)
+    _body_base_y = _body_mesh.position.y
+    _apply_damage_visuals()
     can_sleep = false
     engine_rpm = engine.idle_rpm()
     _last_pos = global_position
@@ -250,6 +257,41 @@ func apply_impact(kmh: float) -> void:
     if kmh > 55.0:
         chassis_damage = clampf(chassis_damage + (kmh - 55.0) / 200.0, 0.0, 1.0)
     vibration = maxf(vibration, clampf(kmh / 60.0, 0.0, 1.0))
+    if kmh > 70.0 and detach_crash_part():
+        pass
+    _apply_damage_visuals()
+
+
+func detach_crash_part() -> bool:
+    while not _all_parts.is_empty():
+        var entry: Dictionary = _all_parts.pop_front()
+        var node: Node = entry.get("node")
+        if node == null or not is_instance_valid(node):
+            continue
+        node.queue_free()
+        mass = maxf(100.0, mass - float(entry.get("mass_kg", 0.0)))
+        _detached_parts += 1
+        _broken_parts += 1
+        return true
+    return false
+
+
+func _apply_damage_visuals() -> void:
+    if _body_mesh != null:
+        _body_mesh.rotation.z = body_damage * 0.05
+        _body_mesh.rotation.x = body_damage * 0.03 + chassis_damage * 0.02
+        _body_mesh.position.y = _body_base_y - body_damage * 0.05
+        var body_mat := _body_mesh.material_override as StandardMaterial3D
+        if body_mat != null:
+            body_mat.albedo_color = BODY_BASE_COLOR.lerp(
+                Color(0.32, 0.18, 0.14), body_damage)
+    if _cabin_mesh != null:
+        _cabin_mesh.rotation.z = -glass_damage * 0.04
+        var glass_mat := _cabin_mesh.material_override as StandardMaterial3D
+        if glass_mat != null:
+            glass_mat.albedo_color = GLASS_BASE_COLOR.lerp(
+                Color(0.86, 0.88, 0.90, 0.96), glass_damage)
+            glass_mat.roughness = lerpf(0.1, 0.75, glass_damage)
 
 
 func register_speed_drop(drop_mps: float) -> float:
@@ -332,6 +374,8 @@ func _build_blueprint_parts() -> void:
             float(pos[2]) if pos.size() > 2 else 0.0)
         mesh_instance.rotation.y = deg_to_rad(float(part.get("rot_y", 0.0)))
         add_child(mesh_instance)
+        _all_parts.append({"index": i, "node": mesh_instance,
+            "mass_kg": float(resolved.get("mass_kg", 0.0))})
         var spec := PartPhysics.bolt_spec(PartDB.part_entry(String(part.get("type", ""))))
         var status := PartPhysics.torque_status(float(part.get("torque_nm", 0.0)),
             float(spec["torque_nm"]))
@@ -744,6 +788,8 @@ func state() -> Dictionary:
         warnings.append("glass_crack")
     if chassis_damage > 0.1:
         warnings.append("chassis_crack")
+    if _broken_parts > 0:
+        warnings.append("part_broken")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -785,6 +831,7 @@ func state() -> Dictionary:
         "bad_welds": _bad_welds,
         "over_torque_parts": _over_torque_parts,
         "detached_parts": _detached_parts,
+        "broken_parts": _broken_parts,
         "vibration": vibration,
         "arb_stiffness": PartPhysics.anti_roll_stiffness(
             float(blueprint.get("suspension", {}).get("arb_n_m_deg", 0.0))),

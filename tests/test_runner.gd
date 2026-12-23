@@ -734,6 +734,22 @@ func _test_maintenance() -> void:
     check(Array(crash_state["warnings"]).has("body_dent"), "HUD warns about dents")
     check(Array(crash_state["warnings"]).has("glass_crack"), "HUD warns about cracked glass")
     check(Array(crash_state["warnings"]).has("chassis_crack"), "HUD warns about a cracked chassis")
+    check(car._body_mesh.rotation.z > 0.0, "dented body is visibly tilted")
+    var glass_mat := car._cabin_mesh.material_override as StandardMaterial3D
+    check(glass_mat != null and glass_mat.roughness > 0.1, "cracked glass looks rough")
+
+    var crash_blueprint := {"version": 2, "parts": [
+        {"type": "seat", "pos": [0, 0, 0], "mass_kg": 8.0}]}
+    var crash_car := Car.new()
+    crash_car.setup(vehicle, engine_data, crash_blueprint)
+    var crash_mass := crash_car.mass
+    crash_car.apply_impact(80.0)
+    check(int(crash_car.state()["broken_parts"]) == 1, "severe crash breaks a part")
+    check(crash_car.mass < crash_mass, "broken part leaves the car")
+    check(Array(crash_car.state()["warnings"]).has("part_broken"),
+        "HUD warns about a broken part")
+    check(not crash_car.detach_crash_part(), "no parts left to break")
+    crash_car.free()
     car.distance_m = 2500.0
     car.save_maintenance()
     var saved := MaintenanceSystem.ensure(GameState.progress)
