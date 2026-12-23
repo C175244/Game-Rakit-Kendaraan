@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-115 SELESAI, 57 SEBAGIAN, 68 BELUM.
+122 SELESAI, 55 SEBAGIAN, 63 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -79,7 +79,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **750 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **776 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -236,15 +236,20 @@ Belum (tercatat di KNOWN_ISSUES):
 - Fabrikasi manual: stok bahan per material (part baru mengurangi stok, sisa
   potong dan geram kembali), ukur + tandai, potong, bor, tekuk, dan jepit.
   Las tanpa jepitan hanya 80% mutu.
-- Tes: 750 lulus.
+- Kelistrikan: relay per sirkuit, ukuran dan panjang kabel, jatuh tegangan,
+  panas kabel, lampu depan menyala sesuai kabel, wiper beranimasi. Peringatan
+  kabel panas dan relay mati muncul di HUD.
+- Cat bodi 6 warna dipilih di Build Mode dan tersimpan di blueprint. Bemper,
+  spion, dan roof rack bisa dipasang dan ikut ke mobil uji.
+- Tes: 776 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: sistem kustom yang belum ada (43 dari 104 selesai), mulai dari
-   kelistrikan lanjutan, bahan bakar, dan pendingin.
-2. Kabel, relay, jatuh tegangan, dan panas kabel; sekring per sirkuit.
-3. Rem angin untuk bus/truk dan pelek.
-4. Fluida: jalur bahan bakar/oli/coolant dengan pompa dan filter, bocor jika
-   jalur salah.
+1. Bagian S: sistem kustom (50 dari 104 selesai); lanjut ke mesin 2-tak,
+   piston/rod, head, exhaust, injeksi, dan pengapian.
+2. Fluida: pompa, filter, selang bahan bakar, jalur oli/rem/udara, AC, dan
+   akibat jalur salah.
+3. EV/hybrid: sel baterai, BMS, inverter, pengisian, dan regenerative braking.
+4. Interior dan campervan: dashboard, wastafel, kompor, kulkas, panel surya.
 5. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 6. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.

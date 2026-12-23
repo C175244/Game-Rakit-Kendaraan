@@ -83,6 +83,8 @@ var _horn_player: AudioStreamPlayer3D
 var _headlights: Array[SpotLight3D] = []
 var _wiper: Node3D
 var _wiper_angle := 0.0
+var headlight_energy := 0.0
+var wiper_speed := 0.0
 var _last_pos := Vector3.ZERO
 var _state_timer := 0.0
 var _engine_force_scale := 1.0
@@ -148,6 +150,12 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     fuel.setup(_fuel_capacity())
     electrical = ElectricalSystem.new()
     electrical.setup(vehicle.get("battery", {}))
+    var wiring: Dictionary = blueprint.get("electrical", {}).get("circuits", {})
+    for circuit in wiring:
+        var wire: Dictionary = wiring[circuit]
+        electrical.set_wire(String(circuit), float(wire.get("mm2", 1.5)),
+            float(wire.get("length_m", 3.0)))
+        electrical.allow_relay(String(circuit), bool(wire.get("relay", true)))
     var brakes: Dictionary = vehicle.get("brakes", {})
     if String(brakes.get("type", "hydraulic")) == "air":
         air_brakes = AirBrakeSystem.new()
@@ -446,7 +454,7 @@ func _apply_damage_visuals() -> void:
         _body_mesh.position.y = _body_base_y - body_damage * 0.05
         var body_mat := _body_mesh.material_override as StandardMaterial3D
         if body_mat != null:
-            body_mat.albedo_color = BODY_BASE_COLOR.lerp(
+            body_mat.albedo_color = paint_color().lerp(
                 Color(0.32, 0.18, 0.14), body_damage)
     if _cabin_mesh != null:
         _cabin_mesh.rotation.z = -glass_damage * 0.04
@@ -560,6 +568,15 @@ func _build_blueprint_parts() -> void:
                     "mass_kg": float(resolved.get("mass_kg", 0.0))})
 
 
+func paint_color() -> Color:
+    var palette := {
+        "merah": Color(0.72, 0.24, 0.18), "biru": Color(0.18, 0.38, 0.68),
+        "hitam": Color(0.10, 0.11, 0.13), "putih": Color(0.88, 0.90, 0.92),
+        "kuning": Color(0.88, 0.72, 0.16), "hijau": Color(0.20, 0.55, 0.32),
+    }
+    return palette.get(String(blueprint.get("paint", "merah")), palette["merah"])
+
+
 func _build_body() -> void:
     var dims: Dictionary = vehicle_data.get("dimensions", {})
     var size := Vector3(
@@ -579,7 +596,7 @@ func _build_body() -> void:
     mesh.size = Vector3(minf(size.x, track * 0.78), size.y * 0.9, size.z)
     mesh_instance.mesh = mesh
     var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.72, 0.24, 0.18)
+    mat.albedo_color = paint_color()
     mat.metallic = 0.35
     mat.roughness = 0.45
     mesh_instance.material_override = mat
@@ -778,20 +795,47 @@ func shift_down() -> void:
     drivetrain.shift_down()
 
 
+func _circuit_load(circuit: String) -> float:
+    match circuit:
+        "lights":
+            return 8.0 if lights_on else 0.0
+        "wipers":
+            return 10.0 if wipers_on else 0.0
+        "horn":
+            return 5.0 if horn_on else 0.0
+    return 0.0
+
+
+func _apply_electrical() -> void:
+    if electrical == null:
+        headlight_energy = 3.0 if lights_on else 0.0
+        wiper_speed = 6.0 if wipers_on else 0.0
+    else:
+        electrical.set_relay("lights", lights_on)
+        electrical.set_relay("wipers", wipers_on)
+        electrical.set_relay("horn", horn_on)
+        var light_status := electrical.circuit_status("lights", _circuit_load("lights"))
+        headlight_energy = 3.0 if light_status == "ok" else (1.1 if light_status == "overload" else 0.0)
+        var wiper_status := electrical.circuit_status("wipers", _circuit_load("wipers"))
+        wiper_speed = 6.0 if wiper_status == "ok" else (3.0 if wiper_status == "overload" else 0.0)
+    for light in _headlights:
+        light.light_energy = headlight_energy
+
+
 func toggle_lights() -> void:
     lights_on = not lights_on
-    var power := electrical.powered() if electrical != null else true
-    for light in _headlights:
-        light.light_energy = 3.0 if lights_on and power else 0.0
+    _apply_electrical()
 
 
 func toggle_wipers() -> void:
     wipers_on = not wipers_on
+    _apply_electrical()
     _wiper.visible = wipers_on
 
 
 func set_horn(on: bool) -> void:
     horn_on = on
+    _apply_electrical()
     if _horn_player == null or _horn_player.stream == null:
         return
     if on and not _horn_player.playing:
@@ -908,8 +952,11 @@ func _update_thermal(dt: float) -> void:
         if fuel_leak:
             fuel.fuel_l = maxf(0.0, fuel.fuel_l - dt * 0.02)
     if electrical != null:
-        var load := (8.0 if lights_on else 0.0) + (10.0 if wipers_on else 0.0)
+        var load := 0.0
+        for circuit in ElectricalSystem.CIRCUITS:
+            load += _circuit_load(circuit)
         electrical.step(dt, engine_rpm, engine_running, load)
+        _apply_electrical()
     if air_brakes != null:
         air_brakes.step(dt, engine_running, brake_input)
     var speed := linear_velocity.length()
@@ -925,7 +972,7 @@ func _update_thermal(dt: float) -> void:
 
 func _process(dt: float) -> void:
     if wipers_on and _wiper != null:
-        _wiper_angle += dt * 6.0
+        _wiper_angle += dt * wiper_speed
         _wiper.rotation.z = sin(_wiper_angle) * 0.9
 
 
@@ -963,6 +1010,11 @@ func state() -> Dictionary:
         warnings.append("overheat")
     if electrical != null and electrical.fuse_blown:
         warnings.append("fuse")
+    if electrical != null:
+        for circuit in ElectricalSystem.CIRCUITS:
+            var wire_warning := electrical.circuit_warning(circuit, _circuit_load(circuit))
+            if not wire_warning.is_empty() and not warnings.has(wire_warning):
+                warnings.append(wire_warning)
     if air_brakes != null and air_brakes.low_pressure():
         warnings.append("air_low")
     if not _loose_parts.is_empty():
@@ -1056,6 +1108,10 @@ func state() -> Dictionary:
         "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
         "lights": lights_on,
         "wipers": wipers_on,
+        "headlight_energy": headlight_energy,
+        "wiper_speed": wiper_speed,
+        "wire_status": electrical.circuit_status("lights", _circuit_load("lights")) \
+            if electrical != null else "off",
         "mass_kg": mass,
         "com_x": center_of_mass.x,
         "com_z": center_of_mass.z,

@@ -32,6 +32,7 @@ func _ready() -> void:
     _test_bolts_and_torque()
     _test_maintenance()
     await _test_help()
+    _test_electrical_paint_accessories()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -922,6 +923,85 @@ func _test_maintenance() -> void:
     if saved_maint == null:
         GameState.progress.erase("maintenance")
     GameState.blueprint = saved_blueprint
+
+
+func _test_electrical_paint_accessories() -> void:
+    print("-- electrical relays, wiring, lights, wipers, paint, accessories")
+    var elec := ElectricalSystem.new()
+    elec.setup({})
+    check_near(float(elec.wire_of("lights")["mm2"]), 1.5, 0.001, "lights use 1.5 mm2 wire")
+    check(elec.circuit_status("lights", 8.0) == "ok", "default light wire is healthy")
+    elec.set_wire("lights", 0.75, 8.0)
+    check(elec.circuit_status("lights", 8.0) == "hot", "small long wire overheats")
+    check(elec.wire_heat_c("lights", 8.0) > 25.0, "hot wire reports temperature")
+    elec.set_wire("lights", 6.0, 1.0)
+    check(elec.circuit_status("lights", 8.0) == "ok", "thick short wire is healthy")
+    elec.set_relay("lights", false)
+    check(elec.circuit_status("lights", 8.0) == "dead", "open relay kills the circuit")
+    check(elec.circuit_voltage("lights", 8.0) == 0.0, "open relay has no voltage")
+    elec.set_relay("lights", true)
+    elec.allow_relay("lights", false)
+    check(elec.circuit_status("lights", 8.0) == "relay_off", "disabled relay is reported")
+    check(elec.circuit_warning("lights", 8.0) == "circuit_dead", "disabled relay warns")
+    elec.allow_relay("lights", true)
+    check_near(float(elec.wire_resistance("lights")), 0.0029, 0.001,
+        "wire resistance follows length and area")
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var good_car := Car.new()
+    good_car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    good_car.toggle_lights()
+    check(good_car.headlight_energy > 0.0, "good wiring lights the headlights")
+    check(good_car._headlights[0].light_energy > 0.0, "headlight node emits light")
+    good_car.toggle_wipers()
+    check(good_car._wiper.visible and good_car.wiper_speed > 0.0, "good wiring moves the wiper")
+    good_car._process(0.2)
+    check(absf(good_car._wiper.rotation.z) > 0.0, "wiper blade animates")
+    good_car.free()
+
+    var bad_blueprint := {"version": 2, "parts": [], "electrical": {"circuits": {
+        "lights": {"mm2": 0.75, "length_m": 8.0, "relay": true},
+        "wipers": {"mm2": 0.75, "length_m": 8.0, "relay": true}}}}
+    var bad_car := Car.new()
+    bad_car.setup(vehicle, engine_data, bad_blueprint)
+    check_near(float(bad_car.electrical.wire_of("lights")["mm2"]), 0.75, 0.001,
+        "blueprint wiring reaches the car")
+    bad_car.toggle_lights()
+    check_near(bad_car.headlight_energy, 0.0, 0.001, "small wire kills the headlights")
+    check(Array(bad_car.state()["warnings"]).has("wire_hot"), "HUD warns about hot wiring")
+    bad_car.toggle_wipers()
+    check_near(bad_car.wiper_speed, 0.0, 0.001, "small wire stops the wiper")
+    bad_car.free()
+
+    var build := BuildMode.new()
+    build.set_wiring("lights", 2.5, 2.0, true)
+    build.paint_id = "biru"
+    var blueprint := build.blueprint()
+    check_near(float(blueprint["electrical"]["circuits"]["lights"]["mm2"]), 2.5, 0.001,
+        "build mode stores the wire gauge")
+    check(String(blueprint.get("paint", "")) == "biru", "blueprint stores the paint")
+    var blue_car := Car.new()
+    blue_car.setup(vehicle, engine_data, blueprint)
+    var paint := blue_car._body_mesh.material_override as StandardMaterial3D
+    check(paint.albedo_color.b > paint.albedo_color.r, "blue paint reaches the car body")
+    blue_car.free()
+
+    check(PartDB.catalog.has("bumper"), "bumper part exists")
+    check(PartDB.catalog.has("mirror"), "mirror part exists")
+    check(PartDB.catalog.has("roof_rack"), "roof rack part exists")
+    var accessory_build := BuildMode.new()
+    accessory_build.add_part("bumper", Vector3(0.0, 0.0, -1.0))
+    accessory_build.add_part("mirror", Vector3(0.8, 0.0, -0.5))
+    accessory_build.add_part("roof_rack", Vector3(0.0, 0.0, 0.0))
+    check(accessory_build.parts.size() == 3, "accessories can be placed")
+    var acc_types: Array = []
+    for part in accessory_build.blueprint()["parts"]:
+        acc_types.append(String(part.get("type", "")))
+    check(acc_types.has("bumper") and acc_types.has("mirror") and acc_types.has("roof_rack"),
+        "accessories survive the blueprint")
+    build.free()
+    accessory_build.free()
 
 
 func _test_help() -> void:

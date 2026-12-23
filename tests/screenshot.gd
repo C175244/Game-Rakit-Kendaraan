@@ -101,6 +101,12 @@ func _ready() -> void:
     build.select_part(2)
     await _settle()
     _save("res://build/shot_build.png")
+    var props_scroll := build._props.get_parent() as ScrollContainer
+    if props_scroll != null:
+        props_scroll.scroll_vertical = 1000
+        await _settle()
+        _save("res://build/shot_build_electrical.png")
+        props_scroll.scroll_vertical = 0
     build.select_part(6)
     build._open_fabrication()
     await _settle()

@@ -198,11 +198,11 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S65 | Alternator | SELESAI | Output alternator dari rpm, tegangan 14,1 V (tes) |
 | S66 | Starter | SELESAI | Starter menarik arus, gagal jika aki lemah (tes + tombol Mesin) |
 | S67 | Sekring | SELESAI | Sekring putus jika arus > rating (tes) |
-| S68 | Relay | BELUM | Belum ada |
-| S69 | Kabel | BELUM | Belum ada |
-| S70 | Semua lampu | SEBAGIAN | Flag lampu, belum ada cahaya |
+| S68 | Relay | SELESAI | Relay per sirkuit (lampu/wiper/klakson) bisa dimatikan; sirkuit mati diberi peringatan (tes) |
+| S69 | Kabel | SELESAI | Kabel per sirkuit: ukuran mm2, panjang, resistansi, jatuh tegangan, panas, dan peringatan (tes) |
+| S70 | Semua lampu | SEBAGIAN | Lampu depan SpotLight menyala dan energi ikut kabel; lampu rem/sen belum ada |
 | S71 | Klakson | SELESAI | Suara |
-| S72 | Wiper | SEBAGIAN | Flag, belum animasi |
+| S72 | Wiper | SELESAI | Wiper beranimasi; kecepatan ikut relay dan ukuran kabel (tes) |
 
 ### S7. EV dan hybrid
 
@@ -249,10 +249,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S99 | Bemper | BELUM | Belum ada |
-| S100 | Spion | BELUM | Belum ada |
-| S101 | Roof rack | BELUM | Belum ada |
-| S102 | Cat | SEBAGIAN | Warna bodi dari data kendaraan, belum bisa dipilih |
+| S99 | Bemper | SELESAI | Part bumper di katalog, bisa dipasang, tersimpan di blueprint (tes) |
+| S100 | Spion | SELESAI | Part spion di katalog, bisa dipasang, tersimpan di blueprint (tes) |
+| S101 | Roof rack | SELESAI | Part roof rack di katalog, bisa dipasang, tersimpan di blueprint (tes) |
+| S102 | Cat | SELESAI | Pilihan cat 6 warna di Build Mode, tersimpan di blueprint, bodi mobil ikut warna (tes) |
 | S103 | Stiker | BELUM | Belum ada |
 | S104 | Livery | BELUM | Belum ada |
 

@@ -272,3 +272,15 @@ klik; di mode ekonomi biayanya memakai harga material.
 Alasan: alur ambil bahan dan alat harus terasa seperti bengkel nyata, bukan
 menu angka. Semua operasi mengubah data part yang sama sehingga massa, biaya,
 blueprint, dan mobil uji ikut berubah.
+
+## 38. Relay, kabel, dan cat sebagai data blueprint
+
+Keputusan: setiap sirkuit (lampu, wiper, klakson) punya relay yang bisa
+dimatikan, ukuran kabel mm2, dan panjang meter. Resistansi memakai tembaga
+0,0175 ohm mm2/m; jatuh tegangan di atas 1,8 V membuat lampu redup, arus di
+atas 1,4 kali batas membuat kabel panas. Nilai ini disimpan di blueprint dan
+dipakai mobil uji. Cat disimpan sebagai id warna, bukan angka RGB, supaya
+palet bisa berubah tanpa memigrasi save.
+
+Alasan: kesalahan kelistrikan harus punya gejala yang bisa dilihat (lampu
+redup, wiper lambat, peringatan HUD), bukan hanya angka di panel.

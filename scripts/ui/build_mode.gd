@@ -42,6 +42,15 @@ var _part_list_label: Label
 var _mass_label: Label
 var _strength_label: Label
 var _material_option: OptionButton
+var paint_id := "merah"
+var electrical_circuits: Dictionary = ElectricalSystem.default_wires()
+var _paint_option: OptionButton
+var _circuit_option: OptionButton
+var _wire_gauge_option: OptionButton
+var _wire_length_slider: HSlider
+var _wire_length_label: Label
+var _relay_check: CheckButton
+var _elec_label: Label
 var _profile_option: OptionButton
 var _dim_sliders: Dictionary = {}
 var _dim_labels: Dictionary = {}
@@ -256,6 +265,14 @@ func _build_ui() -> void:
     _props.add_child(_label(GameState.t("profile")))
     _props.add_child(_profile_option)
 
+    _paint_option = OptionButton.new()
+    for id in ["merah", "biru", "hitam", "putih", "kuning", "hijau"]:
+        _paint_option.add_item(id.capitalize())
+        _paint_option.set_item_metadata(_paint_option.item_count - 1, id)
+    _paint_option.item_selected.connect(_on_paint_selected)
+    _props.add_child(_label(GameState.t("paint")))
+    _props.add_child(_paint_option)
+
     _dim_sliders["length"] = _dim_slider(_props, "length", GameState.t("length_m"), 0.1, 5.0, 0.01)
     _dim_sliders["width"] = _dim_slider(_props, "width", GameState.t("width_m"), 0.02, 2.5, 0.01)
     _dim_sliders["height"] = _dim_slider(_props, "height", GameState.t("height_m"), 0.02, 2.5, 0.01)
@@ -363,6 +380,42 @@ func _build_ui() -> void:
     _susp_info = _label("")
     _props.add_child(_susp_info)
 
+    _props.add_child(HSeparator.new())
+    var elec_title := Label.new()
+    elec_title.text = GameState.t("wiring")
+    elec_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(elec_title)
+    _circuit_option = OptionButton.new()
+    for id in ElectricalSystem.CIRCUITS:
+        _circuit_option.add_item(GameState.t("circuit_" + String(id)))
+        _circuit_option.set_item_metadata(_circuit_option.item_count - 1, id)
+    _circuit_option.item_selected.connect(_on_circuit_selected)
+    _props.add_child(_circuit_option)
+    _wire_gauge_option = OptionButton.new()
+    for mm2 in [0.75, 1.0, 1.5, 2.5, 4.0, 6.0]:
+        _wire_gauge_option.add_item("%.2f mm2" % mm2)
+        _wire_gauge_option.set_item_metadata(_wire_gauge_option.item_count - 1, mm2)
+    _wire_gauge_option.item_selected.connect(_on_wire_gauge_selected)
+    _props.add_child(_label(GameState.t("wire_gauge")))
+    _props.add_child(_wire_gauge_option)
+    _wire_length_label = _label("%s: 3.0 m" % GameState.t("wire_length"))
+    _props.add_child(_wire_length_label)
+    _wire_length_slider = HSlider.new()
+    _wire_length_slider.min_value = 0.5
+    _wire_length_slider.max_value = 10.0
+    _wire_length_slider.step = 0.5
+    _wire_length_slider.value = 3.0
+    _wire_length_slider.custom_minimum_size = Vector2(300.0, 24.0)
+    _wire_length_slider.value_changed.connect(_on_wire_length_changed)
+    _props.add_child(_wire_length_slider)
+    _relay_check = CheckButton.new()
+    _relay_check.text = GameState.t("relay")
+    _relay_check.button_pressed = true
+    _relay_check.toggled.connect(_on_relay_toggled)
+    _props.add_child(_relay_check)
+    _elec_label = _label("")
+    _elec_label.add_theme_font_size_override("font_size", 14)
+    _props.add_child(_elec_label)
 
     var actions := HBoxContainer.new()
     actions.position = Vector2(12.0, 672.0)
@@ -447,6 +500,16 @@ func _load_existing() -> void:
     var data: Dictionary = GameState.blueprint
     if data.is_empty():
         return
+    if data.has("paint"):
+        paint_id = String(data.get("paint", "merah"))
+    var saved_circuits: Dictionary = data.get("electrical", {}).get("circuits", {})
+    for circuit in saved_circuits:
+        var wire: Dictionary = saved_circuits[circuit]
+        electrical_circuits[String(circuit)] = {
+            "mm2": float(wire.get("mm2", 1.5)),
+            "length_m": float(wire.get("length_m", 3.0)),
+            "relay": bool(wire.get("relay", true)),
+        }
     if data.has("chassis"):
         var preset := String(data.get("chassis", {}).get("preset", ""))
         if not preset.is_empty():
@@ -655,6 +718,88 @@ func _update_bolt_label(part: Dictionary) -> void:
     _bolt_label.text = text
 
 
+func _on_paint_selected(index: int) -> void:
+    paint_id = String(_paint_option.get_item_metadata(index))
+    _refresh()
+
+
+func _current_circuit() -> String:
+    if _circuit_option == null or _circuit_option.selected < 0:
+        return "lights"
+    return String(_circuit_option.get_item_metadata(_circuit_option.selected))
+
+
+func _on_circuit_selected(_index: int) -> void:
+    _sync_electrical_ui()
+
+
+func _on_wire_gauge_selected(index: int) -> void:
+    var circuit := _current_circuit()
+    var wire: Dictionary = electrical_circuits.get(circuit, {"mm2": 1.5, "length_m": 3.0, "relay": true})
+    wire["mm2"] = float(_wire_gauge_option.get_item_metadata(index))
+    electrical_circuits[circuit] = wire
+    _sync_electrical_ui()
+
+
+func _on_wire_length_changed(value: float) -> void:
+    var circuit := _current_circuit()
+    var wire: Dictionary = electrical_circuits.get(circuit, {"mm2": 1.5, "length_m": 3.0, "relay": true})
+    wire["length_m"] = value
+    electrical_circuits[circuit] = wire
+    _sync_electrical_ui()
+
+
+func _on_relay_toggled(pressed: bool) -> void:
+    var circuit := _current_circuit()
+    var wire: Dictionary = electrical_circuits.get(circuit, {"mm2": 1.5, "length_m": 3.0, "relay": true})
+    wire["relay"] = pressed
+    electrical_circuits[circuit] = wire
+    _sync_electrical_ui()
+
+
+func set_wiring(circuit: String, mm2: float, length_m: float, relay: bool) -> void:
+    if not ElectricalSystem.CIRCUITS.has(circuit):
+        return
+    electrical_circuits[circuit] = {"mm2": clampf(mm2, 0.5, 10.0),
+        "length_m": clampf(length_m, 0.2, 20.0), "relay": relay}
+    _sync_electrical_ui()
+
+
+func wiring_for(circuit: String) -> Dictionary:
+    return electrical_circuits.get(circuit, {"mm2": 1.5, "length_m": 3.0, "relay": true})
+
+
+func _sync_electrical_ui() -> void:
+    if _circuit_option == null or _wire_gauge_option == null:
+        return
+    var circuit := _current_circuit()
+    var wire := wiring_for(circuit)
+    var mm2 := float(wire.get("mm2", 1.5))
+    var length_m := float(wire.get("length_m", 3.0))
+    for i in _wire_gauge_option.item_count:
+        if is_equal_approx(float(_wire_gauge_option.get_item_metadata(i)), mm2):
+            _wire_gauge_option.select(i)
+    _wire_length_slider.set_value_no_signal(length_m)
+    _wire_length_label.text = "%s: %.1f m" % [GameState.t("wire_length"), length_m]
+    _relay_check.set_pressed_no_signal(bool(wire.get("relay", true)))
+    var load := float(ElectricalSystem.CIRCUIT_LOADS.get(circuit, 5.0))
+    var resistance := ElectricalSystem.COPPER_RESISTIVITY * length_m / maxf(0.05, mm2)
+    var drop := load * resistance
+    var rating := ElectricalSystem.ampacity_a(mm2)
+    var status := "ok"
+    if not bool(wire.get("relay", true)):
+        status = "relay"
+    elif load > rating * 1.4:
+        status = "hot"
+    elif drop > 1.8:
+        status = "dim"
+    _elec_label.text = "%s %.0f A | %.0f A | %.2f V" % [
+        GameState.t("wire_gauge"), load, rating, drop]
+    _elec_label.modulate = Color(1.0, 0.45, 0.35) if status == "hot" \
+        else (Color(1.0, 0.75, 0.35) if status == "dim" or status == "relay" \
+        else Color(0.55, 0.95, 0.65))
+
+
 func _on_rim_selected(index: int) -> void:
     rim_inch = float(_rim_option.get_item_metadata(index))
     _refresh()
@@ -798,6 +943,7 @@ func _refresh() -> void:
         GameState.t("damper"), damper_ns_mm,
         GameState.t("ride_height"), ride_height_m * 1000.0]
     _sync_properties()
+    _sync_electrical_ui()
 
 
 func _update_com_line() -> void:
@@ -1288,6 +1434,8 @@ func blueprint() -> Dictionary:
             "arb_n_m_deg": float(susp.get("arb_n_m_deg", 0.0)),
         },
         "wheels": {"rim_inch": rim_inch} if rim_inch > 0.0 else {},
+        "paint": paint_id,
+        "electrical": {"circuits": electrical_circuits.duplicate(true)},
         "parts": _snapshot(),
     }
 

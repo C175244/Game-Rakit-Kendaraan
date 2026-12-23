@@ -29,6 +29,14 @@ potong, bor, tekuk pipa, dan jepit. Part baru memakai stok material; sisa
 potongan dan geram kembali ke stok. Jepit part sebelum mengelas agar mutu las
 maksimal.
 
+## Kelistrikan dan cat
+
+Di Build Mode, panel Properti berisi bagian Kelistrikan: pilih sirkuit
+(Lampu/Wiper/Klakson), ukuran kabel, panjang kabel, dan relay. Kabel terlalu
+kecil membuat lampu redup atau wiper berhenti; kabel panas dan relay mati
+muncul sebagai peringatan di HUD. Pilihan cat 6 warna ikut tersimpan di
+blueprint.
+
 ## Kontrol
 
 | Tombol | Fungsi |
