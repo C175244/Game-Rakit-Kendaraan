@@ -30,6 +30,7 @@ func _ready() -> void:
     _test_electrical()
     _test_handling_systems()
     _test_bolts_and_torque()
+    _test_maintenance()
     await _test_career()
     await _test_build_integration()
     await _test_integration_drive()
@@ -645,6 +646,74 @@ func _test_bolts_and_torque() -> void:
     check(PartPhysics.weld_status(0.2) == "bad", "weld status bad")
     check(PartPhysics.weld_status(0.55) == "weak", "weld status weak")
     check(PartPhysics.weld_status(0.9) == "good", "weld status good")
+
+
+func _test_maintenance() -> void:
+    print("-- maintenance: oil, brakes, tires, service prices")
+    var prog := {"money": 5000}
+    var state := MaintenanceSystem.ensure(prog)
+    check_near(MaintenanceSystem.condition(state, "oil"), 1.0, 0.001, "oil starts full")
+    check(MaintenanceSystem.status_for(state, "brakes") == "ok", "new brakes are good")
+    check_near(MaintenanceSystem.next_oil_service_km(state), 500.0, 0.1,
+        "oil service interval starts at 500 km")
+    check(not MaintenanceSystem.needs_service(state, "oil"), "full oil needs no service")
+    check(not MaintenanceSystem.repair(prog, "oil"), "servicing good oil is rejected")
+    state["oil_life"] = 0.1
+    state["brake_wear"] = 0.9
+    state["tire_wear"] = 0.95
+    check(MaintenanceSystem.status_for(state, "oil") == "critical", "low oil is critical")
+    check(MaintenanceSystem.status_for(state, "brakes") == "critical", "worn brakes are critical")
+    check(MaintenanceSystem.status_for(state, "tires") == "critical", "worn tires are critical")
+    check(MaintenanceSystem.repair_cost("oil") == 350, "oil service price")
+    check(MaintenanceSystem.repair_cost("brakes") == 1200, "brake service price")
+    check(MaintenanceSystem.repair_cost("tires") == 1800, "tire service price")
+    check(MaintenanceSystem.repair(prog, "oil"), "oil can be changed")
+    check_near(MaintenanceSystem.condition(state, "oil"), 1.0, 0.001, "oil is refilled")
+    check(int(prog["money"]) == 4650, "oil change deducts money")
+    check(not MaintenanceSystem.repair(prog, "oil"), "fresh oil cannot be changed again")
+    check(MaintenanceSystem.service_cost(prog) == 3000, "remaining service total")
+    check(MaintenanceSystem.service_all(prog), "service all repairs everything")
+    check(int(prog["money"]) == 1650, "service all deducts the total")
+    check(MaintenanceSystem.service_cost(prog) == 0, "nothing left to service")
+    state["oil_life"] = 0.5
+    prog["money"] = 100
+    check(not MaintenanceSystem.repair(prog, "oil"), "service needs money")
+    check_near(MaintenanceSystem.condition(state, "oil"), 0.5, 0.001,
+        "failed service keeps the oil")
+
+    var saved_maint: Variant = GameState.progress.get("maintenance")
+    var saved_blueprint: Dictionary = GameState.blueprint.duplicate(true)
+    GameState.blueprint = {}
+    GameState.progress["maintenance"] = {"oil_life": 0.5, "brake_wear": 0.2,
+        "tire_wear": 0.3, "distance_km": 10.0}
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    car.setup(vehicle, engine_data)
+    check_near(car.oil_life, 0.5, 0.001, "car loads saved oil life")
+    check_near(car.brake_wear, 0.2, 0.001, "car loads saved brake wear")
+    car.wear_for_distance(100.0, 0.5)
+    check_near(car.oil_life, 0.3, 0.001, "100 km uses 20% oil")
+    check_near(car.brake_wear, 0.2 + 100.0 / 1200.0 + 0.125, 0.002,
+        "braking wears the pads faster")
+    check_near(car.tire_wear, 0.3 + 100.0 / 900.0, 0.002, "distance wears the tires")
+    car.wear_for_distance(400.0, 1.0)
+    check_near(car.oil_life, 0.0, 0.001, "oil life reaches zero")
+    check_near(car.brake_wear, 1.0, 0.001, "brake wear is clamped")
+    var worn_state := car.state()
+    check(Array(worn_state["warnings"]).has("oil_low"), "HUD warns about old oil")
+    check(Array(worn_state["warnings"]).has("brake_worn"), "HUD warns about worn brakes")
+    car.wear_for_distance(400.0, 0.0)
+    check(Array(car.state()["warnings"]).has("tire_worn"), "HUD warns about worn tires")
+    car.distance_m = 2500.0
+    car.save_maintenance()
+    var saved := MaintenanceSystem.ensure(GameState.progress)
+    check_near(float(saved["distance_km"]), 12.5, 0.01, "maintenance saves total distance")
+    car.free()
+    GameState.progress["maintenance"] = saved_maint if saved_maint != null else null
+    if saved_maint == null:
+        GameState.progress.erase("maintenance")
+    GameState.blueprint = saved_blueprint
 
 
 func _test_career() -> void:

@@ -1,6 +1,14 @@
 # KNOWN_ISSUES.md
 
-## Karier (terbaru)
+## Servis (terbaru)
+
+- Keausan hanya oli, kampas rem, dan ban; belum ada karat, kebocoran fluida,
+  ban bocor, korsleting, atau mesin jebol.
+- Kondisi disimpan saat keluar arena; menutup aplikasi langsung dari arena
+  kehilangan keausan sesi itu.
+- Panel servis hanya diagnosa dan perbaikan; belum ada jadwal servis tanggal.
+
+## Karier
 
 - Muatan kontrak menambah massa dan menggeser CoM, tetapi tidak bergeser saat
   pengereman/belok dan tidak bisa jatuh.

@@ -47,6 +47,10 @@ var tire_target_kpa := 220.0
 var tire_min_kpa := 120.0
 var tire_max_kpa := 320.0
 var distance_m := 0.0
+var oil_life := 1.0
+var brake_wear := 0.0
+var tire_wear := 0.0
+var _base_distance_km := 0.0
 
 var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
@@ -105,6 +109,7 @@ func apply_command(command: Dictionary) -> void:
 
 func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary = {}) -> void:
     vehicle_data = vehicle
+    _load_maintenance()
     engine = EngineModel.new(engine_data)
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
@@ -193,9 +198,43 @@ func refuel() -> void:
 
 func set_tire_pressure(kpa: float) -> void:
     tire_pressure_kpa = clampf(kpa, tire_min_kpa, tire_max_kpa)
+    _apply_wear_grip()
+
+
+func _tire_factor() -> float:
+    return lerpf(1.0, 0.70, clampf(tire_wear, 0.0, 1.0))
+
+
+func _apply_wear_grip() -> void:
     var factor := VehiclePerf.tire_grip_factor(tire_pressure_kpa, tire_target_kpa)
     for wheel in wheel_nodes:
-        wheel.wheel_friction_slip = _base_grip * 2.0 * factor
+        wheel.wheel_friction_slip = _base_grip * 2.0 * factor * _tire_factor()
+
+
+func _load_maintenance() -> void:
+    var d := MaintenanceSystem.ensure(GameState.progress)
+    oil_life = clampf(float(d["oil_life"]), 0.0, 1.0)
+    brake_wear = clampf(float(d["brake_wear"]), 0.0, 1.0)
+    tire_wear = clampf(float(d["tire_wear"]), 0.0, 1.0)
+    _base_distance_km = float(d["distance_km"])
+
+
+func wear_for_distance(km: float, brake_usage: float = 0.0) -> void:
+    if km <= 0.0:
+        return
+    oil_life = clampf(oil_life - km / MaintenanceSystem.OIL_INTERVAL_KM, 0.0, 1.0)
+    brake_wear = clampf(brake_wear + km / MaintenanceSystem.BRAKE_INTERVAL_KM
+        + clampf(brake_usage, 0.0, 1.0) * km / 400.0, 0.0, 1.0)
+    tire_wear = clampf(tire_wear + km / MaintenanceSystem.TIRE_INTERVAL_KM, 0.0, 1.0)
+    _apply_wear_grip()
+
+
+func save_maintenance() -> void:
+    var d := MaintenanceSystem.ensure(GameState.progress)
+    d["oil_life"] = oil_life
+    d["brake_wear"] = brake_wear
+    d["tire_wear"] = tire_wear
+    d["distance_km"] = _base_distance_km + distance_m / 1000.0
 
 
 func toggle_low_range() -> bool:
@@ -371,7 +410,7 @@ func _build_wheels(wheels: Dictionary) -> void:
         wheel.wheel_radius = radius
         _base_grip = float(wheels.get("grip", 1.0))
         wheel.wheel_friction_slip = _base_grip * 2.0 * VehiclePerf.tire_grip_factor(
-            tire_pressure_kpa, tire_target_kpa)
+            tire_pressure_kpa, tire_target_kpa) * _tire_factor()
         wheel.suspension_stiffness = stiffness
         wheel.damping_compression = damping
         wheel.damping_relaxation = damping * 1.4
@@ -501,8 +540,10 @@ func _physics_process(dt: float) -> void:
     _apply_wheel_forces()
     _apply_steering(dt)
     _update_thermal(dt)
-    distance_m += global_position.distance_to(_last_pos)
+    var moved := global_position.distance_to(_last_pos)
+    distance_m += moved
     _last_pos = global_position
+    wear_for_distance(moved / 1000.0, brake_input)
     _state_timer += dt
     if _state_timer >= 0.1:
         _state_timer = 0.0
@@ -556,13 +597,14 @@ func _apply_wheel_forces() -> void:
     if driven_wheels.is_empty():
         return
     var radius := wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.32
-    var total_force := _wheel_torque * absf(drivetrain.total_ratio()) * drivetrain.efficiency / radius
+    var oil_factor := lerpf(1.0, 0.85, 1.0 - oil_life)
+    var total_force := _wheel_torque * absf(drivetrain.total_ratio()) * drivetrain.efficiency / radius * oil_factor
     var per_wheel := total_force / float(driven_wheels.size())
     for wheel in driven_wheels:
         # Godot drives +Z with a positive force; the vehicle model points -Z.
         wheel.engine_force = clampf(-per_wheel, -9000.0, 9000.0)
     var air_factor := air_brakes.brake_factor() if air_brakes != null else 1.0
-    var brake_force := brake_input * 90.0 * air_factor
+    var brake_force := brake_input * 90.0 * air_factor * lerpf(1.0, 0.55, brake_wear)
     for wheel in wheel_nodes:
         var force := brake_force
         if handbrake and not wheel.use_as_steering:
@@ -648,6 +690,12 @@ func state() -> Dictionary:
         warnings.append("bolt_over")
     if _bad_welds > 0:
         warnings.append("weld_bad")
+    if oil_life < 0.2:
+        warnings.append("oil_low")
+    if brake_wear > 0.8:
+        warnings.append("brake_worn")
+    if tire_wear > 0.8:
+        warnings.append("tire_worn")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -665,6 +713,11 @@ func state() -> Dictionary:
         "low_range": drivetrain.low_range,
         "has_transfer": drivetrain.has_transfer,
         "clutch_wear": drivetrain.clutch_wear,
+        "oil_life": oil_life,
+        "brake_wear": brake_wear,
+        "tire_wear": tire_wear,
+        "next_service_km": MaintenanceSystem.next_oil_service_km(
+            {"oil_life": oil_life}),
         "clutch_slip": drivetrain.clutch_slip,
         "engine_running": engine_running,
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,

@@ -29,6 +29,7 @@ var blueprint: Dictionary = {}
 func _ready() -> void:
     load_game()
     CareerSystem.ensure(progress)
+    MaintenanceSystem.ensure(progress)
 
 
 func t(key: String) -> String:
@@ -123,6 +124,21 @@ const STRINGS := {
         "app_title": "Rakit Kendaraan",
         "menu_drive": "Kemudikan",
         "menu_career": "Karier",
+        "menu_service": "Servis",
+        "service_title": "Servis dan Perawatan",
+        "service_oil": "Oli mesin",
+        "service_brakes": "Kampas rem",
+        "service_tires": "Ban",
+        "condition": "Kondisi",
+        "status_ok": "baik",
+        "status_worn": "aus",
+        "status_critical": "kritis",
+        "repair": "Perbaiki",
+        "service_all": "Servis semua",
+        "next_service": "Ganti oli berikutnya",
+        "oil_low": "Oli habis",
+        "brake_worn": "Rem aus",
+        "tire_worn": "Ban aus",
         "career_title": "Karier Bengkel",
         "money": "Uang",
         "garage_level": "Level bengkel",
@@ -289,6 +305,21 @@ const STRINGS := {
         "app_title": "Vehicle Builder",
         "menu_drive": "Drive",
         "menu_career": "Career",
+        "menu_service": "Service",
+        "service_title": "Service and Maintenance",
+        "service_oil": "Engine oil",
+        "service_brakes": "Brake pads",
+        "service_tires": "Tires",
+        "condition": "Condition",
+        "status_ok": "good",
+        "status_worn": "worn",
+        "status_critical": "critical",
+        "repair": "Repair",
+        "service_all": "Service all",
+        "next_service": "Next oil change",
+        "oil_low": "Oil low",
+        "brake_worn": "Brakes worn",
+        "tire_worn": "Tires worn",
         "career_title": "Garage Career",
         "money": "Money",
         "garage_level": "Garage level",

@@ -22,12 +22,12 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | S. Sistem yang bisa dikustom | 104 | 43 | 19 | 42 |
 | A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
-| D. Kerusakan, servis, bantuan | 16 | 0 | 3 | 13 |
+| D. Kerusakan, servis, bantuan | 16 | 0 | 5 | 11 |
 | W. Dunia, mode, pengujian | 16 | 3 | 2 | 11 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **104** | **47** | **89** |
+| **Total** | **240** | **104** | **49** | **87** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -314,8 +314,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D08 | Kebakaran | BELUM | Belum ada |
 | D09 | Overheat | SEBAGIAN | Suhu dan status overheat ada; kerusakan belum |
 | D10 | Mesin jebol | BELUM | Belum ada |
-| D11 | Karat dan part aus | BELUM | Belum ada |
-| D12 | Diagnosa, perbaikan, jadwal servis | BELUM | Belum ada |
+| D11 | Karat dan part aus | SEBAGIAN | Oli, kampas rem, dan ban aus dari jarak/rem; karat panel belum |
+| D12 | Diagnosa, perbaikan, jadwal servis | SEBAGIAN | Panel servis: diagnosa kondisi, biaya, perbaikan, interval oli 500 km; jadwal kalender belum |
 | D13 | Tutorial | BELUM | Belum ada |
 | D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SEBAGIAN | Peringatan di Lab Mesin, belum sebelum start |
 | D15 | Undo | SEBAGIAN | Undo mode rakit; undo mengemudi belum |

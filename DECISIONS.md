@@ -177,3 +177,12 @@ perhitungan massa serta pusat massa sebagai satu titik massa.
 Alasan: efek berat dan distribusi langsung terasa tanpa sistem kargo fisik.
 Batas: muatan tidak bergeser saat pengereman/belok, tidak bisa jatuh, dan tidak
 punya tabrakan sendiri.
+
+## 29. Keausan disederhanakan per kilometer
+
+Keputusan: oli habis dalam 500 km, rem 1.200 km, ban 900 km; pengereman menambah
+keausan rem. Efek: tenaga -15% saat oli habis, rem -45% saat kampas habis, grip
+-30% saat ban habis. Kondisi disimpan saat keluar arena, bukan tiap frame.
+
+Alasan: cukup terasa dalam beberapa kontrak tanpa sistem servis berkala yang
+rumit. Batas: belum ada karat, kebocoran, ban bocor, atau jadwal servis tanggal.

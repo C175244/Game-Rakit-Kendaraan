@@ -30,6 +30,7 @@ func show_menu() -> void:
     var menu := MainMenu.new()
     menu.drive_requested.connect(show_drive)
     menu.career_requested.connect(show_career)
+    menu.service_requested.connect(show_service)
     menu.engine_lab_requested.connect(show_engine_lab)
     menu.build_requested.connect(show_build)
     menu.settings_requested.connect(show_settings)
@@ -68,6 +69,14 @@ func show_career() -> void:
     current_screen = panel
 
 
+func show_service() -> void:
+    _clear()
+    var panel := ServicePanel.new()
+    panel.closed.connect(show_menu)
+    add_child(panel)
+    current_screen = panel
+
+
 func show_engine_lab() -> void:
     _clear()
     var editor := EngineEditor.new()
@@ -95,6 +104,13 @@ func show_settings() -> void:
     current_screen = panel
 
 
+func _leave_drive() -> void:
+    if arena != null and arena.car != null:
+        arena.car.save_maintenance()
+        GameState.save_game()
+    show_menu()
+
+
 func _add_back_button() -> void:
     _menu_button_layer = CanvasLayer.new()
     _menu_button_layer.layer = 20
@@ -105,5 +121,5 @@ func _add_back_button() -> void:
     button.position = Vector2(18.0, 700.0 - 66.0)
     button.size = Vector2(110.0, 48.0)
     button.add_theme_font_size_override("font_size", 18)
-    button.pressed.connect(show_menu)
+    button.pressed.connect(_leave_drive)
     _menu_button_layer.add_child(button)

@@ -55,6 +55,10 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 - `scripts/sim/career.gd` - kontrak, upah, reputasi, level bengkel, misi aktif.
 - `scripts/ui/career_panel.gd` - daftar kontrak, dompet, dan upgrade bengkel.
 - `data/career/jobs.json` - data 6 kontrak.
+- `scripts/sim/maintenance.gd` - keausan oli/rem/ban, interval, biaya servis.
+- `scripts/ui/service_panel.gd` - panel servis dan perbaikan.
+- Car memuat/menyimpan kondisi ke `GameState.progress.maintenance`; HUD
+  menampilkan peringatan oli/rem/ban.
 - BuildMode punya `economy_mode`; `purchase()` memotong uang karier sebelum uji.
 - Arena menghitung jarak dan waktu misi; HUD menampilkan progres kontrak.
 - Pengaturan punya pilihan kendaraan (sedan, pikap, bus, camper, motor, skuter).

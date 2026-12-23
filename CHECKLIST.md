@@ -314,8 +314,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D08 | Kebakaran | BELUM | Belum ada |
 | D09 | Overheat | SEBAGIAN | Suhu dan status overheat ada; kerusakan belum |
 | D10 | Mesin jebol | BELUM | Belum ada |
-| D11 | Karat dan part aus | BELUM | Belum ada |
-| D12 | Diagnosa, perbaikan, jadwal servis | BELUM | Belum ada |
+| D11 | Karat dan part aus | SEBAGIAN | Oli, kampas rem, dan ban aus dari jarak/rem; karat panel belum |
+| D12 | Diagnosa, perbaikan, jadwal servis | SEBAGIAN | Panel servis: diagnosa kondisi, biaya, perbaikan, interval oli 500 km; jadwal kalender belum |
 | D13 | Tutorial | BELUM | Belum ada |
 | D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SEBAGIAN | Peringatan di Lab Mesin, belum sebelum start |
 | D15 | Undo | SEBAGIAN | Undo mode rakit; undo mengemudi belum |

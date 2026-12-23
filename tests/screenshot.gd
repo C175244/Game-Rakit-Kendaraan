@@ -19,6 +19,15 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_career.png")
     career.queue_free()
+    GameState.progress["maintenance"] = {"oil_life": 0.18, "brake_wear": 0.86,
+        "tire_wear": 0.64, "distance_km": 2240.0}
+    var service := ServicePanel.new()
+    get_tree().root.add_child(service)
+    await _settle()
+    _save("res://build/shot_service.png")
+    service.queue_free()
+    GameState.progress["maintenance"] = {"oil_life": 1.0, "brake_wear": 0.0,
+        "tire_wear": 0.0, "distance_km": 0.0}
     CareerSystem.accept(GameState.progress, "sayur")
     var arena := Arena.new()
     get_tree().root.add_child(arena)

@@ -31,6 +31,10 @@ func _ready() -> void:
     await _frames(5)
     _check(main.current_screen is CareerPanel, "career opens")
 
+    main.show_service()
+    await _frames(5)
+    _check(main.current_screen is ServicePanel, "service opens")
+
     main.show_settings()
     await _frames(5)
     _check(main.current_screen is SettingsPanel, "settings open")

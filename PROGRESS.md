@@ -9,12 +9,13 @@ kopling, ban, pelek, kemudi Ackermann, ARB, rem angin, bahan bakar, dan listrik
 dasar sudah ada. Tahap 6 sudah mulai: baut dengan ukuran/grade/torsi, alat torsi
 manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
-misi jarak dengan batas waktu. Dari 240 item CHECKLIST, 104 SELESAI,
-47 SEBAGIAN, 89 BELUM.
+misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
+dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
+104 SELESAI, 49 SEBAGIAN, 87 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
-- Menu utama: Kemudikan, Karier, Lab Mesin, Rakit, Pengaturan.
+- Menu utama: Kemudikan, Karier, Servis, Lab Mesin, Rakit, Pengaturan.
 - Kemudikan: mobil sedan template di arena datar. Gas, rem, kopling, rem tangan,
   gigi naik/turun, lampu, wiper, klakson, kamera (orang pertama, orang ketiga,
   drone), dan reset.
@@ -40,6 +41,12 @@ misi jarak dengan batas waktu. Dari 240 item CHECKLIST, 104 SELESAI,
 - Muatan kontrak: sayur 120 kg, penumpang 280 kg, lumpur 200 kg, bus 1.800 kg.
   Muatan menambah massa dan menggeser pusat massa ke belakang; HUD menampilkan
   "Muatan ... kg".
+- Servis: oli mesin, kampas rem, dan ban punya kondisi 0-100%. Oli habis dalam
+  500 km, rem 1.200 km, ban 900 km; rem lebih cepat aus kalau sering diinjak.
+  Oli low mengurangi tenaga 15%, rem aus mengurangi daya rem 45%, ban aus
+  mengurangi cengkeraman 30%. Panel Servis menampilkan kondisi, status
+  (baik/aus/kritis), biaya perbaikan (Rp 350/1.200/1.800), "Servis semua", dan
+  jarak ganti oli berikutnya. Kondisi disimpan saat keluar dari arena.
 - Rakit & beli (dari Karier): biaya part (10x biaya material + Rp 500 jasa),
   biaya suspensi (Rp 900-3.500), dan pelek (Rp 800 + Rp 120/inci di atas 12").
   Tombol "Beli & Uji" memotong uang; kalau kurang, tombol menolak dan menampilkan
@@ -59,14 +66,15 @@ misi jarak dengan batas waktu. Dari 240 item CHECKLIST, 104 SELESAI,
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **597 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **629 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
-  part, muatan karier, dan integrasi rakit -> kemudikan -> simpan -> muat.
-- `godot --headless --path . tests/smoke_main.tscn` -> **9/9 lulus**: menu utama,
-  arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Pengaturan, dan kembali ke
-  menu bisa dibuka tanpa error.
+  part, muatan karier, keausan/servis, dan integrasi rakit -> kemudikan ->
+  simpan -> muat.
+- `godot --headless --path . tests/smoke_main.tscn` -> **10/10 lulus**: menu
+  utama, arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Servis, Pengaturan,
+  dan kembali ke menu bisa dibuka tanpa error.
 - Sepuluh mesin acuan: galat tenaga/torsi puncak maksimum 8.7 % (latih) dan
   11.3 % (uji), di bawah target 15 %.
 - Tiga contoh wajib SPEC bagian 8 lulus:
@@ -192,7 +200,9 @@ Belum (tercatat di KNOWN_ISSUES):
   memotong uang karier, sedangkan sandbox gratis.
 - Muatan: massa dan CoM kendaraan ikut berubah saat kontrak membawa muatan;
   HUD menampilkan berat muatan.
-- Tes: 597 lulus.
+- Servis: keausan dan biaya perbaikan diuji; kondisi tersimpan di save dan
+  memengaruhi tenaga, rem, serta cengkeraman.
+- Tes: 629 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
