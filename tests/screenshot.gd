@@ -21,7 +21,8 @@ func _ready() -> void:
     career.queue_free()
     GameState.progress["maintenance"] = {"oil_life": 0.18, "brake_wear": 0.86,
         "tire_wear": 0.64, "distance_km": 2240.0,
-        "body_damage": 0.45, "glass_damage": 0.7, "chassis_damage": 0.2, "crashes": 3}
+        "body_damage": 0.45, "glass_damage": 0.7, "chassis_damage": 0.2, "crashes": 3,
+        "punctured": true, "fuel_leak": true}
     var service := ServicePanel.new()
     get_tree().root.add_child(service)
     await _settle()

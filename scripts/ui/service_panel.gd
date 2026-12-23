@@ -43,13 +43,14 @@ func _ready() -> void:
     _next.add_theme_color_override("font_color", Color(0.65, 0.85, 1.0))
     box.add_child(_next)
 
+    var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    box.add_child(scroll)
     _rows = VBoxContainer.new()
-    _rows.add_theme_constant_override("separation", 10)
-    box.add_child(_rows)
-
-    var spacer := Control.new()
-    spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    box.add_child(spacer)
+    _rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _rows.add_theme_constant_override("separation", 6)
+    scroll.add_child(_rows)
 
     var footer := HBoxContainer.new()
     footer.add_theme_constant_override("separation", 12)
@@ -84,7 +85,7 @@ func refresh() -> void:
         MaintenanceSystem.next_oil_service_km(state)]
     for child in _rows.get_children():
         child.queue_free()
-    for kind in ["oil", "brakes", "tires", "body", "glass", "chassis"]:
+    for kind in ["oil", "brakes", "tires", "body", "glass", "chassis", "leak"]:
         _rows.add_child(_row(state, kind))
     var cost := MaintenanceSystem.service_cost(GameState.progress)
     _all_button.text = "%s (Rp %d)" % [GameState.t("service_all"), cost]
@@ -96,7 +97,7 @@ func _row(state: Dictionary, kind: String) -> Control:
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.10, 0.13, 0.17, 0.96)
     style.set_corner_radius_all(10)
-    style.set_content_margin_all(12)
+    style.set_content_margin_all(9)
     panel.add_theme_stylebox_override("panel", style)
 
     var row := HBoxContainer.new()
@@ -133,7 +134,7 @@ func _row(state: Dictionary, kind: String) -> Control:
     var button := Button.new()
     button.text = "%s (Rp %d)" % [GameState.t("repair"),
         MaintenanceSystem.repair_cost(kind)]
-    button.custom_minimum_size = Vector2(200.0, 46.0)
+    button.custom_minimum_size = Vector2(200.0, 42.0)
     button.add_theme_font_size_override("font_size", 16)
     var needed := MaintenanceSystem.needs_service(state, kind)
     button.disabled = not needed or int(GameState.progress.get("money", 0)) \

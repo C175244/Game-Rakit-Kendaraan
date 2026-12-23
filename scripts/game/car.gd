@@ -54,6 +54,8 @@ var body_damage := 0.0
 var glass_damage := 0.0
 var chassis_damage := 0.0
 var crashes := 0
+var punctured := false
+var fuel_leak := false
 var _base_distance_km := 0.0
 var _all_parts: Array[Dictionary] = []
 var _broken_parts := 0
@@ -216,7 +218,10 @@ func set_tire_pressure(kpa: float) -> void:
 
 
 func _tire_factor() -> float:
-    return lerpf(1.0, 0.70, clampf(tire_wear, 0.0, 1.0))
+    var factor := lerpf(1.0, 0.70, clampf(tire_wear, 0.0, 1.0))
+    if punctured:
+        factor *= 0.5
+    return factor
 
 
 func _apply_wear_grip() -> void:
@@ -234,6 +239,8 @@ func _load_maintenance() -> void:
     glass_damage = clampf(float(d.get("glass_damage", 0.0)), 0.0, 1.0)
     chassis_damage = clampf(float(d.get("chassis_damage", 0.0)), 0.0, 1.0)
     crashes = int(d.get("crashes", 0))
+    punctured = bool(d.get("punctured", false))
+    fuel_leak = bool(d.get("fuel_leak", false))
     _base_distance_km = float(d["distance_km"])
 
 
@@ -257,9 +264,19 @@ func apply_impact(kmh: float) -> void:
     if kmh > 55.0:
         chassis_damage = clampf(chassis_damage + (kmh - 55.0) / 200.0, 0.0, 1.0)
     vibration = maxf(vibration, clampf(kmh / 60.0, 0.0, 1.0))
+    if kmh > 45.0 and not punctured:
+        puncture_tire()
+    if kmh > 60.0 and not fuel_leak:
+        fuel_leak = true
     if kmh > 70.0 and detach_crash_part():
         pass
     _apply_damage_visuals()
+
+
+func puncture_tire() -> void:
+    punctured = true
+    tire_pressure_kpa = minf(tire_pressure_kpa, 90.0)
+    _apply_wear_grip()
 
 
 func detach_crash_part() -> bool:
@@ -312,6 +329,8 @@ func save_maintenance() -> void:
     d["glass_damage"] = glass_damage
     d["chassis_damage"] = chassis_damage
     d["crashes"] = crashes
+    d["punctured"] = punctured
+    d["fuel_leak"] = fuel_leak
 
 
 func toggle_low_range() -> bool:
@@ -712,6 +731,8 @@ func _update_thermal(dt: float) -> void:
     thermal.step(dt, heat, linear_velocity.length())
     if fuel != null and engine_running:
         fuel.step(dt, engine.fuel_flow_kg_s(engine_rpm, throttle))
+        if fuel_leak:
+            fuel.fuel_l = maxf(0.0, fuel.fuel_l - dt * 0.02)
     if electrical != null:
         var load := (8.0 if lights_on else 0.0) + (10.0 if wipers_on else 0.0)
         electrical.step(dt, engine_rpm, engine_running, load)
@@ -790,6 +811,10 @@ func state() -> Dictionary:
         warnings.append("chassis_crack")
     if _broken_parts > 0:
         warnings.append("part_broken")
+    if punctured:
+        warnings.append("tire_flat")
+    if fuel_leak:
+        warnings.append("fuel_leak")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -814,6 +839,8 @@ func state() -> Dictionary:
         "glass_damage": glass_damage,
         "chassis_damage": chassis_damage,
         "crashes": crashes,
+        "punctured": punctured,
+        "fuel_leak": fuel_leak,
         "next_service_km": MaintenanceSystem.next_oil_service_km(
             {"oil_life": oil_life}),
         "clutch_slip": drivetrain.clutch_slip,

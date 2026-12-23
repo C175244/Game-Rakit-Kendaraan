@@ -308,8 +308,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D02 | Retak | SEBAGIAN | Rangka retak >55 km/j; belum ada retak visual |
 | D03 | Patah | SEBAGIAN | Part patah/lepas saat benturan >70 km/j; panel struktur belum patah |
 | D04 | Kaca pecah | SEBAGIAN | Kaca retak >35 km/j dan material kaca berubah; belum ada pecahan |
-| D05 | Ban bocor | BELUM | Belum ada |
-| D06 | Kebocoran fluida | BELUM | Belum ada |
+| D05 | Ban bocor | SEBAGIAN | Ban bocor saat benturan >45 km/j: tekanan turun, grip separuh, diganti lewat servis ban; belum ada ban serep/visual |
+| D06 | Kebocoran fluida | SEBAGIAN | Bocor bahan bakar saat benturan >60 km/j: bahan bakar menetes, diperbaiki lewat servis kebocoran; oli/coolant belum |
 | D07 | Korsleting | BELUM | Belum ada |
 | D08 | Kebakaran | BELUM | Belum ada |
 | D09 | Overheat | SEBAGIAN | Suhu dan status overheat ada; kerusakan belum |

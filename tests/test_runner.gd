@@ -671,6 +671,8 @@ func _test_maintenance() -> void:
     check(MaintenanceSystem.repair_cost("body") == 2500, "body repair price")
     check(MaintenanceSystem.repair_cost("glass") == 1200, "glass repair price")
     check(MaintenanceSystem.repair_cost("chassis") == 4000, "chassis repair price")
+    check(MaintenanceSystem.repair_cost("leak") == 900, "leak repair price")
+    check_near(MaintenanceSystem.condition(state, "leak"), 1.0, 0.001, "new car has no leak")
     check(MaintenanceSystem.repair(prog, "oil"), "oil can be changed")
     check_near(MaintenanceSystem.condition(state, "oil"), 1.0, 0.001, "oil is refilled")
     check(int(prog["money"]) == 4650, "oil change deducts money")
@@ -689,6 +691,13 @@ func _test_maintenance() -> void:
     check(MaintenanceSystem.repair(prog, "body"), "body can be repaired")
     check_near(MaintenanceSystem.condition(state, "body"), 1.0, 0.001, "body is straight again")
     check(MaintenanceSystem.repair(prog, "glass"), "glass can be replaced")
+    state["fuel_leak"] = true
+    state["punctured"] = true
+    check(MaintenanceSystem.status_for(state, "leak") == "critical", "leak is critical")
+    check(MaintenanceSystem.repair(prog, "leak"), "leak can be repaired")
+    check_near(MaintenanceSystem.condition(state, "leak"), 1.0, 0.001, "leak is sealed")
+    check(MaintenanceSystem.repair(prog, "tires"), "tires can be replaced")
+    check(not bool(state["punctured"]), "new tires are not punctured")
     check(MaintenanceSystem.repair(prog, "chassis"), "chassis can be repaired")
     check_near(MaintenanceSystem.condition(state, "chassis"), 1.0, 0.001, "chassis is sound again")
     state["oil_life"] = 0.5
@@ -728,11 +737,16 @@ func _test_maintenance() -> void:
     check_near(car.chassis_damage, 0.0, 0.001, "mild impact keeps the chassis")
     check(int(car.crashes) == 1, "impact counts as a crash")
     car.register_speed_drop(30.0)
+    check(car.punctured, "severe impact punctures a tire")
+    check(car.tire_pressure_kpa <= 90.0, "punctured tire loses pressure")
+    check(car.fuel_leak, "severe impact starts a fuel leak")
     check(car.glass_damage > 0.0, "severe impact cracks the glass")
     check(car.chassis_damage > 0.0, "severe impact cracks the chassis")
     var crash_state := car.state()
     check(Array(crash_state["warnings"]).has("body_dent"), "HUD warns about dents")
     check(Array(crash_state["warnings"]).has("glass_crack"), "HUD warns about cracked glass")
+    check(Array(crash_state["warnings"]).has("tire_flat"), "HUD warns about the flat tire")
+    check(Array(crash_state["warnings"]).has("fuel_leak"), "HUD warns about the fuel leak")
     check(Array(crash_state["warnings"]).has("chassis_crack"), "HUD warns about a cracked chassis")
     check(car._body_mesh.rotation.z > 0.0, "dented body is visibly tilted")
     var glass_mat := car._cabin_mesh.material_override as StandardMaterial3D
@@ -756,6 +770,8 @@ func _test_maintenance() -> void:
     check_near(float(saved["distance_km"]), 12.5, 0.01, "maintenance saves total distance")
     check(float(saved["body_damage"]) > 0.0, "maintenance saves body damage")
     check(int(saved["crashes"]) == 2, "maintenance saves the crash count")
+    check(bool(saved["punctured"]), "maintenance saves the puncture")
+    check(bool(saved["fuel_leak"]), "maintenance saves the fuel leak")
     car.free()
     GameState.progress["maintenance"] = saved_maint if saved_maint != null else null
     if saved_maint == null:

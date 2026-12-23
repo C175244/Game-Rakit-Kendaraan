@@ -56,7 +56,7 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 - `scripts/ui/career_panel.gd` - daftar kontrak, dompet, dan upgrade bengkel.
 - `data/career/jobs.json` - data 6 kontrak.
 - Arena punya map `arena`, `sirkuit`, `kota`; kontrak memilih map lewat data.
-- `scripts/sim/maintenance.gd` - keausan, kerusakan bodi/kaca/rangka, biaya servis.
+- `scripts/sim/maintenance.gd` - keausan, kerusakan, ban bocor, kebocoran, biaya servis.
 - `scripts/ui/service_panel.gd` - panel servis dan perbaikan.
 - Car memuat/menyimpan kondisi ke `GameState.progress.maintenance`; HUD
   menampilkan peringatan oli/rem/ban dan kerusakan tabrakan. Kerusakan juga

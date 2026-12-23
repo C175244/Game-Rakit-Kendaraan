@@ -7,7 +7,10 @@
 - Part yang patah hilang selama sesi, tetapi kembali saat blueprint dimuat ulang.
 - Kerusakan tidak memengaruhi handling atau aerodinamika; baru peringatan,
   massa part hilang, dan biaya perbaikan.
-- Belum ada ban bocor, kebocoran fluida, korsleting, kebakaran, atau mesin jebol.
+- Ban bocor hanya menurunkan tekanan/grip; belum ada ban serep, getaran, atau
+  visual ban kempes.
+- Kebocoran hanya bahan bakar; oli dan coolant belum, dan tidak ada genangan.
+- Belum ada korsleting, kebakaran, atau mesin jebol.
 
 ## Map
 

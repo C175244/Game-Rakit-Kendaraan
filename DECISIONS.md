@@ -215,3 +215,13 @@ dari daftar part kendaraan (massa ikut turun).
 Alasan: memberi umpan balik visual tanpa deformasi mesh per titik. Batas: part
 yang patah kembali saat kendaraan dimuat ulang dari blueprint, dan kaca belum
 pecah menjadi serpihan.
+
+## 33. Ban bocor dan kebocoran bahan bakar dari benturan
+
+Keputusan: benturan >45 km/j membolongkan ban (tekanan maksimal 90 kPa, grip
+dikalikan 0,5), >60 km/j membuat bahan bakar bocor 0,02 L/detik saat mesin
+hidup. Ban bocor membuat kondisi ban langsung kritis dan diganti lewat servis
+ban; kebocoran diperbaiki lewat baris Kebocoran Rp 900.
+
+Alasan: memakai ambang benturan yang sudah ada, tanpa simulasi ban serep atau
+aliran fluida. Batas: hanya bahan bakar yang bocor; oli dan coolant belum.
