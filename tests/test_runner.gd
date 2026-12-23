@@ -32,6 +32,7 @@ func _ready() -> void:
     _test_bolts_and_torque()
     _test_maintenance()
     await _test_career()
+    await _test_maps()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -729,6 +730,10 @@ func _test_career() -> void:
     check_near(float(sayur.get("cargo_kg", 0.0)), 120.0, 0.1, "jobs carry cargo mass")
     check(float(CareerSystem.job("bus_kota").get("cargo_kg", 0.0)) > 1000.0,
         "bus job carries passengers")
+    check(String(CareerSystem.job("bus_kota").get("map", "")) == "kota",
+        "bus job uses the city map")
+    check(String(CareerSystem.job("sirkuit").get("map", "")) == "sirkuit",
+        "track job uses the circuit map")
     check(CareerSystem.job_state(prog, sayur) == "available", "level 1 job is available")
     check(CareerSystem.job_state(prog, lumpur) == "locked", "level 2 job is locked")
     check(CareerSystem.can_accept(prog, sayur), "available job can be accepted")
@@ -812,6 +817,31 @@ func _test_career() -> void:
     await get_tree().process_frame
     GameState.progress = saved_progress
     GameState.save_game()
+
+
+func _test_maps() -> void:
+    print("-- maps: circuit and city worlds")
+    var saved_blueprint: Dictionary = GameState.blueprint.duplicate(true)
+    GameState.blueprint = {}
+    var circuit := Arena.new()
+    circuit.map_name = "sirkuit"
+    get_tree().root.add_child.call_deferred(circuit)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    check(circuit.car != null, "circuit map spawns a car")
+    check(circuit.map_name == "sirkuit", "circuit map name is kept")
+    circuit.queue_free()
+    await get_tree().process_frame
+    var city := Arena.new()
+    city.map_name = "kota"
+    get_tree().root.add_child.call_deferred(city)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    check(city.car != null, "city map spawns a car")
+    check(city.map_name == "kota", "city map name is kept")
+    city.queue_free()
+    await get_tree().process_frame
+    GameState.blueprint = saved_blueprint
 
 
 func _test_build_integration() -> void:

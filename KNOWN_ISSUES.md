@@ -1,6 +1,12 @@
 # KNOWN_ISSUES.md
 
-## Servis (terbaru)
+## Map (terbaru)
+
+- Sirkuit dan kota hanya dekorasi; grip, permukaan, dan fisika sama dengan arena.
+- Belum ada lalu lintas, pejalan kaki, pencatatan lap, atau jalan bercabang.
+- Gedung kota adalah kotak tabrakan sederhana.
+
+## Servis
 
 - Keausan hanya oli, kampas rem, dan ban; belum ada karat, kebocoran fluida,
   ban bocor, korsleting, atau mesin jebol.

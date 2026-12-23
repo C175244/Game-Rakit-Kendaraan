@@ -114,6 +114,33 @@ func _ready() -> void:
     _save("res://build/shot_bus_hud.png")
     bus.queue_free()
     bus_hud.queue_free()
+    await get_tree().process_frame
+    GameState.selected_vehicle = "sedan_template"
+    var circuit := Arena.new()
+    circuit.map_name = "sirkuit"
+    get_tree().root.add_child(circuit)
+    await _settle()
+    circuit.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    circuit.camera_rig.mode = 2
+    circuit.camera_rig.drone_yaw = 0.8
+    circuit.camera_rig.drone_pitch = 0.45
+    circuit.camera_rig.drone_distance = 40.0
+    await _settle()
+    _save("res://build/shot_map_sirkuit.png")
+    circuit.queue_free()
+    await get_tree().process_frame
+    var city := Arena.new()
+    city.map_name = "kota"
+    get_tree().root.add_child(city)
+    await _settle()
+    city.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    city.camera_rig.mode = 2
+    city.camera_rig.drone_yaw = 0.5
+    city.camera_rig.drone_pitch = 0.5
+    city.camera_rig.drone_distance = 30.0
+    await _settle()
+    _save("res://build/shot_map_kota.png")
+    city.queue_free()
     GameState.selected_vehicle = "sedan_template"
     get_tree().quit()
 

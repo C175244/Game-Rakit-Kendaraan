@@ -326,8 +326,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
 | W01 | Map bengkel | BELUM | Belum ada |
-| W02 | Map jalan raya dan kota | BELUM | Belum ada |
-| W03 | Map sirkuit | BELUM | Belum ada |
+| W02 | Map jalan raya dan kota | SEBAGIAN | Map kota dengan jalan, marka, dan gedung; lalu lintas dan jaringan jalan belum |
+| W03 | Map sirkuit | SEBAGIAN | Map sirkuit oval dengan garis tepi dan garis start; pencatatan lap belum |
 | W04 | Map padang pasir | BELUM | Belum ada |
 | W05 | Map hutan tropis | BELUM | Belum ada |
 | W06 | Map hutan salju | BELUM | Belum ada |

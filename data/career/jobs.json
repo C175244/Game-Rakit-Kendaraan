@@ -12,7 +12,8 @@
       "level": 1,
       "rep": 1,
       "cargo_kg": 120,
-      "cargo_z": 1.1
+      "cargo_z": 1.1,
+      "map": "arena"
     },
     {
       "id": "uji_rem",
@@ -26,7 +27,8 @@
       "level": 1,
       "rep": 1,
       "cargo_kg": 0,
-      "cargo_z": 0
+      "cargo_z": 0,
+      "map": "arena"
     },
     {
       "id": "penumpang",
@@ -40,7 +42,8 @@
       "level": 1,
       "rep": 2,
       "cargo_kg": 280,
-      "cargo_z": 0.5
+      "cargo_z": 0.5,
+      "map": "arena"
     },
     {
       "id": "lumpur",
@@ -54,7 +57,8 @@
       "level": 2,
       "rep": 2,
       "cargo_kg": 200,
-      "cargo_z": 1.0
+      "cargo_z": 1.0,
+      "map": "arena"
     },
     {
       "id": "bus_kota",
@@ -68,7 +72,8 @@
       "level": 2,
       "rep": 3,
       "cargo_kg": 1800,
-      "cargo_z": 0.8
+      "cargo_z": 0.8,
+      "map": "kota"
     },
     {
       "id": "sirkuit",
@@ -82,7 +87,8 @@
       "level": 3,
       "rep": 4,
       "cargo_kg": 0,
-      "cargo_z": 0
+      "cargo_z": 0,
+      "map": "sirkuit"
     }
   ]
 }

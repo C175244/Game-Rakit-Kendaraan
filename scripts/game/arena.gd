@@ -117,6 +117,8 @@ func _build_ground() -> void:
         "arena": Color(0.30, 0.32, 0.30),
         "track": Color(0.16, 0.17, 0.18),
         "highway": Color(0.22, 0.22, 0.24),
+        "sirkuit": Color(0.14, 0.15, 0.16),
+        "kota": Color(0.24, 0.24, 0.26),
     }
     mat.albedo_color = colors.get(map_name, colors["arena"])
     mat.roughness = 0.95
@@ -124,6 +126,11 @@ func _build_ground() -> void:
     body.add_child(mesh_instance)
     add_child(body)
 
+    if map_name == "sirkuit":
+        _build_circuit()
+        return
+    if map_name == "kota":
+        _build_city()
     for i in range(-6, 7):
         var line := MeshInstance3D.new()
         var line_mesh := BoxMesh.new()
@@ -134,6 +141,53 @@ func _build_ground() -> void:
         line.material_override = line_mat
         line.position = Vector3(i * 8.0, 0.02, 0.0)
         add_child(line)
+
+
+func _build_circuit() -> void:
+    for radius in [22.0, 34.0]:
+        var ring := MeshInstance3D.new()
+        var torus := TorusMesh.new()
+        torus.inner_radius = radius - 0.15
+        torus.outer_radius = radius + 0.15
+        ring.mesh = torus
+        ring.position.y = 0.03
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = Color(0.92, 0.92, 0.88)
+        ring.material_override = mat
+        add_child(ring)
+    var start_line := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(8.0, 0.03, 1.2)
+    start_line.mesh = box
+    start_line.position = Vector3(0.0, 0.04, -49.0)
+    var start_mat := StandardMaterial3D.new()
+    start_mat.albedo_color = Color(0.95, 0.95, 0.95)
+    start_line.material_override = start_mat
+    add_child(start_line)
+
+
+func _build_city() -> void:
+    var concrete := StandardMaterial3D.new()
+    concrete.albedo_color = Color(0.55, 0.54, 0.50)
+    concrete.roughness = 0.9
+    for side in [-1.0, 1.0]:
+        for i in range(5):
+            for height in [8.0, 14.0, 20.0]:
+                var building := StaticBody3D.new()
+                building.position = Vector3(side * (26.0 + height * 0.4), height * 0.5,
+                    -60.0 + i * 30.0)
+                var shape := CollisionShape3D.new()
+                var body_box := BoxShape3D.new()
+                body_box.size = Vector3(10.0, height, 14.0)
+                shape.shape = body_box
+                building.add_child(shape)
+                var mesh := MeshInstance3D.new()
+                var mesh_box := BoxMesh.new()
+                mesh_box.size = Vector3(10.0, height, 14.0)
+                mesh.mesh = mesh_box
+                mesh.material_override = concrete
+                building.add_child(mesh)
+                add_child(building)
 
 
 func _build_props() -> void:

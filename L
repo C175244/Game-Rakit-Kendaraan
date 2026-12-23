@@ -23,11 +23,11 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 0 | 5 | 11 |
-| W. Dunia, mode, pengujian | 16 | 3 | 2 | 11 |
+| W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **104** | **49** | **87** |
+| **Total** | **240** | **104** | **51** | **85** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -326,8 +326,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
 | W01 | Map bengkel | BELUM | Belum ada |
-| W02 | Map jalan raya dan kota | BELUM | Belum ada |
-| W03 | Map sirkuit | BELUM | Belum ada |
+| W02 | Map jalan raya dan kota | SEBAGIAN | Map kota dengan jalan, marka, dan gedung; lalu lintas dan jaringan jalan belum |
+| W03 | Map sirkuit | SEBAGIAN | Map sirkuit oval dengan garis tepi dan garis start; pencatatan lap belum |
 | W04 | Map padang pasir | BELUM | Belum ada |
 | W05 | Map hutan tropis | BELUM | Belum ada |
 | W06 | Map hutan salju | BELUM | Belum ada |

@@ -186,3 +186,13 @@ keausan rem. Efek: tenaga -15% saat oli habis, rem -45% saat kampas habis, grip
 
 Alasan: cukup terasa dalam beberapa kontrak tanpa sistem servis berkala yang
 rumit. Batas: belum ada karat, kebocoran, ban bocor, atau jadwal servis tanggal.
+
+## 30. Map sederhana berbasis dekorasi
+
+Keputusan: sirkuit dan kota dibuat dari mesh dekorasi di arena yang sama; fisik
+jalan, grip, dan ukuran dunia tidak berbeda. Kontrak memilih map lewat field
+`map` di data pekerjaan.
+
+Alasan: memberi variasi visual dan konteks kontrak tanpa sistem streaming atau
+jaringan jalan. Batas: belum ada lalu lintas, pencatatan lap, atau permukaan
+khusus per map.
