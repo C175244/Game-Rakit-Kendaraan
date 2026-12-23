@@ -23,11 +23,11 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 0 | 3 | 13 |
-| W. Dunia, mode, pengujian | 16 | 1 | 4 | 11 |
+| W. Dunia, mode, pengujian | 16 | 3 | 2 | 11 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **102** | **49** | **89** |
+| **Total** | **240** | **104** | **47** | **89** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -337,8 +337,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | W10 | Alat uji: dyno | SELESAI | Lab Mesin |
 | W11 | Alat uji: wind tunnel | BELUM | Belum ada |
 | W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SEBAGIAN | Jarak pengereman dihitung; tanjakan/beban/grafik belum |
-| W13 | Sandbox semua part gratis | SEBAGIAN | Mode rakit gratis, belum ada ekonomi |
-| W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | SEBAGIAN | 6 kontrak, upah, reputasi, level bengkel, misi jarak + waktu; beli part dan ekonomi part belum |
+| W13 | Sandbox semua part gratis | SELESAI | Rakit dari menu gratis; biaya hanya di "Rakit & beli" dari Karier |
+| W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | SELESAI | 6 kontrak, upah, reputasi, level bengkel, beli part di Rakit & beli, upgrade bengkel |
 | W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | BELUM | Belum ada |
 | W16 | Mulai dari mesin, rangka, atau kendaraan template | SEBAGIAN | Template kendaraan bisa; mulai dari mesin/rangka belum |
 

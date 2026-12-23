@@ -3,6 +3,7 @@ extends Control
 
 signal closed
 signal start_requested
+signal build_requested
 
 var _money: Label
 var _level: Label
@@ -61,6 +62,15 @@ func _ready() -> void:
     var footer := HBoxContainer.new()
     footer.add_theme_constant_override("separation", 12)
     box.add_child(footer)
+
+    var build_button := Button.new()
+    build_button.text = GameState.t("garage_build")
+    build_button.custom_minimum_size = Vector2(220.0, 48.0)
+    build_button.add_theme_font_size_override("font_size", 18)
+    build_button.pressed.connect(func():
+        GameState.save_game()
+        build_requested.emit())
+    footer.add_child(build_button)
 
     _upgrade = Button.new()
     _upgrade.custom_minimum_size = Vector2(300.0, 48.0)

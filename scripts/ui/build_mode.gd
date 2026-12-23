@@ -53,6 +53,8 @@ var _damper_slider: HSlider
 var _ride_slider: HSlider
 var _susp_info: Label
 var _rim_option: OptionButton
+var _cost_label: Label
+var economy_mode := false
 var _bolt_label: Label
 var _torque_slider: HSlider
 var _tighten_button: Button
@@ -258,6 +260,8 @@ func _build_ui() -> void:
     _props.add_child(_part_list_label)
     _mass_label = _label("")
     _props.add_child(_mass_label)
+    _cost_label = _label("")
+    _props.add_child(_cost_label)
     _strength_label = _label("")
     _props.add_child(_strength_label)
 
@@ -365,7 +369,9 @@ func _build_ui() -> void:
     _action_button(actions, GameState.t("snap"), _toggle_snap)
     _action_button(actions, GameState.t("save"), _save)
     _action_button(actions, GameState.t("tighten_all"), _tighten_all)
-    _test_button = _action_button(actions, GameState.t("test_drive"), _test_drive)
+    _test_button = _action_button(actions,
+        GameState.t("buy_and_test") if economy_mode else GameState.t("test_drive"),
+        _test_drive)
     _action_button(actions, GameState.t("back"), func(): closed.emit())
 
     _info = Label.new()
@@ -762,6 +768,12 @@ func _refresh() -> void:
         GameState.t("chassis"), String(preset.get("name", chassis_id)),
         float(preset.get("base_mass_kg", 0.0)), float(preset.get("strength_nm", 0.0))]
     _mass_label.text = "%s: %.1f kg" % [GameState.t("total_mass"), total]
+    var cost_text := "%s: Rp %d" % [GameState.t("build_cost"), purchase_cost()]
+    if economy_mode:
+        cost_text += " | %s: Rp %d" % [GameState.t("money"), int(GameState.progress.get("money", 0))]
+    _cost_label.text = cost_text
+    _cost_label.modulate = Color(1.0, 0.65, 0.35) if economy_mode and not can_afford() \
+        else Color(0.85, 0.9, 0.95)
     var susp := PartDB.suspension_preset(suspension_id)
     _susp_info.text = "%s: %s | %s %.0f N/mm | %s %.0f Ns/mm | %s %.0f mm" % [
         GameState.t("suspension"), String(susp.get("name", suspension_id)),
@@ -1105,7 +1117,41 @@ func _save() -> void:
     _info.text = "%s: %s (%d)" % [GameState.t("save"), GameState.t("saved"), parts.size()]
 
 
+func total_cost() -> float:
+    var parts_cost := 0.0
+    for part in parts:
+        parts_cost += float(PartDB.resolve_part(part).get("cost", 0.0))
+    var total := parts_cost * 10.0 + 500.0
+    total += float(PartDB.suspension_preset(suspension_id).get("cost", 0.0))
+    if rim_inch > 0.0:
+        total += 800.0 + maxf(0.0, rim_inch - 12.0) * 120.0
+    return total
+
+
+func purchase_cost() -> int:
+    return int(round(total_cost()))
+
+
+func can_afford() -> bool:
+    return not economy_mode or int(GameState.progress.get("money", 0)) >= purchase_cost()
+
+
+func purchase() -> bool:
+    if not economy_mode:
+        return true
+    var cost := purchase_cost()
+    if int(GameState.progress.get("money", 0)) < cost:
+        return false
+    GameState.progress["money"] = int(GameState.progress["money"]) - cost
+    GameState.save_game()
+    return true
+
+
 func _test_drive() -> void:
+    if economy_mode and not can_afford():
+        _info.text = "%s: Rp %d" % [GameState.t("not_enough_money"), purchase_cost()]
+        return
+    purchase()
     var data := blueprint()
     GameState.blueprint = data
     GameState.save_blueprint("user://blueprint.json", data)

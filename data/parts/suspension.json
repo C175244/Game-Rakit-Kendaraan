@@ -1,7 +1,47 @@
 {
-  "macpherson": {"name": "MacPherson", "spring_rate_n_mm": 35.0, "damper_ns_mm": 100.0, "travel_m": 0.22, "arb_n_m_deg": 0.0, "ride_height_m": 0.22},
-  "double_wishbone": {"name": "Double wishbone", "spring_rate_n_mm": 48.0, "damper_ns_mm": 120.0, "travel_m": 0.18, "arb_n_m_deg": 800.0, "ride_height_m": 0.20},
-  "offroad_long_travel": {"name": "Offroad long travel", "spring_rate_n_mm": 26.0, "damper_ns_mm": 80.0, "travel_m": 0.34, "arb_n_m_deg": 300.0, "ride_height_m": 0.30},
-  "leaf_axle": {"name": "Daun rigid axle", "spring_rate_n_mm": 60.0, "damper_ns_mm": 130.0, "travel_m": 0.16, "arb_n_m_deg": 0.0, "ride_height_m": 0.24},
-  "air_ride": {"name": "Air suspension", "spring_rate_n_mm": 40.0, "damper_ns_mm": 110.0, "travel_m": 0.25, "arb_n_m_deg": 500.0, "ride_height_m": 0.26}
+  "macpherson": {
+    "name": "MacPherson",
+    "spring_rate_n_mm": 35.0,
+    "damper_ns_mm": 100.0,
+    "travel_m": 0.22,
+    "arb_n_m_deg": 0.0,
+    "ride_height_m": 0.22,
+    "cost": 900
+  },
+  "double_wishbone": {
+    "name": "Double wishbone",
+    "spring_rate_n_mm": 48.0,
+    "damper_ns_mm": 120.0,
+    "travel_m": 0.18,
+    "arb_n_m_deg": 800.0,
+    "ride_height_m": 0.2,
+    "cost": 1600
+  },
+  "offroad_long_travel": {
+    "name": "Offroad long travel",
+    "spring_rate_n_mm": 26.0,
+    "damper_ns_mm": 80.0,
+    "travel_m": 0.34,
+    "arb_n_m_deg": 300.0,
+    "ride_height_m": 0.3,
+    "cost": 2200
+  },
+  "leaf_axle": {
+    "name": "Daun rigid axle",
+    "spring_rate_n_mm": 60.0,
+    "damper_ns_mm": 130.0,
+    "travel_m": 0.16,
+    "arb_n_m_deg": 0.0,
+    "ride_height_m": 0.24,
+    "cost": 1200
+  },
+  "air_ride": {
+    "name": "Air suspension",
+    "spring_rate_n_mm": 40.0,
+    "damper_ns_mm": 110.0,
+    "travel_m": 0.25,
+    "arb_n_m_deg": 500.0,
+    "ride_height_m": 0.26,
+    "cost": 3500
+  }
 }

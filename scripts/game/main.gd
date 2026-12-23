@@ -63,6 +63,7 @@ func show_career() -> void:
     var panel := CareerPanel.new()
     panel.closed.connect(show_menu)
     panel.start_requested.connect(show_drive)
+    panel.build_requested.connect(func(): show_build(true))
     add_child(panel)
     current_screen = panel
 
@@ -75,10 +76,11 @@ func show_engine_lab() -> void:
     current_screen = editor
 
 
-func show_build() -> void:
+func show_build(economy: bool = false) -> void:
     _clear()
     var build := BuildMode.new()
-    build.closed.connect(show_menu)
+    build.economy_mode = economy
+    build.closed.connect(show_career if economy else show_menu)
     build.test_drive_requested.connect(show_drive)
     add_child(build)
     current_screen = build

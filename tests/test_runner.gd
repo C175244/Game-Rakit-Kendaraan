@@ -756,6 +756,23 @@ func _test_build_integration() -> void:
     build.damper_ns_mm = 150.0
     build.ride_height_m = 0.30
 
+    check(build.total_cost() > 0.0, "placed parts have a build cost")
+    check(build.purchase_cost() == int(round(build.total_cost())),
+        "purchase cost rounds the build cost")
+    check(build.purchase(), "sandbox build does not charge money")
+    var saved_money := int(GameState.progress.get("money", 0))
+    GameState.progress["money"] = 0
+    build.economy_mode = true
+    check(not build.can_afford(), "empty wallet cannot afford the build")
+    check(not build.purchase(), "purchase fails without money")
+    check(int(GameState.progress["money"]) == 0, "failed purchase keeps the wallet")
+    GameState.progress["money"] = build.purchase_cost() + 50
+    check(build.can_afford(), "enough money can afford the build")
+    check(build.purchase(), "purchase succeeds with money")
+    check(int(GameState.progress["money"]) == 50, "purchase deducts the build cost")
+    build.economy_mode = false
+    GameState.progress["money"] = saved_money
+
     var blueprint := build.blueprint()
     check(int(blueprint.get("version", 0)) == 2, "blueprint uses format version 2")
     check(blueprint.get("parts", []).size() == 22, "blueprint keeps every placed part")

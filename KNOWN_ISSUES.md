@@ -4,7 +4,8 @@
 
 - Kontrak hanya mengejar jarak dan waktu; belum ada muatan/penumpang yang
   menambah massa atau berpindah.
-- Uang belum bisa dipakai membeli part; baru untuk upgrade level bengkel.
+- Harga part memakai pengali tetap 10x; belum ada stok/diskon.
+- Chassis tidak ditagih saat "Beli & Uji".
 - Semua kontrak berjalan di arena datar yang sama; peta kota/sirkuit belum ada.
 - Reputasi sudah dicatat tetapi belum mengunci/membuka kontrak sendiri.
 

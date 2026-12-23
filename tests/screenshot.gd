@@ -66,6 +66,20 @@ func _ready() -> void:
     var blueprint := build.blueprint()
     build.queue_free()
     await get_tree().process_frame
+    GameState.progress["money"] = 3500
+    var shop := BuildMode.new()
+    shop.economy_mode = true
+    get_tree().root.add_child(shop)
+    await _settle()
+    shop.add_part("chassis_ladder", Vector3(0.0, 0.0, 0.0))
+    shop.add_part("seat", Vector3(-0.35, 0.0, 0.2))
+    shop.add_part("roll_cage", Vector3(0.0, 0.0, 0.4))
+    shop.select_part(2)
+    await _settle()
+    _save("res://build/shot_build_economy.png")
+    shop.queue_free()
+    await get_tree().process_frame
+    await get_tree().process_frame
     var built_car := Arena.new()
     built_car.blueprint = blueprint
     get_tree().root.add_child(built_car)

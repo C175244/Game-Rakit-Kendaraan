@@ -158,3 +158,13 @@ reputasi, dan level bengkel disimpan di `GameState.progress`.
 Alasan: memberi loop karier yang jelas tanpa menunggu sistem muatan, penumpang,
 dan peta kota. Batas: belum ada muatan yang memengaruhi massa/CoM, belum ada
 pembelian part, dan bengkel belum punya tampilan fisik.
+
+## 27. Harga part = 10x biaya material + jasa
+
+Keputusan: biaya bangun = (biaya material semua part x 10) + Rp 500 jasa + biaya
+suspensi + biaya pelek. Chassis tidak ditagih karena kendaraan dianggap sudah
+dimiliki.
+
+Alasan: harga material mentah terlalu murah untuk jadi harga jual, sedangkan
+menagih chassis membuat kontrak pertama tidak terjangkau. Batas: belum ada
+diskon, stok, atau harga per bengkel.

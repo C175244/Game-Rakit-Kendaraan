@@ -8,9 +8,9 @@ Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 hampir selesai: drivetrai
 kopling, ban, pelek, kemudi Ackermann, ARB, rem angin, bahan bakar, dan listrik
 dasar sudah ada. Tahap 6 sudah mulai: baut dengan ukuran/grade/torsi, alat torsi
 manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
-karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, dan misi jarak
-dengan batas waktu. Dari 240 item CHECKLIST, 102 SELESAI, 49 SEBAGIAN,
-89 BELUM.
+karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
+misi jarak dengan batas waktu. Dari 240 item CHECKLIST, 104 SELESAI,
+47 SEBAGIAN, 89 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -37,6 +37,10 @@ dengan batas waktu. Dari 240 item CHECKLIST, 102 SELESAI, 49 SEBAGIAN,
   reputasi, dan level bengkel. Kontrak terkunci sampai level bengkel cukup.
   Naikkan bengkel Rp 2.500 x level; tiap level menambah upah 10%. Saat kontrak
   diterima, langsung masuk arena dengan target jarak dan batas waktu di HUD.
+- Rakit & beli (dari Karier): biaya part (10x biaya material + Rp 500 jasa),
+  biaya suspensi (Rp 900-3.500), dan pelek (Rp 800 + Rp 120/inci di atas 12").
+  Tombol "Beli & Uji" memotong uang; kalau kurang, tombol menolak dan menampilkan
+  kekurangan. Rakit dari menu utama tetap gratis (sandbox).
 - Pengaturan: bahasa Indonesia/Inggris, kualitas grafis, kedalaman simulasi,
   ukuran tombol, kopling otomatis, dan pilihan kendaraan (sedan, pikap, bus,
   camper, motor, skuter).
@@ -52,11 +56,11 @@ dengan batas waktu. Dari 240 item CHECKLIST, 102 SELESAI, 49 SEBAGIAN,
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **581 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **590 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
-  baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), 4000 part, dan
-  integrasi rakit -> kemudikan -> simpan -> muat.
+  baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
+  part, dan integrasi rakit -> kemudikan -> simpan -> muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **9/9 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Pengaturan, dan kembali ke
   menu bisa dibuka tanpa error.
@@ -181,7 +185,9 @@ Belum (tercatat di KNOWN_ISSUES):
 - Karier: `CareerSystem` menyimpan uang, reputasi, level bengkel, kontrak
   selesai, dan kontrak aktif di save. Misi arena menghitung jarak tempuh dan
   waktu; selesai/gagal langsung dicatat dan dibayar.
-- Tes: 581 lulus.
+- Ekonomi: biaya bangun dihitung dari part + suspensi + pelek; "Beli & Uji"
+  memotong uang karier, sedangkan sandbox gratis.
+- Tes: 590 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
