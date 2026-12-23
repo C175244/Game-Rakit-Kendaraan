@@ -272,7 +272,7 @@ Belum (tercatat di KNOWN_ISSUES):
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: sistem kustom selesai (104/104); lanjut map, cuaca, legalitas, dan item D yang masih SEBAGIAN.
+1. Bagian S: 99 dari 104 selesai; 5 item SEBAGIAN (S11, S49, S53, S54, S70). Lanjut map, cuaca, legalitas, dan item D yang masih SEBAGIAN.
 2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.
