@@ -1,0 +1,47 @@
+{
+  "id": "motor_template",
+  "name": "Motor 150",
+  "type": "motorcycle",
+  "mass_kg": 135,
+  "engine_id": "tpl_single_150",
+  "gearbox": {
+    "ratios": [
+      2.75,
+      1.83,
+      1.36,
+      1.1,
+      0.96
+    ],
+    "final_drive": 2.6,
+    "reverse": 3.4,
+    "efficiency": 0.92,
+    "clutch_capacity_nm": 247.5
+  },
+  "wheels": {
+    "radius_m": 0.3,
+    "width_m": 0.11,
+    "grip": 1.05,
+    "count": 2,
+    "driven": "rwd",
+    "suspension": {
+      "stiffness": 30.0,
+      "damping": 2.2,
+      "travel_m": 0.16
+    }
+  },
+  "aero": {
+    "cd": 0.55,
+    "frontal_area_m2": 0.55
+  },
+  "brakes": {
+    "max_force_n": 4000
+  },
+  "dimensions": {
+    "length": 2.0,
+    "width": 0.72,
+    "height": 1.1,
+    "wheelbase": 1.33,
+    "track": 0.7
+  },
+  "notes": "Motor roda dua."
+}

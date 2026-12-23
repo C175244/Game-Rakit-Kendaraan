@@ -1,0 +1,34 @@
+{
+  "id": "k20a",
+  "name": "Honda K20A 2.0",
+  "layout": "inline",
+  "fuel": "petrol",
+  "bore_mm": 86,
+  "stroke_mm": 86,
+  "cylinders": 4,
+  "compression_ratio": 11.5,
+  "cam_duration_deg": 240,
+  "valve_lift_mm": 11.5,
+  "intake_runner_m": 0.3,
+  "redline_rpm": 8400,
+  "idle_rpm": 850,
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 35.0,
+    "installed_force_n": 300.0,
+    "moving_mass_g": 90.0,
+    "piston_to_valve_clearance_mm": 2.0
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 1500.0,
+    "coolant_mass_kg": 6.0
+  },
+  "mass_kg": 148.0,
+  "reference": {
+    "peak_power_kw": 147,
+    "peak_power_rpm": 7800,
+    "peak_torque_nm": 193,
+    "peak_torque_rpm": 6100
+  },
+  "notes": "Reference engine. Tuned intake, high lift cams."
+}

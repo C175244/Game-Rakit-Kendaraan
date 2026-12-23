@@ -1,0 +1,29 @@
+{
+  "id": "tpl_single_150",
+  "name": "Single 150 4-Tak",
+  "layout": "single",
+  "fuel": "petrol",
+  "bore_mm": 57,
+  "stroke_mm": 58.6,
+  "cylinders": 1,
+  "compression_ratio": 9.5,
+  "cam_duration_deg": 205,
+  "valve_lift_mm": 7.5,
+  "intake_runner_m": 0.28,
+  "redline_rpm": 8500,
+  "idle_rpm": 1400,
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 26.0,
+    "installed_force_n": 220.0,
+    "moving_mass_g": 48.0,
+    "piston_to_valve_clearance_mm": 1.5
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 380.0,
+    "coolant_mass_kg": 1.4
+  },
+  "mass_kg": 32.0,
+  "reference": {},
+  "notes": "Template mesin motor kecil."
+}

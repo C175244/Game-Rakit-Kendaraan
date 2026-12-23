@@ -1,0 +1,47 @@
+{
+  "id": "camper_template",
+  "name": "Campervan",
+  "type": "campervan",
+  "mass_kg": 3200,
+  "engine_id": "tpl_i4_turbo_20",
+  "gearbox": {
+    "ratios": [
+      4.0,
+      2.4,
+      1.5,
+      1.0,
+      0.8
+    ],
+    "final_drive": 4.3,
+    "reverse": 3.4,
+    "efficiency": 0.92,
+    "clutch_capacity_nm": 360.0
+  },
+  "wheels": {
+    "radius_m": 0.36,
+    "width_m": 0.225,
+    "grip": 0.95,
+    "count": 4,
+    "driven": "fwd",
+    "suspension": {
+      "stiffness": 40.0,
+      "damping": 3.2,
+      "travel_m": 0.25
+    }
+  },
+  "aero": {
+    "cd": 0.45,
+    "frontal_area_m2": 3.6
+  },
+  "brakes": {
+    "max_force_n": 15000
+  },
+  "dimensions": {
+    "length": 5.6,
+    "width": 2.0,
+    "height": 2.6,
+    "wheelbase": 3.4,
+    "track": 1.7
+  },
+  "notes": "Campervan dengan interior (tahap 8)."
+}

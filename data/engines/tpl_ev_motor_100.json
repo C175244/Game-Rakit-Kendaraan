@@ -1,0 +1,29 @@
+{
+  "id": "tpl_ev_motor_100",
+  "name": "Motor Listrik 100 kW",
+  "layout": "electric",
+  "fuel": "electric",
+  "bore_mm": 0,
+  "stroke_mm": 0,
+  "cylinders": 1,
+  "compression_ratio": 1.0,
+  "cam_duration_deg": 0,
+  "valve_lift_mm": 0,
+  "intake_runner_m": 0.0,
+  "redline_rpm": 14000,
+  "idle_rpm": 0,
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 35.0,
+    "installed_force_n": 300.0,
+    "moving_mass_g": 90.0,
+    "piston_to_valve_clearance_mm": 2.0
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 900.0,
+    "coolant_mass_kg": 9.0
+  },
+  "mass_kg": 65.0,
+  "reference": {},
+  "notes": "Template motor listrik (model torsi konstan)."
+}

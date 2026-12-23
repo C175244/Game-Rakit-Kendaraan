@@ -1,0 +1,51 @@
+extends Node
+
+## Smoke test for the screen manager in scenes/main.tscn.
+
+var failures := 0
+
+
+func _ready() -> void:
+    var main: Node = load("res://scenes/main.tscn").instantiate()
+    get_tree().root.add_child.call_deferred(main)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    _check(main.current_screen is MainMenu, "starts on the main menu")
+
+    main.show_drive()
+    await _frames(5)
+    _check(main.arena != null, "arena created")
+    _check(main.hud != null, "hud created")
+    _check(main.controls != null, "touch controls created")
+
+    main.show_engine_lab()
+    await _frames(5)
+    _check(main.current_screen is EngineEditor, "engine lab opens")
+
+    main.show_build()
+    await _frames(5)
+    _check(main.current_screen is BuildMode, "build mode opens")
+
+    main.show_settings()
+    await _frames(5)
+    _check(main.current_screen is SettingsPanel, "settings open")
+
+    main.show_menu()
+    await _frames(5)
+    _check(main.current_screen is MainMenu, "returns to the menu")
+
+    print("smoke_main failures=%d" % failures)
+    get_tree().quit(1 if failures > 0 else 0)
+
+
+func _frames(count: int) -> void:
+    for i in range(count):
+        await get_tree().process_frame
+
+
+func _check(condition: bool, message: String) -> void:
+    if not condition:
+        failures += 1
+        push_error("FAIL: " + message)
+    else:
+        print("ok: " + message)

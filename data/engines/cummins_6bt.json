@@ -1,0 +1,51 @@
+{
+  "id": "cummins_6bt",
+  "name": "Cummins 6BT 5.9",
+  "layout": "inline",
+  "fuel": "diesel",
+  "bore_mm": 102,
+  "stroke_mm": 120,
+  "cylinders": 6,
+  "compression_ratio": 17.5,
+  "cam_duration_deg": 200,
+  "valve_lift_mm": 9.0,
+  "intake_runner_m": 1.2,
+  "redline_rpm": 3200,
+  "idle_rpm": 700,
+  "boost_curve": [
+    [
+      1000,
+      0.55
+    ],
+    [
+      1600,
+      1.0
+    ],
+    [
+      2500,
+      0.9
+    ],
+    [
+      3200,
+      0.65
+    ]
+  ],
+  "valve_train": {
+    "spring_rate_n_mm": 45.0,
+    "installed_force_n": 420.0,
+    "moving_mass_g": 140.0,
+    "piston_to_valve_clearance_mm": 3.0
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 1800.0,
+    "coolant_mass_kg": 18.0
+  },
+  "mass_kg": 520.0,
+  "reference": {
+    "peak_power_kw": 119,
+    "peak_power_rpm": 2500,
+    "peak_torque_nm": 542,
+    "peak_torque_rpm": 1600
+  },
+  "notes": "Reference engine. Turbo diesel, long intake path."
+}

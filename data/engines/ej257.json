@@ -1,0 +1,51 @@
+{
+  "id": "ej257",
+  "name": "Subaru EJ257 2.5",
+  "layout": "boxer",
+  "fuel": "petrol",
+  "bore_mm": 99.5,
+  "stroke_mm": 79,
+  "cylinders": 4,
+  "compression_ratio": 8.2,
+  "cam_duration_deg": 230,
+  "valve_lift_mm": 10.5,
+  "intake_runner_m": 0.4,
+  "redline_rpm": 6700,
+  "idle_rpm": 800,
+  "boost_curve": [
+    [
+      1500,
+      0.45
+    ],
+    [
+      2800,
+      0.9
+    ],
+    [
+      4500,
+      0.9
+    ],
+    [
+      6000,
+      0.75
+    ]
+  ],
+  "valve_train": {
+    "spring_rate_n_mm": 34.0,
+    "installed_force_n": 300.0,
+    "moving_mass_g": 88.0,
+    "piston_to_valve_clearance_mm": 1.8
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 1700.0,
+    "coolant_mass_kg": 7.5
+  },
+  "mass_kg": 190.0,
+  "reference": {
+    "peak_power_kw": 224,
+    "peak_power_rpm": 6000,
+    "peak_torque_nm": 392,
+    "peak_torque_rpm": 4000
+  },
+  "notes": "Held-out validation engine. Boxer turbo."
+}

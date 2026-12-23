@@ -1,0 +1,29 @@
+{
+  "id": "tpl_i4_1600_eco",
+  "name": "I4 1.6 Ekonomi",
+  "layout": "inline",
+  "fuel": "petrol",
+  "bore_mm": 78,
+  "stroke_mm": 83.6,
+  "cylinders": 4,
+  "compression_ratio": 10.5,
+  "cam_duration_deg": 212,
+  "valve_lift_mm": 8.2,
+  "intake_runner_m": 0.42,
+  "redline_rpm": 6200,
+  "idle_rpm": 780,
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 28.0,
+    "installed_force_n": 260.0,
+    "moving_mass_g": 75.0,
+    "piston_to_valve_clearance_mm": 2.2
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 900.0,
+    "coolant_mass_kg": 4.6
+  },
+  "mass_kg": 115.0,
+  "reference": {},
+  "notes": "Template mesin harian."
+}

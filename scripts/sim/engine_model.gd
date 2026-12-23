@@ -1,0 +1,342 @@
+class_name EngineModel
+extends RefCounted
+
+## Zero-dimensional engine model. Every number below is SI unless the name says
+## otherwise. The equations and the calibration are documented in PHYSICS.md.
+
+const GAMMA := 1.32
+const R_AIR := 287.05
+const P_AMB := 101325.0
+const T_AMB := 298.15
+const A_SOUND := 343.0
+const LHV := {"petrol": 43.5e6, "diesel": 42.7e6, "e85": 29.2e6, "electric": 0.0}
+const AFR_STOICH := {"petrol": 14.7, "diesel": 14.5, "e85": 9.8, "electric": 1.0}
+const AFR_POWER := {"petrol": 12.8, "diesel": 25.0, "e85": 8.5, "electric": 1.0}
+
+# Calibrated on five reference engines and validated on five held-out engines
+# (tools/calibrate_engine_model.py, worst held-out error 11.3 %).
+const ETA_HT := 0.70
+const FMEP_F0 := 0.35
+const FMEP_F1 := 0.05
+const FMEP_F2 := 0.001
+const PMEP_0 := 0.10
+const PMEP_1 := 0.0042
+const VE_BASE := 0.9321
+const VE_LIFT_K := 0.005
+const VE_DUR_K := 0.00172
+const COMP_EFF := 0.72
+const IC_EFF := 0.70
+
+var spec: Dictionary = {}
+
+
+func _init(data: Dictionary = {}) -> void:
+    spec = data
+
+
+func _num(key: String, fallback: float) -> float:
+    return float(spec.get(key, fallback))
+
+
+func fuel() -> String:
+    return String(spec.get("fuel", "petrol"))
+
+
+func is_diesel() -> bool:
+    return fuel() == "diesel"
+
+
+func is_electric() -> bool:
+    return fuel() == "electric"
+
+
+func bore() -> float:
+    # Out-of-range values are clamped so bad input cannot produce NaN.
+    return clampf(_num("bore_mm", 86.0), 0.0, 2000.0) / 1000.0
+
+
+func stroke() -> float:
+    return clampf(_num("stroke_mm", 86.0), 0.0, 2000.0) / 1000.0
+
+
+func cylinders() -> int:
+    return clampi(int(spec.get("cylinders", 4)), 0, 24)
+
+
+func compression_ratio() -> float:
+    return clampf(_num("compression_ratio", 10.0), 1.01, 30.0)
+
+
+func displacement() -> float:
+    if is_electric():
+        return 0.0
+    return PI / 4.0 * bore() * bore() * stroke() * float(cylinders())
+
+
+func duration_deg() -> float:
+    return clampf(_num("cam_duration_deg", 230.0), 1.0, 400.0)
+
+
+func lift_mm() -> float:
+    return clampf(_num("valve_lift_mm", 9.0), 0.0, 40.0)
+
+
+func runner_m() -> float:
+    return clampf(_num("intake_runner_m", 0.30), 0.05, 5.0)
+
+
+func redline_rpm() -> float:
+    return clampf(_num("redline_rpm", 7000.0), 0.0, 25000.0)
+
+
+func idle_rpm() -> float:
+    return clampf(_num("idle_rpm", 800.0), 0.0, 5000.0)
+
+
+func ve_scale() -> float:
+    return _num("ve_scale", 1.0)
+
+
+func ve_peak_rpm() -> float:
+    return maxf(1200.0, 5.3 * A_SOUND / runner_m() * (duration_deg() / 230.0))
+
+
+func volumetric_efficiency(rpm: float) -> float:
+    if is_electric():
+        return 1.0
+    var peak := ve_peak_rpm()
+    var width := peak * 0.55 + 2800.0 + 12.0 * (duration_deg() - 200.0)
+    var x := (rpm - peak) / maxf(1.0, width)
+    var shape := maxf(0.25, 1.0 - x * x)
+    var vmax := VE_BASE + VE_LIFT_K * (lift_mm() - 8.0) + VE_DUR_K * (duration_deg() - 200.0)
+    return clampf(vmax * shape * ve_scale(), 0.30, 1.30)
+
+
+func boost_at(rpm: float) -> float:
+    var pts: Array = spec.get("boost_curve", [])
+    if pts.is_empty():
+        return 0.0
+    var first := _point(pts[0])
+    if rpm <= first.x:
+        return first.y
+    var last := _point(pts[pts.size() - 1])
+    if rpm >= last.x:
+        return last.y
+    for i in range(pts.size() - 1):
+        var a := _point(pts[i])
+        var b := _point(pts[i + 1])
+        if rpm >= a.x and rpm <= b.x:
+            var f := (rpm - a.x) / maxf(1.0, b.x - a.x)
+            return lerpf(a.y, b.y, f)
+    return last.y
+
+
+func _point(raw: Variant) -> Vector2:
+    if raw is Array:
+        return Vector2(float(raw[0]), float(raw[1]))
+    if raw is Dictionary:
+        return Vector2(float(raw.get("rpm", 0.0)), float(raw.get("bar", 0.0)))
+    return Vector2.ZERO
+
+
+func manifold_pressure(rpm: float, ambient_p: float = P_AMB) -> float:
+    if is_electric():
+        return ambient_p
+    return ambient_p * (1.0 + boost_at(rpm))
+
+
+func manifold_temperature(rpm: float, ambient_t: float = T_AMB) -> float:
+    if is_electric():
+        return ambient_t
+    var boost := boost_at(rpm)
+    if boost <= 0.001:
+        return ambient_t + 15.0
+    var pr := 1.0 + boost
+    var t_out := ambient_t * (1.0 + (pow(pr, 0.2857) - 1.0) / COMP_EFF)
+    return t_out - IC_EFF * (t_out - ambient_t)
+
+
+func cycle_efficiency() -> float:
+    if is_electric():
+        return 0.90
+    var cr := compression_ratio()
+    if is_diesel():
+        var rc := 1.8 + 0.35 * cr / 17.0
+        return 1.0 - (1.0 / pow(cr, GAMMA - 1.0)) * (pow(rc, GAMMA) - 1.0) / (GAMMA * (rc - 1.0))
+    return 1.0 - 1.0 / pow(cr, GAMMA - 1.0)
+
+
+func indicated_efficiency() -> float:
+    if is_electric():
+        return cycle_efficiency()
+    return cycle_efficiency() * (0.98 if is_diesel() else 0.96) * ETA_HT
+
+
+func friction_mean_pressure_pa(rpm: float) -> float:
+    var sp := 2.0 * stroke() * rpm / 60.0
+    var bar := FMEP_F0 + FMEP_F1 * sp + FMEP_F2 * sp * sp
+    if is_diesel():
+        bar *= 1.15
+    return bar * 1e5
+
+
+func pumping_mean_pressure_pa(rpm: float) -> float:
+    if is_diesel():
+        return PMEP_0 * 1e5
+    var krpm := rpm / 1000.0
+    return (PMEP_0 + PMEP_1 * krpm * krpm) * 1e5
+
+
+func indicated_power_kw(rpm: float, throttle: float = 1.0,
+        ambient_p: float = P_AMB, ambient_t: float = T_AMB) -> float:
+    if rpm < 200.0:
+        return 0.0
+    var t := clampf(throttle, 0.0, 1.0)
+    if is_electric():
+        return _electric_power_kw(rpm, t)
+    var p_wot := manifold_pressure(rpm, ambient_p)
+    var p_man := lerpf(ambient_p * 0.10, p_wot, t)
+    var t_man := manifold_temperature(rpm, ambient_t)
+    var rho := p_man / (R_AIR * t_man)
+    var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / 120.0
+    var afr := lerpf(float(AFR_STOICH[fuel()]), float(AFR_POWER[fuel()]), t)
+    var mdot_f := mdot_a / afr
+    return mdot_f * float(LHV[fuel()]) * indicated_efficiency() / 1000.0
+
+
+func friction_power_kw(rpm: float) -> float:
+    return friction_mean_pressure_pa(rpm) * displacement() * rpm / 120.0 / 1000.0
+
+
+func pumping_power_kw(rpm: float) -> float:
+    return pumping_mean_pressure_pa(rpm) * displacement() * rpm / 120.0 / 1000.0
+
+
+func brake_power_kw(rpm: float, throttle: float = 1.0,
+        ambient_p: float = P_AMB, ambient_t: float = T_AMB) -> float:
+    if is_electric():
+        return _electric_power_kw(rpm, clampf(throttle, 0.0, 1.0))
+    var p := indicated_power_kw(rpm, throttle, ambient_p, ambient_t)
+    p -= friction_power_kw(rpm) + pumping_power_kw(rpm)
+    return maxf(0.0, p)
+
+
+func brake_torque_nm(rpm: float, throttle: float = 1.0,
+        ambient_p: float = P_AMB, ambient_t: float = T_AMB) -> float:
+    if rpm < 200.0:
+        return 0.0
+    return brake_power_kw(rpm, throttle, ambient_p, ambient_t) * 1000.0 / (rpm * TAU / 60.0)
+
+
+func fuel_flow_kg_s(rpm: float, throttle: float = 1.0,
+        ambient_p: float = P_AMB, ambient_t: float = T_AMB) -> float:
+    if rpm < 200.0 or is_electric():
+        return 0.0
+    var t := clampf(throttle, 0.0, 1.0)
+    var p_man := lerpf(ambient_p * 0.10, manifold_pressure(rpm, ambient_p), t)
+    var rho := p_man / (R_AIR * manifold_temperature(rpm, ambient_t))
+    var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / 120.0
+    var afr := lerpf(float(AFR_STOICH[fuel()]), float(AFR_POWER[fuel()]), t)
+    return mdot_a / afr
+
+
+func bsfc_g_kwh(rpm: float, throttle: float = 1.0) -> float:
+    var kw := brake_power_kw(rpm, throttle)
+    if kw <= 0.01 or is_electric():
+        return 0.0
+    return fuel_flow_kg_s(rpm, throttle) * 3.6e6 / kw
+
+
+func peak_power() -> Dictionary:
+    var best_kw := 0.0
+    var best_rpm := 0.0
+    var rpm := 800.0
+    while rpm <= redline_rpm():
+        var kw := brake_power_kw(rpm)
+        if kw > best_kw:
+            best_kw = kw
+            best_rpm = rpm
+        rpm += 50.0
+    return {"kw": best_kw, "rpm": best_rpm}
+
+
+func peak_torque() -> Dictionary:
+    var best_nm := 0.0
+    var best_rpm := 0.0
+    var rpm := 800.0
+    while rpm <= redline_rpm():
+        var nm := brake_torque_nm(rpm)
+        if nm > best_nm:
+            best_nm = nm
+            best_rpm = rpm
+        rpm += 50.0
+    return {"nm": best_nm, "rpm": best_rpm}
+
+
+func dyno_curve(step: float = 100.0) -> Array:
+    var out: Array = []
+    var rpm := 800.0
+    while rpm <= redline_rpm():
+        out.append({
+            "rpm": rpm,
+            "kw": brake_power_kw(rpm),
+            "nm": brake_torque_nm(rpm),
+            "bsfc": bsfc_g_kwh(rpm),
+        })
+        rpm += step
+    return out
+
+
+func heat_to_coolant_w(rpm: float, throttle: float = 1.0) -> float:
+    if is_electric():
+        return brake_power_kw(rpm, throttle) * 1000.0 * 0.08
+    var q_fuel := fuel_flow_kg_s(rpm, throttle) * float(LHV[fuel()])
+    return q_fuel * 0.28
+
+
+func exhaust_temperature_c(rpm: float, throttle: float = 1.0) -> float:
+    if is_electric():
+        return 40.0
+    var load := clampf(throttle, 0.0, 1.0)
+    var speed_factor := clampf(rpm / maxf(1000.0, redline_rpm()), 0.0, 1.0)
+    return 280.0 + 520.0 * load * (0.45 + 0.55 * speed_factor)
+
+
+func peak_cylinder_pressure_bar(rpm: float, throttle: float = 1.0) -> float:
+    if is_electric():
+        return 0.0
+    var t := clampf(throttle, 0.0, 1.0)
+    var p_man := lerpf(P_AMB * 0.10, manifold_pressure(rpm), t) / 1e5
+    var p_comp := p_man * pow(compression_ratio(), GAMMA)
+    var rise := 1.55 if is_diesel() else 2.20
+    return p_comp * rise * (0.55 + 0.45 * t)
+
+
+func mean_piston_speed_ms(rpm: float) -> float:
+    return 2.0 * stroke() * rpm / 60.0
+
+
+func bmep_bar(rpm: float, throttle: float = 1.0) -> float:
+    if displacement() <= 0.0:
+        return 0.0
+    return brake_torque_nm(rpm, throttle) * 4.0 * PI / displacement() / 1e5
+
+
+func knock_index(rpm: float, throttle: float = 1.0, octane_ron: float = 95.0) -> float:
+    if is_diesel() or is_electric():
+        return 0.0
+    var cr := compression_ratio()
+    var t_man := manifold_temperature(rpm)
+    var cr_limit := 11.0 + (octane_ron - 90.0) * 0.45
+    var temp_penalty := maxf(0.0, (t_man - 320.0) / 60.0) * 0.35
+    var boost_penalty := boost_at(rpm) * 0.45
+    return maxf(0.0, (cr + temp_penalty + boost_penalty) / cr_limit - 1.0)
+
+
+func _electric_power_kw(rpm: float, throttle: float) -> float:
+    var base_torque := _num("motor_torque_nm", 240.0)
+    var base_rpm := _num("motor_base_rpm", 4500.0)
+    var torque := base_torque * throttle
+    if rpm > base_rpm:
+        torque = base_torque * base_rpm / rpm
+    return torque * rpm * TAU / 60.0 / 1000.0

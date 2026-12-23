@@ -1,0 +1,136 @@
+class_name Arena
+extends Node3D
+
+## Test world. Maps are simple for now; weather, career and more maps are on
+## the roadmap in PROGRESS.md.
+
+var car: Car
+var camera_rig: CameraRig
+var map_name := "arena"
+var spawn_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 0.0))
+var weather := "clear"
+var ambient_c := 25.0
+
+
+func _ready() -> void:
+    _build_environment()
+    _build_ground()
+    _build_props()
+    _spawn_car()
+    camera_rig = CameraRig.new()
+    add_child(camera_rig)
+    camera_rig.target = car
+
+
+func _build_environment() -> void:
+    var world_env := WorldEnvironment.new()
+    var env := Environment.new()
+    env.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    var sky_mat := ProceduralSkyMaterial.new()
+    sky_mat.sky_top_color = Color(0.28, 0.45, 0.68)
+    sky_mat.sky_horizon_color = Color(0.72, 0.78, 0.84)
+    sky_mat.ground_horizon_color = Color(0.45, 0.42, 0.38)
+    sky.sky_material = sky_mat
+    env.sky = sky
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    env.ambient_light_energy = 0.85
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.fog_enabled = true
+    env.fog_density = 0.0015
+    world_env.environment = env
+    add_child(world_env)
+
+    var sun := DirectionalLight3D.new()
+    sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
+    sun.light_energy = 1.15
+    sun.shadow_enabled = true
+    add_child(sun)
+
+
+func _build_ground() -> void:
+    var body := StaticBody3D.new()
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = Vector3(500.0, 1.0, 500.0)
+    shape.shape = box
+    shape.position = Vector3(0.0, -0.5, 0.0)
+    body.add_child(shape)
+
+    var mesh_instance := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(500.0, 500.0)
+    mesh_instance.mesh = plane
+    var mat := StandardMaterial3D.new()
+    var colors := {
+        "arena": Color(0.30, 0.32, 0.30),
+        "track": Color(0.16, 0.17, 0.18),
+        "highway": Color(0.22, 0.22, 0.24),
+    }
+    mat.albedo_color = colors.get(map_name, colors["arena"])
+    mat.roughness = 0.95
+    mesh_instance.material_override = mat
+    body.add_child(mesh_instance)
+    add_child(body)
+
+    for i in range(-6, 7):
+        var line := MeshInstance3D.new()
+        var line_mesh := BoxMesh.new()
+        line_mesh.size = Vector3(0.18, 0.02, 500.0)
+        line.mesh = line_mesh
+        var line_mat := StandardMaterial3D.new()
+        line_mat.albedo_color = Color(0.85, 0.85, 0.8)
+        line.material_override = line_mat
+        line.position = Vector3(i * 8.0, 0.02, 0.0)
+        add_child(line)
+
+
+func _build_props() -> void:
+    var cone_mesh := CylinderMesh.new()
+    cone_mesh.top_radius = 0.02
+    cone_mesh.bottom_radius = 0.22
+    cone_mesh.height = 0.7
+    var cone_mat := StandardMaterial3D.new()
+    cone_mat.albedo_color = Color(0.95, 0.42, 0.12)
+    for i in range(12):
+        var angle := TAU * float(i) / 12.0
+        var body := StaticBody3D.new()
+        body.position = Vector3(cos(angle) * 24.0, 0.35, sin(angle) * 24.0)
+        var shape := CollisionShape3D.new()
+        var cyl := CylinderShape3D.new()
+        cyl.radius = 0.22
+        cyl.height = 0.7
+        shape.shape = cyl
+        body.add_child(shape)
+        var mesh_instance := MeshInstance3D.new()
+        mesh_instance.mesh = cone_mesh
+        mesh_instance.material_override = cone_mat
+        body.add_child(mesh_instance)
+        add_child(body)
+
+
+func _spawn_car() -> void:
+    car = Car.new()
+    add_child(car)
+    car.global_transform = spawn_transform
+    var vehicle_id := GameState.selected_vehicle
+    var vehicle: Dictionary = PartDB.vehicle(vehicle_id)
+    if vehicle.is_empty():
+        vehicle = PartDB.vehicle("sedan_template")
+    var engine_id := String(vehicle.get("engine_id", "k20a"))
+    var engine_data: Dictionary = PartDB.engines.get(engine_id, {})
+    car.setup(vehicle, engine_data)
+    car.ambient_c = ambient_c
+    car.state_changed.connect(_on_car_state)
+
+
+var last_state: Dictionary = {}
+
+
+func _on_car_state(state: Dictionary) -> void:
+    last_state = state
+
+
+func reset_car() -> void:
+    if car != null:
+        car.reset_to(spawn_transform)

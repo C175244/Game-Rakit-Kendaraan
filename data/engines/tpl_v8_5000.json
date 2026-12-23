@@ -1,0 +1,29 @@
+{
+  "id": "tpl_v8_5000",
+  "name": "V8 5.0 Crate",
+  "layout": "v",
+  "fuel": "petrol",
+  "bore_mm": 92.2,
+  "stroke_mm": 92.7,
+  "cylinders": 8,
+  "compression_ratio": 11.0,
+  "cam_duration_deg": 245,
+  "valve_lift_mm": 13.0,
+  "intake_runner_m": 0.35,
+  "redline_rpm": 7000,
+  "idle_rpm": 800,
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 36.0,
+    "installed_force_n": 310.0,
+    "moving_mass_g": 92.0,
+    "piston_to_valve_clearance_mm": 2.0
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 2600.0,
+    "coolant_mass_kg": 11.0
+  },
+  "mass_kg": 200.0,
+  "reference": {},
+  "notes": "Template mesin V8."
+}

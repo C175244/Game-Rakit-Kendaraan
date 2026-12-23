@@ -1,0 +1,47 @@
+{
+  "id": "bus_template",
+  "name": "Bus Kota",
+  "type": "bus",
+  "mass_kg": 11000,
+  "engine_id": "tpl_i6_diesel_59",
+  "gearbox": {
+    "ratios": [
+      6.0,
+      3.6,
+      2.2,
+      1.4,
+      1.0
+    ],
+    "final_drive": 4.8,
+    "reverse": 3.4,
+    "efficiency": 0.92,
+    "clutch_capacity_nm": 540.0
+  },
+  "wheels": {
+    "radius_m": 0.5,
+    "width_m": 0.28,
+    "grip": 0.9,
+    "count": 6,
+    "driven": "rwd",
+    "suspension": {
+      "stiffness": 60.0,
+      "damping": 5.0,
+      "travel_m": 0.2
+    }
+  },
+  "aero": {
+    "cd": 0.62,
+    "frontal_area_m2": 7.5
+  },
+  "brakes": {
+    "max_force_n": 30000
+  },
+  "dimensions": {
+    "length": 11.0,
+    "width": 2.5,
+    "height": 3.1,
+    "wheelbase": 5.6,
+    "track": 2.0
+  },
+  "notes": "Bus dengan mesin diesel dan rem angin."
+}

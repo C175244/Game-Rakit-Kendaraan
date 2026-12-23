@@ -1,0 +1,110 @@
+class_name Hud
+extends CanvasLayer
+
+## Driving HUD: speed, rpm, gear, temperature, warnings.
+
+var car: Car
+var _speed: Label
+var _rpm: Label
+var _gear: Label
+var _temp: Label
+var _power: Label
+var _warnings: Label
+var _info: Label
+var _state: Dictionary = {}
+
+
+func setup(p_car: Car) -> void:
+    car = p_car
+    if car != null:
+        car.state_changed.connect(_on_state)
+
+
+func _ready() -> void:
+    layer = 10
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(root)
+
+    var panel := PanelContainer.new()
+    panel.position = Vector2(18.0, 14.0)
+    panel.size = Vector2(300.0, 150.0)
+    panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.05, 0.06, 0.08, 0.72)
+    style.corner_radius_top_left = 10
+    style.corner_radius_top_right = 10
+    style.corner_radius_bottom_left = 10
+    style.corner_radius_bottom_right = 10
+    style.content_margin_left = 14
+    style.content_margin_right = 14
+    style.content_margin_top = 10
+    style.content_margin_bottom = 10
+    panel.add_theme_stylebox_override("panel", style)
+    root.add_child(panel)
+
+    var box := VBoxContainer.new()
+    panel.add_child(box)
+
+    _speed = _label(box, "0 km/j", 30)
+    _rpm = _label(box, "RPM 0", 17)
+    _gear = _label(box, "Gigi N", 17)
+    _temp = _label(box, "Suhu 25 C", 17)
+
+    _power = _label(root, "", 16)
+    _power.position = Vector2(20.0, 176.0)
+    _power.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
+
+    _warnings = _label(root, "", 20)
+    _warnings.position = Vector2(0.0, 18.0)
+    _warnings.size = Vector2(1280.0, 30.0)
+    _warnings.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _warnings.add_theme_color_override("font_color", Color(1.0, 0.72, 0.25))
+
+    _info = _label(root, "", 13)
+    _info.anchor_left = 0.0
+    _info.anchor_right = 1.0
+    _info.anchor_top = 1.0
+    _info.anchor_bottom = 1.0
+    _info.offset_top = -30.0
+    _info.offset_bottom = -6.0
+    _info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    _info.add_theme_color_override("font_color", Color(0.8, 0.85, 0.9))
+
+
+func _label(parent: Node, text: String, font_size: int) -> Label:
+    var label := Label.new()
+    label.text = text
+    label.add_theme_font_size_override("font_size", font_size)
+    label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.98))
+    parent.add_child(label)
+    return label
+
+
+func _on_state(state: Dictionary) -> void:
+    _state = state
+
+
+func _process(_dt: float) -> void:
+    if _state.is_empty():
+        return
+    var lang := GameState.language
+    var speed_unit := "km/j" if lang == "id" else "km/h"
+    _speed.text = "%.0f %s" % [_state.get("speed_kmh", 0.0), speed_unit]
+    _rpm.text = "RPM %.0f" % _state.get("rpm", 0.0)
+    _gear.text = "%s %s" % [GameState.t("gear"), _state.get("gear", "N")]
+    _temp.text = "%s %.0f C" % [GameState.t("temp"), _state.get("coolant_c", 25.0)]
+    _power.text = "%s %.0f kW  %s %.0f Nm" % [
+        GameState.t("power"), _state.get("power_kw", 0.0),
+        GameState.t("torque"), _state.get("torque_nm", 0.0)]
+    var warnings: Array = _state.get("warnings", [])
+    var parts: Array[String] = []
+    for w in warnings:
+        parts.append(GameState.t(String(w)))
+    _warnings.text = " | ".join(parts)
+    _info.text = "%s | %s | %s: %s" % [
+        GameState.t("camera"), ["1st", "3rd", "drone"][int(_state.get("camera", 1))],
+        GameState.t("engine"), _state.get("engine_name", "")]
+    if DisplayServer.get_name() != "headless":
+        _info.text += "  |  FPS %d" % Engine.get_frames_per_second()

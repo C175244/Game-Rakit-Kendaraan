@@ -1,0 +1,57 @@
+# KNOWN_ISSUES.md
+
+Diurutkan dari yang paling terasa.
+
+## Tampilan dan isi
+
+1. **Bentuk kendaraan masih balok.** Bodi mobil hanya kotak dengan kaca dan roda
+   silinder. Belum ada panel, bemper, spion, dan lampu yang terlihat.
+2. **Mode rakit belum mengubah pusat massa dan collision.** Part hanya menambah
+   massa mobil. Pusat massa tetap di tengah, dan part tidak menabrak apa pun.
+3. **Interior, campervan, bus, dan motor belum punya tampilan khusus.** Data
+   kendaraannya ada, tetapi semuanya memakai bodi kotak yang sama.
+4. **Belum ada suara mesin.** Hanya klakson yang berbunyi.
+5. **Map hanya satu arena datar** dengan garis dan kerucut. Nama "track" dan
+   "highway" ada di kode tetapi belum bisa dipilih.
+6. **Cuaca, karier, legalitas/KIR, livery, dan tutorial belum ada.**
+
+## Simulasi
+
+7. **Model mesin 0D.** Tidak ada gelombang tekanan, CFD, atau detonasi waktu
+   nyata. Indeks detonasi hanya peringatan.
+8. **Mesin 2 langkah, rotary, dan hybrid belum punya model khusus.**
+9. **Kurva boost adalah data, bukan simulasi kompresor.** Turbo bisa "disetel"
+   dengan mengubah tabel boost tanpa mengubah ukuran turbo.
+10. **Model ban sederhana (grip Godot).** Belum ada Pacejka, aquaplaning, atau
+    pengaruh tekanan ban.
+11. **Suspensi belum bisa diubah pemain.** Nilai pegas/damper ada di data
+    kendaraan, tetapi belum ada slider.
+12. **Kopling otomatis/tertunda.** Kopling hanya mengurangi torsi; belum ada
+    model slip dan gesekan kopel.
+13. **Rem angin bus belum ada.**
+14. **Sistem listrik, kabel, sekring, dan fluida belum ada.** Pengaturan radiator
+    sudah memengaruhi suhu.
+15. **Kerusakan hanya overheat.** Belum ada penyok, retak, bocor, karat, ban
+    bocor, atau servis terjadwal.
+
+## Teknis
+
+16. **Verifikasi di HP asli belum dilakukan.** Tidak ada perangkat ADB pada sesi
+    ini. FPS 9 pada screenshot berasal dari renderer software (llvmpipe), bukan
+    HP.
+17. **APK hanya arm64-v8a.** HP 32-bit tidak bisa memasang.
+18. **APK memakai debug key.** Untuk rilis perlu kunci rilis sendiri.
+19. **Ringkasan performa kendaraan butuh ~61 ms.** Slider di Lab Mesin bisa
+    terasa berat saat digeser cepat. Perlu cache atau perhitungan bertahap.
+20. **Tes integrasi memakai waktu nyata 60 Hz.** Tes ini menunggu 4 detik.
+21. **Belum ada migrasi save.** Baru versi 1; pembaca menolak versi lebih baru
+    dengan peringatan.
+22. **Keyboard masih aktif sebagai alat bantu pengembangan** meskipun SPEC
+    meminta kontrol sentuh saja. Di HP tombol sentuh tetap satu-satunya kontrol
+    yang tampil.
+23. **Motor dua roda belum diuji.** `VehicleBody3D` dengan dua roda berisiko
+    jatuh; data motor ada tetapi belum dipakai.
+24. **Editor mesin belum bisa mengubah jenis bahan bakar dan kurva boost.**
+    Hanya parameter slider yang tersedia.
+25. **Screenshot QA tidak otomatis memeriksa ukuran tombol.** Ukuran diperiksa
+    manual dari gambar.

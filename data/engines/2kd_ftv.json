@@ -1,0 +1,51 @@
+{
+  "id": "2kd_ftv",
+  "name": "Toyota 2KD-FTV 2.5",
+  "layout": "inline",
+  "fuel": "diesel",
+  "bore_mm": 92,
+  "stroke_mm": 93.8,
+  "cylinders": 4,
+  "compression_ratio": 17.4,
+  "cam_duration_deg": 195,
+  "valve_lift_mm": 8.5,
+  "intake_runner_m": 0.9,
+  "redline_rpm": 4400,
+  "idle_rpm": 750,
+  "boost_curve": [
+    [
+      1200,
+      0.55
+    ],
+    [
+      1600,
+      1.0
+    ],
+    [
+      2400,
+      1.4
+    ],
+    [
+      3600,
+      0.9
+    ]
+  ],
+  "valve_train": {
+    "spring_rate_n_mm": 40.0,
+    "installed_force_n": 360.0,
+    "moving_mass_g": 110.0,
+    "piston_to_valve_clearance_mm": 2.5
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 1800.0,
+    "coolant_mass_kg": 8.0
+  },
+  "mass_kg": 250.0,
+  "reference": {
+    "peak_power_kw": 75,
+    "peak_power_rpm": 3600,
+    "peak_torque_nm": 260,
+    "peak_torque_rpm": 1600
+  },
+  "notes": "Held-out validation engine. VNT turbo diesel."
+}

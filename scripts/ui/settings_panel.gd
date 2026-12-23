@@ -1,0 +1,130 @@
+class_name SettingsPanel
+extends Control
+
+signal closed
+
+var _language: OptionButton
+var _quality: OptionButton
+var _sim_depth: OptionButton
+var _scale: HSlider
+var _auto_clutch: CheckButton
+
+
+func _ready() -> void:
+    set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var bg := ColorRect.new()
+    bg.color = Color(0.05, 0.07, 0.09, 0.96)
+    bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(bg)
+
+    var center := CenterContainer.new()
+    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(center)
+
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2(520.0, 0.0)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.10, 0.13, 0.17)
+    style.set_corner_radius_all(14)
+    style.set_content_margin_all(24)
+    panel.add_theme_stylebox_override("panel", style)
+    center.add_child(panel)
+
+    var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 12)
+    panel.add_child(box)
+
+    var title := Label.new()
+    title.text = GameState.t("settings_title")
+    title.add_theme_font_size_override("font_size", 28)
+    box.add_child(title)
+
+    _language = OptionButton.new()
+    _language.add_item("Bahasa Indonesia", 0)
+    _language.add_item("English", 1)
+    _language.selected = 0 if GameState.language == "id" else 1
+    _language.item_selected.connect(_on_language)
+    _row(box, GameState.t("language"), _language)
+
+    _quality = OptionButton.new()
+    _quality.add_item(GameState.t("quality_low"), 0)
+    _quality.add_item(GameState.t("quality_medium"), 1)
+    _quality.add_item(GameState.t("quality_high"), 2)
+    _quality.selected = {"low": 0, "medium": 1, "high": 2}.get(
+        String(GameState.settings.get("quality", "medium")), 1)
+    _quality.item_selected.connect(_on_quality)
+    _row(box, GameState.t("quality"), _quality)
+
+    _sim_depth = OptionButton.new()
+    _sim_depth.add_item(GameState.t("sim_basic"), 0)
+    _sim_depth.add_item(GameState.t("sim_full"), 1)
+    _sim_depth.selected = 0 if String(GameState.settings.get("sim_depth", "full")) == "basic" else 1
+    _sim_depth.item_selected.connect(_on_sim_depth)
+    _row(box, GameState.t("sim_depth"), _sim_depth)
+
+    _scale = HSlider.new()
+    _scale.min_value = 0.7
+    _scale.max_value = 1.4
+    _scale.step = 0.05
+    _scale.value = float(GameState.settings.get("button_scale", 1.0))
+    _scale.custom_minimum_size = Vector2(220.0, 24.0)
+    _scale.value_changed.connect(_on_scale)
+    _row(box, GameState.t("button_scale"), _scale)
+
+    _auto_clutch = CheckButton.new()
+    _auto_clutch.button_pressed = bool(GameState.settings.get("auto_clutch", true))
+    _auto_clutch.toggled.connect(_on_auto_clutch)
+    _row(box, GameState.t("auto_clutch"), _auto_clutch)
+
+    var back := Button.new()
+    back.text = GameState.t("back")
+    back.custom_minimum_size = Vector2(0.0, 52.0)
+    back.add_theme_font_size_override("font_size", 20)
+    back.pressed.connect(func():
+        GameState.save_game()
+        closed.emit())
+    box.add_child(back)
+
+
+func _row(parent: Node, label_text: String, control: Control) -> void:
+    var row := HBoxContainer.new()
+    row.add_theme_constant_override("separation", 16)
+    var label := Label.new()
+    label.text = label_text
+    label.custom_minimum_size = Vector2(220.0, 0.0)
+    row.add_child(label)
+    row.add_child(control)
+    parent.add_child(row)
+
+
+func _on_language(index: int) -> void:
+    GameState.set_language("id" if index == 0 else "en")
+    GameState.save_game()
+    closed.emit()
+
+
+func _on_quality(index: int) -> void:
+    GameState.settings["quality"] = ["low", "medium", "high"][index]
+    _apply_quality()
+    GameState.save_game()
+
+
+func _on_sim_depth(index: int) -> void:
+    GameState.settings["sim_depth"] = "basic" if index == 0 else "full"
+    GameState.save_game()
+
+
+func _on_scale(value: float) -> void:
+    GameState.settings["button_scale"] = value
+    GameState.save_game()
+
+
+func _on_auto_clutch(value: bool) -> void:
+    GameState.settings["auto_clutch"] = value
+    GameState.save_game()
+
+
+func _apply_quality() -> void:
+    var quality := String(GameState.settings.get("quality", "medium"))
+    var scale: float = {"low": 0.65, "medium": 0.85, "high": 1.0}.get(quality, 0.85)
+    get_tree().root.scaling_3d_scale = scale

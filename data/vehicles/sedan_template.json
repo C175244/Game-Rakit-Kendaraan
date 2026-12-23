@@ -1,0 +1,48 @@
+{
+  "id": "sedan_template",
+  "name": "Sedan Template",
+  "type": "car",
+  "mass_kg": 1180,
+  "engine_id": "k20a",
+  "gearbox": {
+    "ratios": [
+      3.27,
+      2.13,
+      1.52,
+      1.15,
+      0.92,
+      0.74
+    ],
+    "final_drive": 4.06,
+    "reverse": 3.4,
+    "efficiency": 0.92,
+    "clutch_capacity_nm": 294.3
+  },
+  "wheels": {
+    "radius_m": 0.32,
+    "width_m": 0.205,
+    "grip": 1.0,
+    "count": 4,
+    "driven": "rwd",
+    "suspension": {
+      "stiffness": 32.0,
+      "damping": 2.4,
+      "travel_m": 0.22
+    }
+  },
+  "aero": {
+    "cd": 0.32,
+    "frontal_area_m2": 2.1
+  },
+  "brakes": {
+    "max_force_n": 12000
+  },
+  "dimensions": {
+    "length": 4.4,
+    "width": 1.78,
+    "height": 1.35,
+    "wheelbase": 2.6,
+    "track": 1.52
+  },
+  "notes": "Mobil template yang bisa langsung dikemudikan."
+}

@@ -1,0 +1,154 @@
+# PHYSICS.md
+
+Semua perhitungan memakai satuan SI (meter, kilogram, sekon, newton, watt, kelvin).
+Model ini adalah model 0D (satu titik kontrol per silinder) yang dijalankan per
+langkah waktu tetap 1/60 s. Rumus di bawah ini adalah sumber kebenaran; kode di
+`scripts/sim/` harus mengikuti dokumen ini.
+
+## 1. Geometri mesin
+
+- Volume langkah satu silinder: `Vd1 = pi/4 * bore^2 * stroke`
+- Volume langkah total: `Vd = Vd1 * jumlah_silinder`
+- Rasio kompresi `CR` dipakai langsung dari data part.
+
+## 2. Aliran udara dan efisiensi volumetrik
+
+Efisiensi volumetrik memakai kurva lonceng yang dipuncakkan oleh panjang intake
+dan durasi cam:
+
+- `rpm_puncak = 5.3 * 343 / panjang_intake * (durasi / 230)`
+- `lebar = 0.55 * rpm_puncak + 2800 + 12 * (durasi - 200)`
+- `bentuk = max(0.25, 1 - ((rpm - rpm_puncak)/lebar)^2)`
+- `VE_maks = 0.9321 + 0.005*(lift - 8) + 0.00172*(durasi - 200)`
+- `VE = clamp(VE_maks * bentuk * skala_ve, 0.30, 1.30)`
+
+Massa jenis udara masuk:
+
+- Tanpa turbo: `p_man = p_lingkungan`, `T_man = T_lingkungan + 15 K`
+- Turbo: `PR = 1 + boost`, `T_keluar = T_lingkungan * (1 + (PR^0.2857 - 1)/0.72)`,
+  lalu didinginkan intercooler 70 %: `T_man = T_keluar - 0.70*(T_keluar - T_lingkungan)`
+- `rho = p_man / (R_udara * T_man)`, `R_udara = 287.05 J/(kg K)`
+
+Laju massa udara (4 langkah): `mdot_udara = VE * rho * Vd * rpm / 120`
+Untuk 2 langkah rumusnya berbeda; mesin 2 langkah belum diimplementasikan.
+
+## 3. Bahan bakar dan energi
+
+- AFR stoikiometri: bensin 14.7, diesel 14.5, E85 9.8
+- AFR tenaga penuh: bensin 12.8, diesel 25.0, E85 8.5
+- AFR aktual = interpolasi linear menurut posisi gas.
+- `mdot_bb = mdot_udara / AFR`
+- `Q = mdot_bb * LHV` (bensin 43.5 MJ/kg, diesel 42.7 MJ/kg, E85 29.2 MJ/kg)
+
+Efisiensi indikasi:
+
+- Otto: `eta_siklus = 1 - 1/CR^(gamma-1)`, `gamma = 1.32`
+- Diesel: `rc = 1.8 + 0.35*CR/17`,
+  `eta_siklus = 1 - (1/CR^(gamma-1)) * (rc^gamma - 1)/(gamma*(rc-1))`
+- `eta_indikasi = eta_siklus * eta_pembakaran * 0.70`
+  dengan `eta_pembakaran` 0.96 (bensin) atau 0.98 (diesel).
+  Faktor 0.70 adalah faktor kehilangan panas hasil kalibrasi (lihat bagian 8).
+
+## 4. Rugi mekanis dan keluaran
+
+- Tekanan gesek rata-rata (FMEP, bar):
+  `FMEP = 0.35 + 0.05*Sp + 0.001*Sp^2`, diesel dikali 1.15,
+  dengan kecepatan piston rata-rata `Sp = 2*stroke*rpm/60` (m/s)
+- Tekanan pompa (PMEP, bar): bensin `0.10 + 0.0042*(rpm/1000)^2`, diesel `0.10`
+- `P_gesek = FMEP * Vd * rpm/120`, `P_pompa = PMEP * Vd * rpm/120`
+- `P_indikasi = mdot_bb * LHV * eta_indikasi`
+- `P_rem = P_indikasi - P_gesek - P_pompa`
+- `Torsi = P_rem / omega`, `omega = rpm*2*pi/60`
+- `BMEP = 4*pi*Torsi/Vd`
+
+Batas putaran memotong bahan bakar (rev limiter) di `redline_rpm`.
+
+## 5. Tekanan silinder dan beban mekanis
+
+- `p_kompresi = p_man * CR^gamma` (bar)
+- `p_max = p_kompresi * faktor_pembakaran * (0.55 + 0.45*gas)`
+  dengan faktor 2.20 (bensin) atau 1.55 (diesel)
+- Gaya gas piston: `F_gas = p_max * 1e5 * pi/4 * bore^2`
+- Gaya inersia: `F_inersia = m_piston * omega^2 * (stroke/2) * (1 + 1/1.6)`
+- Gaya batang torak: `F_rod = 1.08*F_gas + 0.35*F_inersia`
+- Beban baut kepala silinder: `F_baut = 1.25*F_gas / 4`
+- Faktor keamanan: `SF = tegangan_luluh * luas / beban`
+  (batang 620 MPa, baut kelas 10.9 640 MPa, luas baut M12 84.3 mm^2)
+
+## 6. Klep dan valve float
+
+Profil angkat klep: `L(t) = L_max * sin^2(pi * theta / durasi)`.
+Percepatan puncak: `a = 2 * L_max * (pi/durasi_rad)^2 * omega_cam^2`.
+
+Pegas harus menahan gaya `F_pegas = F_terpasang + k*L_max`.
+Klep mulai mengambang saat `m_katup * a > F_pegas`:
+
+- `omega_cam = sqrt((F_terpasang + k*L_max) / (m_katup * 2*L_max*(pi/durasi_rad)^2))`
+- `rpm_float = omega_cam * 60 / pi`
+
+Jika `rpm_float < redline`, klep mengambang. Jika jarak klep-piston lebih kecil
+dari `L_max*(0.10 + 0.25*kelebihan_putaran)`, risiko klep menabrak piston
+dinyatakan benar.
+
+## 7. Termal
+
+- Panas ke cairan pendingin: `Q_cool = 0.28 * Q_bahan_bakar`
+- Raditor: `Q_keluar = UA * faktor_udara * bukaan_termostat * (T_coolant - T_lingkungan)`
+- `faktor_udara = clamp(0.35 + kecepatan/25, 0.35, 1.7)`; kipas menaikkan ke 0.6
+  saat kendaraan hampir diam.
+- `dT/dt = (Q_cool - Q_keluar) / (m_coolant * 4180)`
+- Ambang: 98 C panas, 108 C overheat, 118 C rusak.
+- Di atas 105 C torsi dikurangi (derate) 3 % per derajat, maksimum 50 %.
+
+## 8. Kalibrasi
+
+Konstanta global di atas dikalibrasi dengan `tools/calibrate_engine_model.py`
+(least squares) pada lima mesin latih, lalu diuji pada lima mesin yang tidak
+dipakai menyetel. Hasil terbaru:
+
+```
+eta_ht=0.7000 f0=0.3500 f1=0.0500 f2=0.00100 p0=0.100 p1=0.0042
+ve_base=0.9321 lift_k=0.0050 dur_k=0.00172
+
+LATIH (maks galat 8.7%)
+Honda K20A        P 145.9/147.0 kW (-0.7%)  T 197.7/193.0 Nm (+2.5%)
+Toyota 1NZ-FE     P  74.6/ 80.0 kW (-6.7%)  T 138.8/141.0 Nm (-1.6%)
+VW EA888 1.8 TSI  P 124.0/118.0 kW (+5.1%)  T 253.5/250.0 Nm (+1.4%)
+Cummins 6BT       P 119.0/119.0 kW (+0.0%)  T 554.5/542.0 Nm (+2.3%)
+Yamaha YZF-R6     P  91.4/ 87.0 kW (+5.1%)  T  60.0/ 65.7 Nm (-8.7%)
+
+UJI (tidak dipakai menyetel, maks galat 11.3%, target <= 15%)
+BMW S54B32        P 223.5/252.0 kW (-11.3%) T 332.2/365.0 Nm  (-9.0%)
+Toyota 2JZ-GTE    P 250.5/239.0 kW (+4.8%)  T 484.2/435.0 Nm (+11.3%)
+Subaru EJ257      P 229.1/224.0 kW (+2.3%)  T 427.8/392.0 Nm  (+9.1%)
+Toyota 2KD-FTV    P  67.8/ 75.0 kW (-9.6%)  T 264.4/260.0 Nm  (+1.7%)
+Ford Coyote 5.0   P 327.2/324.0 kW (+1.0%)  T 496.8/542.0 Nm  (-8.3%)
+```
+
+Catatan kejujuran: angka acuan diambil dari spesifikasi pabrikan yang umum
+dikutip. Pengecekan silang ke sumber kedua belum bisa dilakukan pada sesi ini
+karena akses pencarian web habis (lihat `CREDITS.md`).
+
+## 9. Kendaraan
+
+- Tahanan: `F_tahan = 0.5*rho_udara*Cd*A*v^2 + 0.012*m*g`
+- Gaya dorong di roda: `F = Torsi_mesin * rasio_total * efisiensi / radius_roda`
+- Batas traksi: `F_traksi = grip * m * g * 0.55`
+- Kecepatan maksimum: kecepatan tertinggi saat gaya dorong masih lebih besar
+  dari tahanan.
+- Percepatan: integrasi Euler `dv = (F - F_tahan)/m * dt`, `dt = 0.02 s`.
+- Jarak pengereman: `v^2 / (2*grip*g)`.
+
+## 10. Asumsi dan batas model
+
+- Model 0D: tidak ada gelombang tekanan, tidak ada CFD, tidak ada detonasi
+  waktu-nyata. Indeks detonasi hanya peringatan berbasis rasio kompresi, suhu
+  intake, tekanan boost, dan oktan.
+- Kurva boost adalah data turbo (dari spesifikasi/wastegate), bukan hasil
+  simulasi kompresor.
+- Rugi gesek memakai korelasi FMEP global, bukan per mesin.
+- Ban memakai model gesek Godot (tanpa Pacejka penuh) dan suspensi pegas-damper
+  sederhana.
+- Panas raditor memakai satu nilai UA, belum memisahkan aliran udara dan air.
+- Satuan sudut cam dalam derajat engkol.
+- Mesin 2 langkah, rotary, dan hybrid belum punya model khusus.

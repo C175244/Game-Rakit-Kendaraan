@@ -1,0 +1,65 @@
+# DECISIONS.md
+
+Keputusan yang tidak diatur SPEC, beserta alasannya.
+
+1. **Engine: Godot 4.8 stable + Jolt Physics.**
+   Godot bisa dijalankan dari terminal secara headless, punya export Android
+   resmi, dan Jolt sudah terpasang. Tidak perlu build engine sendiri.
+
+2. **Bahasa simulasi: GDScript, bukan C++.**
+   Profiling awal menunjukkan satu evaluasi torsi 12.8 mikrosekund dan satu
+   kurva dyno 3.6 milidetik. Ini cukup untuk 60 FPS. GDExtension C++ baru
+   dipertimbangkan bila profiling di HP membuktikan perlu.
+
+3. **Model mesin 0D quasi-steady, bukan 1D gas dynamics.**
+   Model 0D cukup akurat untuk tenaga/torsi puncak (galat <= 11.3 % pada lima
+   mesin uji) dan tetap ringan di HP. Batasnya dicatat di `PHYSICS.md`.
+
+4. **Kurva boost disimpan sebagai data turbo.**
+   Bentuk kurva boost ditentukan wastegate dan ukuran turbo, bukan geometri
+   mesin. Data ini bisa diedit pemain. Model kompresor penuh ditunda.
+
+5. **Kurva VE dipuncakkan oleh panjang intake dan durasi cam.**
+   Ini memberi hubungan yang bisa dirasakan pemain: intake panjang menurunkan
+   puncak, durasi besar menaikkan puncak. Konstanta hasil kalibrasi global.
+
+6. **Kalibrasi memakai lima mesin latih dan lima mesin uji terpisah.**
+   Sesuai SPEC bagian 12, mesin uji tidak dipakai menyetel. Hasil: galat
+   maksimum 8.7 % di data latih dan 11.3 % di data uji.
+
+7. **Kendaraan memakai `VehicleBody3D` bawaan Godot.**
+   Suspensi raycast bawaan stabil dan cukup untuk tahap ini. Model ban Pacejka
+   penuh, gearbox manual dengan kopling slip, dan rem angin ditunda.
+
+8. **Kamera ketiga (drone) menembus objek.**
+   Sesuai SPEC, kamera drone tidak memakai collision.
+
+9. **Tombol sentuh dibuat dari kode, bukan tekstur.**
+   Ukuran bisa diubah lewat setelan tanpa aset tambahan. Keyboard tetap ada
+   sebagai alat bantu pengembangan; di HP tombol sentuh tetap satu-satunya
+   kontrol yang ditampilkan.
+
+10. **Mode rakit tahap ini berbasis grid 0.5 m.**
+    Pemain bisa menaruh, memutar, menghapus, undo/redo, mengukur, dan menyimpan.
+    Bagian memberi massa nyata ke mobil. Editor bentuk bebas (vertex, ekstrusi)
+    dan las/baut manual ditunda ke tahap 4 dan 6.
+
+11. **Bahasa Indonesia default, Inggris tersedia.**
+    Semua label UI lewat `GameState.t()`.
+
+12. **Debug keystore tidak masuk repo.**
+    Kunci adalah kredensial. Repo menyimpan skrip pembuatan kunci; APK debug
+    yang dihasilkan tetap disertakan di `build/` untuk pemilik proyek.
+
+13. **Grafik memakai renderer GL Compatibility dan kualitas diatur lewat
+    `scaling_3d_scale` (0.65 / 0.85 / 1.0).**
+    Ini pengaturan termurah yang berpengaruh nyata di HP kelas bawah.
+
+14. **Tes ditulis sebagai scene Godot, bukan plugin pihak ketiga.**
+    Tidak ada dependensi tambahan; cukup `godot --headless`.
+
+15. **Screenshot QA disimpan di `docs/screenshots/`.**
+    Dibuat dengan Xvfb + llvmpipe, jadi FPS di screenshot bukan angka HP asli.
+
+16. **APK debug disertakan di repo (27.6 MB).**
+    Pemilik proyek tidak bisa coding dan butuh file yang bisa langsung dipasang.

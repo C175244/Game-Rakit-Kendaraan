@@ -1,0 +1,34 @@
+{
+  "id": "yzf_r6",
+  "name": "Yamaha YZF-R6 600",
+  "layout": "inline",
+  "fuel": "petrol",
+  "bore_mm": 67,
+  "stroke_mm": 42.5,
+  "cylinders": 4,
+  "compression_ratio": 12.8,
+  "cam_duration_deg": 265,
+  "valve_lift_mm": 9.5,
+  "intake_runner_m": 0.15,
+  "redline_rpm": 16500,
+  "idle_rpm": 1800,
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 48.0,
+    "installed_force_n": 280.0,
+    "moving_mass_g": 42.0,
+    "piston_to_valve_clearance_mm": 1.2
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 950.0,
+    "coolant_mass_kg": 3.2
+  },
+  "mass_kg": 59.0,
+  "reference": {
+    "peak_power_kw": 87,
+    "peak_power_rpm": 14500,
+    "peak_torque_nm": 65.7,
+    "peak_torque_rpm": 10500
+  },
+  "notes": "Reference engine. Short runners, very high rpm."
+}

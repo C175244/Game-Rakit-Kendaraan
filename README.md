@@ -1,0 +1,89 @@
+# Rakit Kendaraan
+
+Sandbox dan karier merakit kendaraan untuk Android. Semua part adalah data,
+simulasi mesin memakai fisika 0D, dan hasil rakitan bisa langsung dikemudikan.
+
+Proyek pribadi, tidak dirilis ke publik. Merek asli boleh dipakai.
+
+## Status
+
+Tahap 1-3 SPEC selesai: proyek, APK, tes otomatis, kontrol sentuh, kamera,
+mobil template yang bisa dikemudikan, Lab Mesin dengan dyno, dan tiga contoh
+fisika wajib. Lihat `PROGRESS.md` untuk status tiap tahap dan
+`KNOWN_ISSUES.md` untuk yang belum selesai.
+
+## Cepat mulai (pemilik proyek)
+
+1. Pasang `build/RakitKendaraan.apk` di HP Android 7.0+ (arm64).
+   - Lewat kabel: `adb install -r build/RakitKendaraan.apk`
+   - Tanpa kabel: salin APK ke HP lalu buka dan izinkan instalasi.
+2. Buka aplikasi "Rakit Kendaraan".
+3. Pilih **Kemudikan** untuk langsung menyetir.
+4. Pilih **Lab Mesin** untuk mengubah mesin dan melihat dyno.
+5. Pilih **Rakit** untuk menaruh part di grid.
+
+## Kontrol
+
+| Tombol | Fungsi |
+| --- | --- |
+| Gas / Rem | Pedal kanan |
+| Kopling | Pedal kiri |
+| `<` `>` | Setir kiri/kanan |
+| `+` `-` | Gigi naik/turun |
+| Rem tangan | Menahan mobil |
+| Lampu, Wiper, Klakson | Aksesori |
+| Kamera | Orang pertama -> orang ketiga -> drone |
+| Reset | Kembalikan mobil ke titik awal |
+
+Tombol bisa diperbesar di **Pengaturan**. Di kamera drone, geser layar untuk
+memutar dan cubit/gulir untuk zoom.
+
+## Untuk pengembang
+
+Butuh Godot 4.8, JDK 17+, dan Android SDK (build-tools 36.1.0 + platform 36).
+
+```bash
+# Jalankan game dari terminal
+godot --path . 
+
+# Tes otomatis (294 tes, exit code 0 = lulus)
+godot --headless --path . tests/test_scene.tscn
+
+# Benchmark simulasi
+godot --headless --path . tests/benchmark.tscn
+
+# Screenshot QA (butuh Xvfb di Linux tanpa layar)
+xvfb-run -a godot --path . --rendering-driver opengl3 tests/screenshot_scene.tscn
+
+# Build APK
+keytool -genkeypair -keystore android/debug.keystore -storepass android \
+  -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+  -validity 10000 -dname "CN=Android Debug,O=Android,C=US" -deststoretype pkcs12
+godot --headless --path . --export-debug "Android" build/RakitKendaraan.apk
+```
+
+Di Godot Editor, atur **Editor Settings > Export > Android**:
+`android_sdk_path`, `java_sdk_path`, `debug_keystore`, `debug_keystore_user`,
+`debug_keystore_pass`.
+
+## Struktur
+
+```
+data/engines/*.json    definisi mesin (10 acuan + 7 template)
+data/vehicles/*.json   definisi kendaraan
+scripts/sim/           fisika murni (mesin, termal, stress, drivetrain)
+scripts/game/          dunia, mobil, kamera, layar utama
+scripts/ui/            HUD, tombol sentuh, editor mesin, mode rakit
+tests/                 tes otomatis, benchmark, screenshot QA
+tools/                 kalibrasi model mesin (Python)
+docs/screenshots/      bukti tampilan
+```
+
+Dokumen lengkap: `SPEC.md`, `PHYSICS.md`, `ARCHITECTURE.md`, `DECISIONS.md`,
+`PROGRESS.md`, `KNOWN_ISSUES.md`, `CREDITS.md`.
+
+## Lisensi
+
+Proyek pribadi. Kode ditulis untuk proyek ini. Godot dan Jolt memakai lisensi
+MIT. Data acuan mesin berasal dari spesifikasi pabrikan yang umum dikutip; lihat
+`CREDITS.md`.

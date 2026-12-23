@@ -1,0 +1,95 @@
+extends Node
+
+## Screen manager for the whole game.
+
+var current_screen: Node
+var arena: Arena
+var hud: Hud
+var controls: TouchControls
+var _menu_button_layer: CanvasLayer
+
+
+func _ready() -> void:
+    show_menu()
+
+
+func _clear() -> void:
+    if current_screen != null:
+        current_screen.queue_free()
+        current_screen = null
+    if _menu_button_layer != null:
+        _menu_button_layer.queue_free()
+        _menu_button_layer = null
+    arena = null
+    hud = null
+    controls = null
+
+
+func show_menu() -> void:
+    _clear()
+    var menu := MainMenu.new()
+    menu.drive_requested.connect(show_drive)
+    menu.engine_lab_requested.connect(show_engine_lab)
+    menu.build_requested.connect(show_build)
+    menu.settings_requested.connect(show_settings)
+    menu.quit_requested.connect(func(): get_tree().quit())
+    add_child(menu)
+    current_screen = menu
+
+
+func show_drive() -> void:
+    _clear()
+    arena = Arena.new()
+    arena.map_name = "arena"
+    add_child(arena)
+    current_screen = arena
+
+    hud = Hud.new()
+    hud.setup(arena.car)
+    add_child(hud)
+
+    controls = TouchControls.new()
+    controls.car = arena.car
+    controls.camera_rig = arena.camera_rig
+    add_child(controls)
+
+    _add_back_button()
+
+
+func show_engine_lab() -> void:
+    _clear()
+    var editor := EngineEditor.new()
+    editor.closed.connect(show_menu)
+    add_child(editor)
+    current_screen = editor
+
+
+func show_build() -> void:
+    _clear()
+    var build := BuildMode.new()
+    build.closed.connect(show_menu)
+    add_child(build)
+    current_screen = build
+
+
+func show_settings() -> void:
+    var panel := SettingsPanel.new()
+    panel.closed.connect(show_menu)
+    add_child(panel)
+    if current_screen != null:
+        current_screen.queue_free()
+    current_screen = panel
+
+
+func _add_back_button() -> void:
+    _menu_button_layer = CanvasLayer.new()
+    _menu_button_layer.layer = 20
+    add_child(_menu_button_layer)
+    var button := Button.new()
+    button.text = GameState.t("back")
+    button.focus_mode = Control.FOCUS_NONE
+    button.position = Vector2(18.0, 700.0 - 66.0)
+    button.size = Vector2(110.0, 48.0)
+    button.add_theme_font_size_override("font_size", 18)
+    button.pressed.connect(show_menu)
+    _menu_button_layer.add_child(button)

@@ -1,0 +1,300 @@
+extends Node
+
+## Persistent settings, progress and blueprint files.
+## Save files carry a version number so future updates can migrate old designs.
+
+const SAVE_VERSION := 1
+const SAVE_PATH := "user://savegame.json"
+
+var language := "id"
+var settings := {
+    "language": "id",
+    "quality": "medium",
+    "sim_depth": "full",
+    "button_scale": 1.0,
+    "button_positions": {},
+    "auto_clutch": true,
+    "camera_mode": 2,
+}
+var progress := {
+    "money": 0,
+    "jobs_done": 0,
+    "unlocked": [],
+}
+var selected_vehicle := "sedan_template"
+var blueprint: Dictionary = {}
+
+
+func _ready() -> void:
+    load_game()
+
+
+func t(key: String) -> String:
+    var table: Dictionary = STRINGS.get(language, STRINGS["id"])
+    return String(table.get(key, key))
+
+
+func set_language(code: String) -> void:
+    language = code if STRINGS.has(code) else "id"
+    settings["language"] = language
+
+
+func save_game(path: String = SAVE_PATH) -> bool:
+    var data := {
+        "version": SAVE_VERSION,
+        "settings": settings,
+        "progress": progress,
+        "selected_vehicle": selected_vehicle,
+        "blueprint": blueprint,
+    }
+    var f := FileAccess.open(path, FileAccess.WRITE)
+    if f == null:
+        return false
+    f.store_string(JSON.stringify(data, "  "))
+    f.close()
+    return true
+
+
+func load_game(path: String = SAVE_PATH) -> bool:
+    if not FileAccess.file_exists(path):
+        return false
+    var f := FileAccess.open(path, FileAccess.READ)
+    if f == null:
+        return false
+    var parsed: Variant = JSON.parse_string(f.get_as_text())
+    f.close()
+    if not (parsed is Dictionary):
+        return false
+    var data: Dictionary = parsed
+    settings = _migrate_settings(data.get("settings", {}))
+    language = String(settings.get("language", "id"))
+    progress = data.get("progress", progress)
+    selected_vehicle = String(data.get("selected_vehicle", selected_vehicle))
+    blueprint = data.get("blueprint", {})
+    return true
+
+
+func _migrate_settings(raw: Variant) -> Dictionary:
+    var merged := settings.duplicate(true)
+    if raw is Dictionary:
+        for k in raw.keys():
+            merged[k] = raw[k]
+    if not STRINGS.has(String(merged.get("language", "id"))):
+        merged["language"] = "id"
+    return merged
+
+
+func save_blueprint(path: String, data: Dictionary) -> bool:
+    var payload := {
+        "version": SAVE_VERSION,
+        "type": "blueprint",
+        "data": data,
+    }
+    var f := FileAccess.open(path, FileAccess.WRITE)
+    if f == null:
+        return false
+    f.store_string(JSON.stringify(payload, "  "))
+    f.close()
+    return true
+
+
+func load_blueprint(path: String) -> Dictionary:
+    if not FileAccess.file_exists(path):
+        return {}
+    var f := FileAccess.open(path, FileAccess.READ)
+    if f == null:
+        return {}
+    var parsed: Variant = JSON.parse_string(f.get_as_text())
+    f.close()
+    if not (parsed is Dictionary):
+        return {}
+    var payload: Dictionary = parsed
+    if int(payload.get("version", 0)) > SAVE_VERSION:
+        push_warning("Blueprint from a newer version: " + path)
+    return payload.get("data", {})
+
+
+const STRINGS := {
+    "id": {
+        "app_title": "Rakit Kendaraan",
+        "menu_drive": "Kemudikan",
+        "menu_engine": "Lab Mesin",
+        "menu_build": "Rakit",
+        "menu_settings": "Pengaturan",
+        "menu_quit": "Keluar",
+        "back": "Kembali",
+        "settings_title": "Pengaturan",
+        "language": "Bahasa",
+        "quality": "Kualitas grafis",
+        "sim_depth": "Kedalaman simulasi",
+        "button_scale": "Ukuran tombol",
+        "auto_clutch": "Kopling otomatis",
+        "quality_low": "Rendah",
+        "quality_medium": "Sedang",
+        "quality_high": "Tinggi",
+        "sim_basic": "Dasar",
+        "sim_full": "Penuh",
+        "vehicle": "Kendaraan",
+        "engine": "Mesin",
+        "gear": "Gigi",
+        "speed": "Kecepatan",
+        "rpm": "RPM",
+        "temp": "Suhu",
+        "throttle": "Gas",
+        "brake": "Rem",
+        "handbrake": "Rem tangan",
+        "clutch": "Kopling",
+        "horn": "Klakson",
+        "lights": "Lampu",
+        "wiper": "Wiper",
+        "camera": "Kamera",
+        "reset": "Reset",
+        "dyno": "Dyno",
+        "peak_power": "Tenaga puncak",
+        "peak_torque": "Torsi puncak",
+        "top_speed": "Kecepatan maksimum",
+        "accel": "0-100 km/j",
+        "braking": "Rem 100-0",
+        "warnings": "Peringatan",
+        "no_warnings": "Tidak ada peringatan",
+        "save": "Simpan",
+        "load": "Muat",
+        "export": "Ekspor",
+        "import": "Impor",
+        "undo": "Undo",
+        "redo": "Redo",
+        "measure": "Ukur",
+        "snap": "Snap",
+        "rotate": "Putar",
+        "delete": "Hapus",
+        "add_part": "Tambah part",
+        "not_tested": "Belum teruji di HP asli",
+        "valve_float": "Klep mengambang (valve float)",
+        "collision": "Risiko klep menabrak piston",
+        "overheat": "Mesin kepanasan",
+        "knock": "Detonasi",
+        "bore": "Diameter silinder (bore)",
+        "stroke": "Langkah piston (stroke)",
+        "cylinders": "Jumlah silinder",
+        "cr": "Rasio kompresi",
+        "cam": "Durasi cam",
+        "lift": "Angkat klep",
+        "runner": "Panjang intake",
+        "redline": "Batas putaran",
+        "radiator": "Kapasitas radiator",
+        "spring": "Kekakuan pegas klep",
+  "spring_force": "Gaya pegas terpasang",
+        "boost": "Tekanan turbo",
+        "apply": "Terapkan",
+        "template": "Template",
+        "dyno_title": "Lab Mesin dan Dyno",
+        "mass": "Berat",
+        "power": "Tenaga",
+        "torque": "Torsi",
+        "stress": "Beban mekanis",
+        "save_blueprint": "Simpan blueprint",
+        "load_blueprint": "Muat blueprint",
+        "saved": "Tersimpan",
+        "loaded": "Termuat",
+        "failed": "Gagal",
+        "build_title": "Mode Rakit",
+        "part_list": "Daftar part",
+        "selected": "Terpilih",
+        "grid": "Grid",
+        "help": "Bantuan",
+        "tutorial": "Tutorial",
+        "start": "Mulai",
+        "close": "Tutup"
+    },
+    "en": {
+        "app_title": "Vehicle Builder",
+        "menu_drive": "Drive",
+        "menu_engine": "Engine Lab",
+        "menu_build": "Build",
+        "menu_settings": "Settings",
+        "menu_quit": "Quit",
+        "back": "Back",
+        "settings_title": "Settings",
+        "language": "Language",
+        "quality": "Graphics quality",
+        "sim_depth": "Simulation depth",
+        "button_scale": "Button size",
+        "auto_clutch": "Automatic clutch",
+        "quality_low": "Low",
+        "quality_medium": "Medium",
+        "quality_high": "High",
+        "sim_basic": "Basic",
+        "sim_full": "Full",
+        "vehicle": "Vehicle",
+        "engine": "Engine",
+        "gear": "Gear",
+        "speed": "Speed",
+        "rpm": "RPM",
+        "temp": "Temp",
+        "throttle": "Throttle",
+        "brake": "Brake",
+        "handbrake": "Handbrake",
+        "clutch": "Clutch",
+        "horn": "Horn",
+        "lights": "Lights",
+        "wiper": "Wiper",
+        "camera": "Camera",
+        "reset": "Reset",
+        "dyno": "Dyno",
+        "peak_power": "Peak power",
+        "peak_torque": "Peak torque",
+        "top_speed": "Top speed",
+        "accel": "0-100 km/h",
+        "braking": "Brake 100-0",
+        "warnings": "Warnings",
+        "no_warnings": "No warnings",
+        "save": "Save",
+        "load": "Load",
+        "export": "Export",
+        "import": "Import",
+        "undo": "Undo",
+        "redo": "Redo",
+        "measure": "Measure",
+        "snap": "Snap",
+        "rotate": "Rotate",
+        "delete": "Delete",
+        "add_part": "Add part",
+        "not_tested": "Not tested on a real phone",
+        "valve_float": "Valve float",
+        "collision": "Valve can hit piston",
+        "overheat": "Engine overheating",
+        "knock": "Knock",
+        "bore": "Bore",
+        "stroke": "Stroke",
+        "cylinders": "Cylinders",
+        "cr": "Compression ratio",
+        "cam": "Cam duration",
+        "lift": "Valve lift",
+        "runner": "Intake runner",
+        "redline": "Rev limit",
+        "radiator": "Radiator capacity",
+        "spring": "Valve spring rate",
+  "spring_force": "Installed spring force",
+        "boost": "Turbo boost",
+        "apply": "Apply",
+        "template": "Template",
+        "dyno_title": "Engine Lab and Dyno",
+        "mass": "Mass",
+        "power": "Power",
+        "torque": "Torque",
+        "stress": "Mechanical load",
+        "save_blueprint": "Save blueprint",
+        "load_blueprint": "Load blueprint",
+        "saved": "Saved",
+        "loaded": "Loaded",
+        "failed": "Failed",
+        "build_title": "Build Mode",
+        "part_list": "Part list",
+        "selected": "Selected",
+        "grid": "Grid",
+        "help": "Help",
+        "tutorial": "Tutorial",
+        "start": "Start",
+        "close": "Close"
+    }
+}

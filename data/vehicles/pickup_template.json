@@ -1,0 +1,47 @@
+{
+  "id": "pickup_template",
+  "name": "Pickup Diesel",
+  "type": "pickup",
+  "mass_kg": 2100,
+  "engine_id": "2kd_ftv",
+  "gearbox": {
+    "ratios": [
+      3.83,
+      2.3,
+      1.44,
+      1.0,
+      0.79
+    ],
+    "final_drive": 4.1,
+    "reverse": 3.4,
+    "efficiency": 0.92,
+    "clutch_capacity_nm": 344.7
+  },
+  "wheels": {
+    "radius_m": 0.38,
+    "width_m": 0.245,
+    "grip": 0.95,
+    "count": 4,
+    "driven": "4wd",
+    "suspension": {
+      "stiffness": 38.0,
+      "damping": 3.0,
+      "travel_m": 0.28
+    }
+  },
+  "aero": {
+    "cd": 0.42,
+    "frontal_area_m2": 2.9
+  },
+  "brakes": {
+    "max_force_n": 16000
+  },
+  "dimensions": {
+    "length": 5.3,
+    "width": 1.9,
+    "height": 1.85,
+    "wheelbase": 3.1,
+    "track": 1.6
+  },
+  "notes": "Pikap diesel 4WD."
+}

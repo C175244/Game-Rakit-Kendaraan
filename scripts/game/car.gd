@@ -1,0 +1,424 @@
+class_name Car
+extends VehicleBody3D
+
+## Player vehicle. The engine, gearbox and cooling model are plain objects so
+## the same code runs in tests without a physics world.
+
+signal state_changed(state: Dictionary)
+
+var engine: EngineModel
+var drivetrain: Drivetrain
+var thermal: ThermalModel
+var vehicle_data: Dictionary = {}
+var blueprint: Dictionary = {}
+
+var wheel_nodes: Array[VehicleWheel3D] = []
+var driven_wheels: Array[VehicleWheel3D] = []
+var steer_wheels: Array[VehicleWheel3D] = []
+
+var throttle := 0.0
+var brake_input := 0.0
+var steer_input := 0.0
+var handbrake := false
+var clutch_input := 0.0
+var engine_rpm := 800.0
+var lights_on := false
+var wipers_on := false
+var horn_on := false
+var auto_gearbox := true
+var ambient_c := 25.0
+var fuel_kg := 45.0
+var distance_m := 0.0
+
+var _horn_player: AudioStreamPlayer3D
+var _headlights: Array[SpotLight3D] = []
+var _wiper: Node3D
+var _wiper_angle := 0.0
+var _last_pos := Vector3.ZERO
+var _state_timer := 0.0
+var _engine_force_scale := 1.0
+var object_id := ""
+
+
+func _ready() -> void:
+    if object_id.is_empty():
+        object_id = "car_%d" % get_instance_id()
+
+
+## Every player action goes through a command dictionary so a future network
+## layer can replay the same commands on another machine.
+func apply_command(command: Dictionary) -> void:
+    if command.has("throttle"):
+        throttle = clampf(float(command["throttle"]), 0.0, 1.0)
+    if command.has("brake"):
+        brake_input = clampf(float(command["brake"]), 0.0, 1.0)
+    if command.has("steer"):
+        steer_input = clampf(float(command["steer"]), -1.0, 1.0)
+    if command.has("clutch"):
+        clutch_input = clampf(float(command["clutch"]), 0.0, 1.0)
+    if command.has("handbrake"):
+        handbrake = bool(command["handbrake"])
+    if command.get("shift_up", false):
+        shift_up()
+    if command.get("shift_down", false):
+        shift_down()
+    if command.get("toggle_lights", false):
+        toggle_lights()
+    if command.get("toggle_wipers", false):
+        toggle_wipers()
+    if command.has("horn"):
+        set_horn(bool(command["horn"]))
+
+
+func setup(vehicle: Dictionary, engine_data: Dictionary) -> void:
+    vehicle_data = vehicle
+    engine = EngineModel.new(engine_data)
+    drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
+    thermal = ThermalModel.new(engine)
+    blueprint = GameState.blueprint.duplicate(true)
+    mass = VehiclePerf.mass_kg(vehicle, engine) + _blueprint_mass()
+    _build_body()
+    _build_wheels(vehicle.get("wheels", {}))
+    _build_lights()
+    _build_wiper()
+    _build_horn()
+    center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
+    center_of_mass = Vector3(0.0, -0.25, 0.0)
+    can_sleep = false
+    engine_rpm = engine.idle_rpm()
+    _last_pos = global_position
+
+
+func _blueprint_mass() -> float:
+    var total := 0.0
+    for part in blueprint.get("parts", []):
+        total += float(part.get("mass_kg", 0.0))
+    return total
+
+
+func _build_body() -> void:
+    var dims: Dictionary = vehicle_data.get("dimensions", {})
+    var size := Vector3(
+        float(dims.get("width", 1.8)),
+        float(dims.get("height", 1.35)),
+        float(dims.get("length", 4.4)))
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = Vector3(size.x * 0.9, size.y * 0.65, size.z)
+    shape.shape = box
+    shape.position = Vector3(0.0, size.y * 0.25, 0.0)
+    add_child(shape)
+
+    var mesh_instance := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    var track := float(dims.get("track", 1.52))
+    mesh.size = Vector3(minf(size.x, track * 0.78), size.y * 0.9, size.z)
+    mesh_instance.mesh = mesh
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.72, 0.24, 0.18)
+    mat.metallic = 0.35
+    mat.roughness = 0.45
+    mesh_instance.material_override = mat
+    mesh_instance.position = Vector3(0.0, size.y * 0.32, 0.0)
+    add_child(mesh_instance)
+
+    var cabin := MeshInstance3D.new()
+    var cabin_mesh := BoxMesh.new()
+    cabin_mesh.size = Vector3(minf(size.x, track * 0.78) * 0.9, size.y * 0.42, size.z * 0.42)
+    cabin.mesh = cabin_mesh
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color(0.25, 0.35, 0.42, 0.75)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.metallic = 0.6
+    glass.roughness = 0.1
+    cabin.material_override = glass
+    cabin.position = Vector3(0.0, size.y * 0.62, -size.z * 0.05)
+    add_child(cabin)
+
+
+func _build_wheels(wheels: Dictionary) -> void:
+    var count := int(wheels.get("count", 4))
+    var radius := float(wheels.get("radius_m", 0.32))
+    var width := float(wheels.get("width_m", 0.205))
+    var dims: Dictionary = vehicle_data.get("dimensions", {})
+    var wheelbase := float(dims.get("wheelbase", 2.6))
+    var track := float(dims.get("track", 1.52))
+    var suspension: Dictionary = wheels.get("suspension", {})
+    var stiffness := float(suspension.get("stiffness", 32.0))
+    var damping := float(suspension.get("damping", 2.4))
+    var travel := float(suspension.get("travel_m", 0.22))
+    var driven_type := String(wheels.get("driven", "rwd"))
+
+    var positions: Array[Vector3] = []
+    if count >= 4:
+        var z_front := -wheelbase * 0.5
+        var z_rear := wheelbase * 0.5
+        positions.append(Vector3(-track * 0.5, 0.0, z_front))
+        positions.append(Vector3(track * 0.5, 0.0, z_front))
+        positions.append(Vector3(-track * 0.5, 0.0, z_rear))
+        positions.append(Vector3(track * 0.5, 0.0, z_rear))
+        if count == 6:
+            positions.append(Vector3(-track * 0.5, 0.0, z_rear + wheelbase * 0.45))
+            positions.append(Vector3(track * 0.5, 0.0, z_rear + wheelbase * 0.45))
+    else:
+        positions.append(Vector3(0.0, 0.0, -wheelbase * 0.5))
+        positions.append(Vector3(0.0, 0.0, wheelbase * 0.5))
+
+    for i in positions.size():
+        var wheel := VehicleWheel3D.new()
+        wheel.position = positions[i]
+        wheel.wheel_radius = radius
+        wheel.wheel_friction_slip = float(wheels.get("grip", 1.0)) * 2.0
+        wheel.suspension_stiffness = stiffness
+        wheel.damping_compression = damping
+        wheel.damping_relaxation = damping * 1.4
+        wheel.suspension_travel = travel
+        wheel.wheel_rest_length = travel
+        wheel.suspension_max_force = 12000.0
+        var is_front := positions[i].z < 0.0
+        var is_driven := false
+        match driven_type:
+            "fwd":
+                is_driven = is_front
+            "rwd":
+                is_driven = not is_front
+            "4wd", "awd":
+                is_driven = true
+        wheel.use_as_steering = is_front and count >= 4
+        wheel.use_as_traction = is_driven
+        add_child(wheel)
+        wheel_nodes.append(wheel)
+        if is_driven:
+            driven_wheels.append(wheel)
+        if wheel.use_as_steering:
+            steer_wheels.append(wheel)
+        _add_wheel_mesh(wheel, radius, width)
+
+
+func _add_wheel_mesh(wheel: VehicleWheel3D, radius: float, width: float) -> void:
+    var mesh_instance := MeshInstance3D.new()
+    var cyl := CylinderMesh.new()
+    cyl.top_radius = radius
+    cyl.bottom_radius = radius
+    cyl.height = width * 1.15
+    cyl.radial_segments = 16
+    mesh_instance.mesh = cyl
+    mesh_instance.rotation = Vector3(0.0, 0.0, PI / 2.0)
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.09, 0.09, 0.1)
+    mat.roughness = 0.9
+    mesh_instance.material_override = mat
+    wheel.add_child(mesh_instance)
+
+
+func _build_lights() -> void:
+    var dims: Dictionary = vehicle_data.get("dimensions", {})
+    var width := float(dims.get("width", 1.8))
+    var length := float(dims.get("length", 4.4))
+    for side in [-1.0, 1.0]:
+        var light := SpotLight3D.new()
+        light.position = Vector3(side * width * 0.32, 0.15, -length * 0.5)
+        light.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
+        light.light_energy = 0.0
+        light.spot_range = 45.0
+        light.spot_angle = 32.0
+        add_child(light)
+        _headlights.append(light)
+
+
+func _build_wiper() -> void:
+    _wiper = Node3D.new()
+    _wiper.position = Vector3(0.35, 0.42, -1.1)
+    var blade := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(0.02, 0.55, 0.02)
+    blade.mesh = box
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.05, 0.05, 0.05)
+    blade.material_override = mat
+    blade.position = Vector3(0.0, 0.27, 0.0)
+    _wiper.add_child(blade)
+    add_child(_wiper)
+    _wiper.visible = false
+
+
+func _build_horn() -> void:
+    _horn_player = AudioStreamPlayer3D.new()
+    var stream := load("res://assets/horn.wav")
+    if stream != null:
+        _horn_player.stream = stream
+    _horn_player.unit_size = 8.0
+    _horn_player.position = Vector3(0.0, 0.2, -1.6)
+    add_child(_horn_player)
+
+
+func set_inputs(p_throttle: float, p_brake: float, p_steer: float, p_handbrake: bool,
+        p_clutch: float) -> void:
+    throttle = clampf(p_throttle, 0.0, 1.0)
+    brake_input = clampf(p_brake, 0.0, 1.0)
+    steer_input = clampf(p_steer, -1.0, 1.0)
+    handbrake = p_handbrake
+    clutch_input = clampf(p_clutch, 0.0, 1.0)
+
+
+func shift_up() -> void:
+    drivetrain.shift_up()
+
+
+func shift_down() -> void:
+    drivetrain.shift_down()
+
+
+func toggle_lights() -> void:
+    lights_on = not lights_on
+    for light in _headlights:
+        light.light_energy = 3.0 if lights_on else 0.0
+
+
+func toggle_wipers() -> void:
+    wipers_on = not wipers_on
+    _wiper.visible = wipers_on
+
+
+func set_horn(on: bool) -> void:
+    horn_on = on
+    if _horn_player == null or _horn_player.stream == null:
+        return
+    if on and not _horn_player.playing:
+        _horn_player.play()
+    elif not on and _horn_player.playing:
+        _horn_player.stop()
+
+
+func _physics_process(dt: float) -> void:
+    if engine == null:
+        return
+    _update_engine(dt)
+    _apply_wheel_forces()
+    _apply_steering(dt)
+    _update_thermal(dt)
+    distance_m += global_position.distance_to(_last_pos)
+    _last_pos = global_position
+    _state_timer += dt
+    if _state_timer >= 0.1:
+        _state_timer = 0.0
+        state_changed.emit(state())
+
+
+func _update_engine(dt: float) -> void:
+    var wheel_rpm := 0.0
+    for wheel in driven_wheels:
+        wheel_rpm += absf(wheel.get_rpm())
+    if not driven_wheels.is_empty():
+        wheel_rpm /= float(driven_wheels.size())
+    var ratio := absf(drivetrain.total_ratio())
+    var target := engine.idle_rpm()
+    if drivetrain.gear != 0 and ratio > 0.01:
+        target = clampf(wheel_rpm * ratio, engine.idle_rpm(), engine.redline_rpm() * 1.04)
+        if clutch_input > 0.6 or (auto_gearbox and wheel_rpm < 5.0 and throttle > 0.1):
+            target = maxf(target, engine.idle_rpm() + throttle * 1200.0)
+    else:
+        target = engine.idle_rpm() + throttle * (engine.redline_rpm() - engine.idle_rpm()) * 0.55
+    engine_rpm = lerpf(engine_rpm, target, clampf(dt * 9.0, 0.0, 1.0))
+
+    if auto_gearbox and throttle > 0.05:
+        if drivetrain.auto_shift(engine_rpm, throttle, engine.redline_rpm()):
+            engine_rpm = maxf(engine.idle_rpm(), engine_rpm * 0.7)
+
+    if engine_rpm > engine.redline_rpm():
+        engine_rpm = engine.redline_rpm()
+        _engine_force_scale = 0.0
+    else:
+        _engine_force_scale = 1.0
+
+    var derate := thermal.power_derate()
+    var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale
+    if throttle < 0.03 and drivetrain.gear != 0:
+        torque = -minf(60.0, engine_rpm * 0.012)
+    if clutch_input > 0.85:
+        torque = 0.0
+    _wheel_torque = torque
+
+
+var _wheel_torque := 0.0
+
+
+func _apply_wheel_forces() -> void:
+    if driven_wheels.is_empty():
+        return
+    var radius := wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.32
+    var total_force := _wheel_torque * absf(drivetrain.total_ratio()) * drivetrain.efficiency / radius
+    var per_wheel := total_force / float(driven_wheels.size())
+    for wheel in driven_wheels:
+        # Godot drives +Z with a positive force; the vehicle model points -Z.
+        wheel.engine_force = clampf(-per_wheel, -9000.0, 9000.0)
+    var brake_force := brake_input * 90.0
+    for wheel in wheel_nodes:
+        var force := brake_force
+        if handbrake and not wheel.use_as_steering:
+            force += 120.0
+        wheel.brake = force
+
+
+func _apply_steering(dt: float) -> void:
+    var target_angle := steer_input * 0.55
+    for wheel in steer_wheels:
+        wheel.steering = lerpf(wheel.steering, target_angle, clampf(dt * 8.0, 0.0, 1.0))
+
+
+func _update_thermal(dt: float) -> void:
+    var heat := engine.heat_to_coolant_w(engine_rpm, throttle)
+    thermal.ambient_c = ambient_c
+    thermal.step(dt, heat, linear_velocity.length())
+    fuel_kg = maxf(0.0, fuel_kg - engine.fuel_flow_kg_s(engine_rpm, throttle) * dt)
+
+
+func _process(dt: float) -> void:
+    if wipers_on and _wiper != null:
+        _wiper_angle += dt * 6.0
+        _wiper.rotation.z = sin(_wiper_angle) * 0.9
+
+
+func state() -> Dictionary:
+    var speed_kmh := linear_velocity.length() * 3.6
+    var gear_text := "N"
+    if drivetrain.gear < 0:
+        gear_text = "R"
+    elif drivetrain.gear > 0:
+        gear_text = str(drivetrain.gear)
+    var warnings: Array[String] = []
+    if engine != null:
+        var vt := ValveTrain.report(engine)
+        if vt["floats"]:
+            warnings.append("valve_float")
+        if vt["collision_risk"]:
+            warnings.append("collision")
+        if engine.knock_index(engine_rpm, throttle) > 0.0 and throttle > 0.5:
+            warnings.append("knock")
+    if thermal != null and thermal.is_overheating():
+        warnings.append("overheat")
+    return {
+        "speed_kmh": speed_kmh,
+        "rpm": engine_rpm,
+        "gear": gear_text,
+        "gear_index": drivetrain.gear,
+        "coolant_c": thermal.coolant_c if thermal != null else 0.0,
+        "fuel_kg": fuel_kg,
+        "throttle": throttle,
+        "brake": brake_input,
+        "distance_m": distance_m,
+        "warnings": warnings,
+        "engine_name": String(engine.spec.get("name", "")) if engine != null else "",
+        "power_kw": engine.brake_power_kw(engine_rpm, throttle) if engine != null else 0.0,
+        "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
+        "lights": lights_on,
+        "wipers": wipers_on,
+    }
+
+
+func reset_to(transform_value: Transform3D) -> void:
+    global_transform = transform_value
+    linear_velocity = Vector3.ZERO
+    angular_velocity = Vector3.ZERO
+    engine_rpm = engine.idle_rpm() if engine != null else 800.0
+    thermal.reset(ambient_c)
