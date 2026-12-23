@@ -44,12 +44,21 @@ var _strength_label: Label
 var _material_option: OptionButton
 var paint_id := "merah"
 var electrical_circuits: Dictionary = ElectricalSystem.default_wires()
+var fluid_circuits: Dictionary = FluidSystem.default_circuits()
 var _paint_option: OptionButton
 var _circuit_option: OptionButton
 var _wire_gauge_option: OptionButton
 var _wire_length_slider: HSlider
 var _wire_length_label: Label
 var _relay_check: CheckButton
+var _fluid_option: OptionButton
+var _fluid_pump: CheckButton
+var _fluid_filter: CheckButton
+var _fluid_diameter: OptionButton
+var _fluid_length_slider: HSlider
+var _fluid_route: OptionButton
+var _fluid_leak: CheckButton
+var _fluid_label: Label
 var _elec_label: Label
 var _profile_option: OptionButton
 var _dim_sliders: Dictionary = {}
@@ -238,6 +247,7 @@ func _build_ui() -> void:
     props_panel.size = Vector2(348.0, 640.0)
     root.add_child(props_panel)
     var props_scroll := ScrollContainer.new()
+    props_scroll.name = "PropertiesScroll"
     props_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     props_panel.add_child(props_scroll)
     _props = VBoxContainer.new()
@@ -417,6 +427,65 @@ func _build_ui() -> void:
     _elec_label.add_theme_font_size_override("font_size", 14)
     _props.add_child(_elec_label)
 
+    _props.add_child(HSeparator.new())
+    var fluid_title := Label.new()
+    fluid_title.text = GameState.t("fluids")
+    fluid_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(fluid_title)
+    _fluid_option = OptionButton.new()
+    for id in FluidSystem.CIRCUITS:
+        _fluid_option.add_item(GameState.t("fluid_" + String(id)))
+        _fluid_option.set_item_metadata(_fluid_option.item_count - 1, id)
+    _fluid_option.item_selected.connect(func(_index: int): _sync_fluid_ui())
+    _props.add_child(_fluid_option)
+    var fluid_toggles := HBoxContainer.new()
+    fluid_toggles.add_theme_constant_override("separation", 12)
+    _props.add_child(fluid_toggles)
+    _fluid_pump = CheckButton.new()
+    _fluid_pump.text = GameState.t("pump")
+    _fluid_pump.toggled.connect(_on_fluid_pump)
+    fluid_toggles.add_child(_fluid_pump)
+    _fluid_filter = CheckButton.new()
+    _fluid_filter.text = GameState.t("filter")
+    _fluid_filter.toggled.connect(_on_fluid_filter)
+    fluid_toggles.add_child(_fluid_filter)
+    _fluid_leak = CheckButton.new()
+    _fluid_leak.text = GameState.t("leak")
+    _fluid_leak.toggled.connect(_on_fluid_leak)
+    fluid_toggles.add_child(_fluid_leak)
+    _props.add_child(_label(GameState.t("hose_diameter")))
+    _fluid_diameter = OptionButton.new()
+    for mm in [4.0, 6.0, 8.0, 10.0, 12.0, 16.0, 20.0, 30.0, 50.0, 65.0, 80.0]:
+        _fluid_diameter.add_item("%.0f mm" % mm)
+        _fluid_diameter.set_item_metadata(_fluid_diameter.item_count - 1, mm)
+    _fluid_diameter.item_selected.connect(_on_fluid_diameter)
+    _props.add_child(_fluid_diameter)
+    _fluid_length_slider = HSlider.new()
+    _fluid_length_slider.min_value = 0.5
+    _fluid_length_slider.max_value = 10.0
+    _fluid_length_slider.step = 0.5
+    _fluid_length_slider.custom_minimum_size = Vector2(300.0, 24.0)
+    _fluid_length_slider.value_changed.connect(_on_fluid_length)
+    _props.add_child(_fluid_length_slider)
+    _fluid_route = OptionButton.new()
+    for route in ["short", "long", "near_exhaust"]:
+        _fluid_route.add_item(GameState.t("route_" + String(route)))
+        _fluid_route.set_item_metadata(_fluid_route.item_count - 1, route)
+    _fluid_route.item_selected.connect(_on_fluid_route)
+    _props.add_child(_fluid_route)
+    var auto_route := Button.new()
+    auto_route.text = GameState.t("auto_route")
+    auto_route.pressed.connect(func():
+        var helper := FluidSystem.new(fluid_circuits)
+        for id in FluidSystem.CIRCUITS:
+            helper.auto_route(String(id))
+            fluid_circuits[String(id)] = helper.circuit(String(id))
+        _sync_fluid_ui())
+    _props.add_child(auto_route)
+    _fluid_label = _label("")
+    _fluid_label.add_theme_font_size_override("font_size", 14)
+    _props.add_child(_fluid_label)
+
     var actions := HBoxContainer.new()
     actions.position = Vector2(12.0, 672.0)
     actions.add_theme_constant_override("separation", 5)
@@ -510,6 +579,9 @@ func _load_existing() -> void:
             "length_m": float(wire.get("length_m", 3.0)),
             "relay": bool(wire.get("relay", true)),
         }
+    var saved_fluids: Dictionary = data.get("fluids", {}).get("circuits", {})
+    if not saved_fluids.is_empty():
+        fluid_circuits = FluidSystem.new(saved_fluids).circuits
     if data.has("chassis"):
         var preset := String(data.get("chassis", {}).get("preset", ""))
         if not preset.is_empty():
@@ -757,6 +829,92 @@ func _on_relay_toggled(pressed: bool) -> void:
     _sync_electrical_ui()
 
 
+func _current_fluid() -> String:
+    if _fluid_option == null or _fluid_option.selected < 0:
+        return "fuel"
+    return String(_fluid_option.get_item_metadata(_fluid_option.selected))
+
+
+func _fluid_write(patch: Dictionary) -> void:
+    var id := _current_fluid()
+    var helper := FluidSystem.new(fluid_circuits)
+    helper.set_circuit(id, patch)
+    fluid_circuits[id] = helper.circuit(id)
+    _sync_fluid_ui()
+
+
+func _on_fluid_pump(pressed: bool) -> void:
+    _fluid_write({"pump": pressed})
+
+
+func _on_fluid_filter(pressed: bool) -> void:
+    _fluid_write({"filter": pressed})
+
+
+func _on_fluid_leak(pressed: bool) -> void:
+    _fluid_write({"leak": pressed})
+
+
+func _on_fluid_diameter(index: int) -> void:
+    _fluid_write({"diameter_mm": float(_fluid_diameter.get_item_metadata(index))})
+
+
+func _on_fluid_length(value: float) -> void:
+    _fluid_write({"length_m": value})
+
+
+func _on_fluid_route(index: int) -> void:
+    _fluid_write({"route": String(_fluid_route.get_item_metadata(index))})
+
+
+func set_fluid(circuit: String, data: Dictionary) -> void:
+    if not FluidSystem.CIRCUITS.has(circuit):
+        return
+    var helper := FluidSystem.new(fluid_circuits)
+    helper.set_circuit(circuit, data)
+    fluid_circuits[circuit] = helper.circuit(circuit)
+    _sync_fluid_ui()
+
+
+func fluid_for(circuit: String) -> Dictionary:
+    return FluidSystem.new(fluid_circuits).circuit(circuit)
+
+
+func _sync_fluid_ui() -> void:
+    if _fluid_option == null or _fluid_diameter == null:
+        return
+    var helper := FluidSystem.new(fluid_circuits)
+    var id := _current_fluid()
+    var c := helper.circuit(id)
+    _fluid_pump.set_pressed_no_signal(bool(c.get("pump", true)))
+    _fluid_filter.set_pressed_no_signal(bool(c.get("filter", true)))
+    _fluid_leak.set_pressed_no_signal(bool(c.get("leak", false)))
+    var diameter := float(c.get("diameter_mm", 8.0))
+    var best := 0
+    var best_delta := 999.0
+    for i in _fluid_diameter.item_count:
+        var delta := absf(float(_fluid_diameter.get_item_metadata(i)) - diameter)
+        if delta < best_delta:
+            best_delta = delta
+            best = i
+    _fluid_diameter.select(best)
+    _fluid_length_slider.set_value_no_signal(float(c.get("length_m", 2.5)))
+    for i in _fluid_route.item_count:
+        if String(_fluid_route.get_item_metadata(i)) == String(c.get("route", "short")):
+            _fluid_route.select(i)
+    var flow := helper.flow_factor(id)
+    var status := helper.status(id)
+    _fluid_label.text = "%s: %.0f%% | %s: %.1f m | %s" % [
+        GameState.t("flow"), flow * 100.0, GameState.t("hose_length"),
+        float(c.get("length_m", 2.5)), GameState.t(helper.warning_key(id))]
+    var color := Color(0.55, 0.95, 0.65)
+    if status == "leak" or status == "pump_off":
+        color = Color(1.0, 0.45, 0.35)
+    elif status == "restricted" or status == "heat":
+        color = Color(1.0, 0.75, 0.35)
+    _fluid_label.modulate = color
+
+
 func set_wiring(circuit: String, mm2: float, length_m: float, relay: bool) -> void:
     if not ElectricalSystem.CIRCUITS.has(circuit):
         return
@@ -944,6 +1102,7 @@ func _refresh() -> void:
         GameState.t("ride_height"), ride_height_m * 1000.0]
     _sync_properties()
     _sync_electrical_ui()
+    _sync_fluid_ui()
 
 
 func _update_com_line() -> void:
@@ -1436,6 +1595,7 @@ func blueprint() -> Dictionary:
         "wheels": {"rim_inch": rim_inch} if rim_inch > 0.0 else {},
         "paint": paint_id,
         "electrical": {"circuits": electrical_circuits.duplicate(true)},
+        "fluids": {"circuits": FluidSystem.new(fluid_circuits).circuits},
         "parts": _snapshot(),
     }
 

@@ -306,3 +306,12 @@ gesekan dan merusak mesin, throttle body kecil membatasi tenaga. Layout V dan
 boxer memakai faktor getaran, bukan model keseimbangan silinder penuh.
 Alasan: pemain bisa belajar sebab-akibat dari dyno dan peringatan tanpa perlu
 membaca angka rumus.
+
+## 41. Fluida memakai satu model sirkuit generik
+
+Keputusan: satu FluidSystem menangani bahan bakar, oli, coolant, rem, udara,
+dan AC dengan field yang sama. Perbedaan ada di diameter ideal dan apakah
+pompa wajib. Efek disambungkan ke sistem yang sudah ada: tenaga mesin, tekanan
+oli, radiator UA, gaya rem, dan suhu kabin.
+Alasan: pemain bisa memasang jalur manual atau menekan Rute otomatis, dan
+setiap kesalahan punya akibat yang terlihat tanpa enam model terpisah.

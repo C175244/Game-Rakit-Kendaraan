@@ -40,6 +40,13 @@ pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
 dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
 berbeda.
 
+## Fluida dan jalur
+Panel fluida mengatur pompa, filter, diameter, panjang, rute, dan bocor untuk
+bahan bakar, oli, coolant, rem, udara, dan AC. Selang sempit membatasi tenaga,
+jalur oli yang buruk menurunkan tekanan oli, coolant yang dekat knalpot
+mengurangi pendinginan, dan rem bocor kehilangan gaya pengereman. Tombol Rute
+otomatis memasang jalur terbaik untuk semua sirkuit.
+
 ## Kelistrikan dan cat
 
 Di Build Mode, panel Properti berisi bagian Kelistrikan: pilih sirkuit

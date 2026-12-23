@@ -35,6 +35,7 @@ func _ready() -> void:
     _test_electrical_paint_accessories()
     _test_engine_build_options()
     _test_engine_management()
+    _test_fluids()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1198,6 +1199,86 @@ func _test_engine_management() -> void:
         "narrow V angle vibrates more than 90 degrees")
     check(boxer.layout_vibration(6000.0) < injection.layout_vibration(6000.0),
         "boxer is smoother than inline")
+
+
+func _test_fluids() -> void:
+    print("-- fluid circuits: pump, filter, hose, route, leak, AC")
+    var fluids := FluidSystem.new()
+    for id in FluidSystem.CIRCUITS:
+        check_near(fluids.flow_factor(String(id)), 1.0, 0.01,
+            "default %s circuit flows fully" % id)
+    check(fluids.status("fuel") == "ok", "default fuel circuit is healthy")
+    check_near(fluids.cooling_factor(), 1.0, 0.01, "default cooling is full")
+
+    fluids.set_circuit("fuel", {"diameter_mm": 4.0, "length_m": 8.0})
+    check(fluids.flow_factor("fuel") < 0.75, "small long fuel hose restricts flow")
+    check(fluids.status("fuel") == "restricted", "small fuel hose is reported")
+    fluids.auto_route("fuel")
+    check_near(fluids.flow_factor("fuel"), 1.0, 0.01, "auto route restores fuel flow")
+
+    fluids.set_circuit("fuel", {"pump": false})
+    check(fluids.flow_factor("fuel") < 0.2, "dead fuel pump stops flow")
+    check(fluids.status("fuel") == "pump_off", "dead pump is reported")
+    fluids.auto_route("fuel")
+
+    fluids.set_circuit("oil", {"leak": true})
+    check(fluids.flow_factor("oil") < 0.6, "oil leak loses pressure")
+    check(fluids.status("oil") == "leak", "oil leak is reported")
+    check(fluids.warning_key("oil") == "fluid_leak", "leak has a warning key")
+    fluids.auto_route("oil")
+
+    fluids.set_circuit("fuel", {"filter": false})
+    check(fluids.flow_factor("fuel") > 1.0, "removing the filter flows more")
+    check_near(fluids.contamination_risk("fuel"), 1.0, 0.001,
+        "no filter means contamination risk")
+    fluids.auto_route("fuel")
+
+    fluids.set_circuit("coolant", {"diameter_mm": 6.0, "length_m": 9.0})
+    check(fluids.cooling_factor() < 0.6, "small coolant hose cuts cooling")
+    fluids.set_circuit("coolant", {"route": "near_exhaust"})
+    check(fluids.heat_factor("coolant") > 1.2, "coolant near exhaust picks up heat")
+    check(fluids.cooling_factor() < 0.85, "heat near exhaust cuts cooling")
+    fluids.auto_route("coolant")
+
+    fluids.set_circuit("brake", {"diameter_mm": 4.0, "length_m": 6.0})
+    check(fluids.flow_factor("brake") < 0.6, "small brake line loses brake force")
+    fluids.set_circuit("brake", {"leak": true})
+    check(fluids.flow_factor("brake") < 0.3, "brake leak loses most brake force")
+    fluids.auto_route("brake")
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var normal_car := Car.new()
+    normal_car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    check_near(normal_car.cabin_target_c(), 22.0, 0.001, "working AC targets 22 C")
+    normal_car.free()
+
+    var leak_blueprint := {"version": 2, "parts": [], "fluids": {"circuits": {
+        "brake": {"diameter_mm": 4.0, "length_m": 7.0, "leak": true},
+        "ac": {"pump": false}}}}
+    var leak_car := Car.new()
+    leak_car.setup(vehicle, engine_data, leak_blueprint)
+    check_near(leak_car.fluids.flow_factor("brake"), 0.207, 0.12,
+        "blueprint fluid leak reaches the car")
+    check_near(leak_car.cabin_target_c(), leak_car.ambient_c, 0.001,
+        "dead AC does not cool the cabin")
+    check(Array(leak_car.state()["warnings"]).has("fluid_leak"),
+        "HUD warns about the fluid leak")
+    check(Array(leak_car.state()["warnings"]).has("fluid_pump_off"),
+        "HUD warns about the dead pump")
+    leak_car.free()
+
+    var build := BuildMode.new()
+    build.set_fluid("fuel", {"diameter_mm": 4.0, "length_m": 6.0, "leak": true})
+    var blueprint := build.blueprint()
+    check_near(float(blueprint["fluids"]["circuits"]["fuel"]["diameter_mm"]), 4.0, 0.001,
+        "build mode stores the hose diameter")
+    check(bool(blueprint["fluids"]["circuits"]["fuel"]["leak"]), "blueprint stores the leak")
+    var built_car := Car.new()
+    built_car.setup(vehicle, engine_data, blueprint)
+    check(built_car.fluids.flow_factor("fuel") < 0.3, "build mode leak reaches the car")
+    built_car.free()
+    build.free()
 
 
 func _test_help() -> void:

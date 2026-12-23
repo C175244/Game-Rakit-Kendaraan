@@ -273,3 +273,18 @@ Transfer case:
 - Panas raditor memakai satu nilai UA, belum memisahkan aliran udara dan air.
 - Satuan sudut cam dalam derajat engkol.
 - Mesin 2 langkah, rotary, dan hybrid belum punya model khusus.
+
+## 14. Fluida dan jalur (tahap 7)
+
+Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
+
+- `aliran = (d/d_ideal)^1,6 * panjang * rute * filter * pompa * bocor`
+- Faktor panjang: `1 - max(0, L-3)*0,03` (batas 0,70-1,0).
+- Rute: pendek 1,0; panjang 0,88; dekat knalpot 0,94. Dekat knalpot
+  menaikkan `faktor_panas` menjadi 1,30.
+- Filter terpasang 1,0; tanpa filter 1,04 tetapi `risiko_kontaminasi = 1`.
+- Pompa wajib yang mati mengalikan aliran 0,15. Bocor mengalikan 0,45.
+- Diameter ideal: bahan bakar 8, oli 10, coolant 16, rem 6, udara 65, AC 12 mm.
+- Efek: tenaga mesin `aliran_bahan_bakar^0,6 * aliran_udara^0,35`; tekanan oli
+  dikali aliran oli; radiator UA dikali `aliran_coolant / faktor_panas`; gaya
+  rem dikali aliran rem; AC mencapai 22 C bila pompa hidup dan tidak bocor.

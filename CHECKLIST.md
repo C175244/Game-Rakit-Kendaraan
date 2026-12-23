@@ -222,16 +222,16 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
 | S81 | Tangki bahan bakar | SELESAI | Kapasitas tangki, konsumsi, jarak tempuh, isi ulang (tes + HUD) |
-| S82 | Pompa | BELUM | Belum ada |
-| S83 | Filter | BELUM | Belum ada |
-| S84 | Selang bensin | BELUM | Belum ada |
-| S85 | Jalur oli | BELUM | Belum ada |
-| S86 | Jalur coolant | SEBAGIAN | Ada di model termal, belum jalur fisik |
-| S87 | Jalur rem | BELUM | Belum ada |
-| S88 | Jalur udara | SEBAGIAN | Intake/boost, belum jalur fisik |
-| S89 | AC kompresor sampai kisi kabin | BELUM | Belum ada |
-| S90 | Kabel/pipa manual atau otomatis | BELUM | Belum ada |
-| S91 | Jalur salah/bocor/terlalu kecil/dekat panas punya akibat | BELUM | Belum ada |
+| S82 | Pompa | SELESAI | Pompa per sirkuit bisa dimatikan; aliran turun ke 15% dan HUD memberi peringatan (tes) |
+| S83 | Filter | SELESAI | Filter per sirkuit; tanpa filter aliran naik tetapi ada risiko kontaminasi (tes) |
+| S84 | Selang bensin | SELESAI | Selang bensin: diameter, panjang, rute, bocor; aliran membatasi tenaga mesin (tes) |
+| S85 | Jalur oli | SELESAI | Jalur oli: aliran mengalikan tekanan oli; tekanan rendah menambah gesekan dan kerusakan (tes) |
+| S86 | Jalur coolant | SELESAI | Jalur coolant: diameter/panjang/rute mengalikan radiator UA; dekat knalpot mengurangi pendinginan (tes) |
+| S87 | Jalur rem | SELESAI | Jalur rem: aliran dan bocor mengalikan gaya rem (tes) |
+| S88 | Jalur udara | SELESAI | Jalur udara: throttle body, filter, dan rute mengubah aliran serta tenaga (tes) |
+| S89 | AC kompresor sampai kisi kabin | SELESAI | AC: pompa dan bocor menentukan kabin mencapai 22 C atau kembali ke suhu luar (tes) |
+| S90 | Kabel/pipa manual atau otomatis | SELESAI | Panel fluida manual per sirkuit plus tombol Rute otomatis; tersimpan di blueprint (tes) |
+| S91 | Jalur salah/bocor/terlalu kecil/dekat panas punya akibat | SELESAI | Bocor, pompa mati, selang sempit, dan rute dekat knalpot punya status, warna, peringatan, dan efek (tes) |
 
 ### S9. Interior
 

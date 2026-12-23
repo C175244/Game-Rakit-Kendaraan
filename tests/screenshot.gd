@@ -107,6 +107,14 @@ func _ready() -> void:
     build.select_part(2)
     await _settle()
     _save("res://build/shot_build.png")
+    var fluid_scroll := build.find_child("PropertiesScroll", true, false) as ScrollContainer
+    if fluid_scroll != null:
+        build.set_fluid("brake", {"diameter_mm": 4.0, "length_m": 7.0, "leak": true})
+        build._fluid_option.select(3)
+        build._sync_fluid_ui()
+        fluid_scroll.scroll_vertical = 99999
+        await _settle()
+        _save("res://build/shot_fluids.png")
     var props_scroll := build._props.get_parent() as ScrollContainer
     if props_scroll != null:
         props_scroll.scroll_vertical = 1000

@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-140 SELESAI, 48 SEBAGIAN, 52 BELUM.
+150 SELESAI, 46 SEBAGIAN, 44 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -79,7 +79,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **847 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **878 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -249,14 +249,17 @@ Belum (tercatat di KNOWN_ISSUES):
   udara, serta supercharger. Template V8 Supercharged ikut dimuat.
 - Layout V dan boxer sekarang punya getaran berbeda; V90 lebih halus dari V60,
   boxer lebih halus dari inline.
-- Tes: 847 lulus.
+- Fluida: pompa, filter, diameter/panjang/rute selang, dan bocor untuk bahan
+  bakar, oli, coolant, rem, udara, dan AC. Aliran memengaruhi tenaga, tekanan
+  oli, pendinginan, gaya rem, dan suhu kabin. Panel fluida punya rute otomatis
+  dan tersimpan di blueprint.
+- Tes: 878 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: sistem kustom (68 dari 104 selesai); lanjut ke fluida (pompa,
-   filter, selang, jalur oli/rem/udara, AC) dan bodi bebas.
-2. EV/hybrid: sel baterai, BMS, inverter, pengisian, dan regenerative braking.
-3. Interior dan campervan: dashboard, wastafel, kompor, kulkas, panel surya.
-4. Aksesori tampilan: stiker dan livery.
-5. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
-6. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.
+1. Bagian S: sistem kustom (78 dari 104 selesai); lanjut ke EV/hybrid (sel
+   baterai, BMS, inverter, pengisian, regenerative braking).
+2. Interior dan campervan: dashboard, wastafel, kompor, kulkas, panel surya.
+3. Aksesori tampilan: stiker dan livery.
+4. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
+5. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.

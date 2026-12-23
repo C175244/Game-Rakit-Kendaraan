@@ -54,6 +54,8 @@ var tire_min_kpa := 120.0
 var tire_max_kpa := 320.0
 var distance_m := 0.0
 var oil_life := 1.0
+var fluids: FluidSystem
+var cabin_c := 25.0
 var brake_wear := 0.0
 var tire_wear := 0.0
 var body_damage := 0.0
@@ -148,6 +150,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     tire_pressure_kpa = tire_target_kpa
     fuel = FuelSystem.new()
     fuel.setup(_fuel_capacity())
+    fluids = FluidSystem.new(blueprint.get("fluids", {}).get("circuits", {}))
+    cabin_c = ambient_c
     electrical = ElectricalSystem.new()
     electrical.setup(vehicle.get("battery", {}))
     var wiring: Dictionary = blueprint.get("electrical", {}).get("circuits", {})
@@ -156,6 +160,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
         electrical.set_wire(String(circuit), float(wire.get("mm2", 1.5)),
             float(wire.get("length_m", 3.0)))
         electrical.allow_relay(String(circuit), bool(wire.get("relay", true)))
+    if thermal != null:
+        thermal.radiator_ua *= fluids.cooling_factor()
     var brakes: Dictionary = vehicle.get("brakes", {})
     if String(brakes.get("type", "hydraulic")) == "air":
         air_brakes = AirBrakeSystem.new()
@@ -419,7 +425,7 @@ func _update_engine_health(dt: float) -> void:
         if fire_timer <= 0.0:
             on_fire = false
     if engine != null and engine_running:
-        var oil_pressure := engine.oil_pressure_bar(engine_rpm)
+        var oil_pressure := engine.oil_pressure_bar(engine_rpm) * fluids.flow_factor("oil")
         if oil_pressure < 1.0:
             engine_damage = clampf(engine_damage + dt * 0.02 * (1.0 - oil_pressure), 0.0, 1.0)
     if engine_damage >= 1.0:
@@ -909,7 +915,9 @@ func _update_engine(dt: float) -> void:
         _engine_force_scale = 1.0
 
     var derate := thermal.power_derate()
-    var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale
+    var fluid_power := clampf(
+        pow(fluids.flow_factor("fuel"), 0.6) * pow(fluids.flow_factor("air"), 0.35), 0.25, 1.1)
+    var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale * fluid_power
     if throttle < 0.03 and drivetrain.gear != 0:
         torque = -minf(60.0, engine_rpm * 0.012)
     if fuel != null and fuel.fuel_l <= 0.0:
@@ -931,7 +939,8 @@ func _apply_wheel_forces() -> void:
         # Godot drives +Z with a positive force; the vehicle model points -Z.
         wheel.engine_force = clampf(-per_wheel, -9000.0, 9000.0)
     var air_factor := air_brakes.brake_factor() if air_brakes != null else 1.0
-    var brake_force := brake_input * 90.0 * air_factor * lerpf(1.0, 0.55, brake_wear)
+    var brake_force := brake_input * 90.0 * air_factor * lerpf(1.0, 0.55, brake_wear) \
+        * fluids.flow_factor("brake")
     for wheel in wheel_nodes:
         var force := brake_force
         if handbrake and not wheel.use_as_steering:
@@ -951,6 +960,7 @@ func _update_thermal(dt: float) -> void:
     var heat := engine.heat_to_coolant_w(engine_rpm, throttle)
     thermal.ambient_c = ambient_c
     thermal.step(dt, heat, linear_velocity.length())
+    _update_cabin(dt)
     if fuel != null and engine_running:
         fuel.step(dt, engine.fuel_flow_kg_s(engine_rpm, throttle))
         if fuel_leak:
@@ -1031,8 +1041,13 @@ func state() -> Dictionary:
         warnings.append("weld_bad")
     if oil_life < 0.2:
         warnings.append("oil_low")
-    if engine != null and engine_running and engine.oil_pressure_bar(engine_rpm) < 1.5:
+    if engine != null and engine_running and \
+            engine.oil_pressure_bar(engine_rpm) * fluids.flow_factor("oil") < 1.5:
         warnings.append("oil_pressure")
+    for id in FluidSystem.CIRCUITS:
+        var fluid_status: String = fluids.status(String(id))
+        if fluid_status != "ok":
+            warnings.append(fluids.warning_key(String(id)))
     if brake_wear > 0.8:
         warnings.append("brake_worn")
     if tire_wear > 0.8:
@@ -1091,7 +1106,9 @@ func state() -> Dictionary:
         "clutch_slip": drivetrain.clutch_slip,
         "engine_running": engine_running,
         "rev_limit_rpm": engine.rev_limit_rpm() if engine != null else 0.0,
-        "oil_pressure_bar": engine.oil_pressure_bar(engine_rpm) if engine != null else 0.0,
+        "oil_pressure_bar": engine.oil_pressure_bar(engine_rpm) * fluids.flow_factor("oil") \
+            if engine != null else 0.0,
+        "cabin_c": cabin_c,
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
         "volts": electrical.voltage if electrical != null else 0.0,
         "fuse_blown": electrical.fuse_blown if electrical != null else false,
@@ -1126,6 +1143,19 @@ func state() -> Dictionary:
         "com_x": center_of_mass.x,
         "com_z": center_of_mass.z,
     }
+
+
+func cabin_target_c() -> float:
+    var ac := fluids.circuit("ac")
+    if bool(ac.get("pump", true)) and fluids.status("ac") != "leak":
+        return 22.0
+    return ambient_c
+
+
+func _update_cabin(dt: float) -> void:
+    var target := cabin_target_c()
+    var rate := 0.08 if target < ambient_c else 0.03
+    cabin_c = move_toward(cabin_c, target, dt * rate * absf(target - cabin_c))
 
 
 func reset_to(transform_value: Transform3D) -> void:
