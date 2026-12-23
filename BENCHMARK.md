@@ -18,4 +18,8 @@ mobil bersamaan hanya sekitar 4% frame untuk torsi. Kurva dyno dan ringkasan
 performa hanya dipanggil saat layar uji dibuka, bukan setiap frame. Profiling
 belum menunjukkan kebutuhan C++.
 
+Adaptive quality: `PerformanceGuard` menurunkan resolusi 3D 0,15 tiap 4 detik
+saat FPS di bawah 30, sampai batas 0,55, dan menaikkannya kembali setelah
+10 detik di atas 55 FPS. Tes unit memeriksa kedua arah.
+
 Batas: angka ini bukan FPS HP. Pengukuran HP menunggu perangkat ADB (T04/T07).

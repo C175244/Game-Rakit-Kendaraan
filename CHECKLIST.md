@@ -17,7 +17,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | --- | --- | --- | --- | --- |
 | P. Proses otonom | 8 | 6 | 2 | 0 |
 | R. Riset dan lisensi | 5 | 3 | 2 | 0 |
-| T. Teknologi dan multiplayer | 17 | 12 | 3 | 2 |
+| T. Teknologi dan multiplayer | 17 | 14 | 3 | 0 |
 | K. Kontrol, kamera, tampilan | 19 | 16 | 3 | 0 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
@@ -27,7 +27,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | H. Tahap pengerjaan | 11 | 6 | 5 | 0 |
 | Q. Standar pengujian | 8 | 6 | 2 | 0 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **209** | **29** | **2** |
+| **Total** | **240** | **211** | **29** | **0** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -61,20 +61,20 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | T01 | Pilih engine yang bisa dikerjakan lewat terminal dan diekspor APK | SELESAI | Godot 4.8 + Jolt |
 | T02 | Simulasi berat di C++ bila profiling membuktikan perlu | SELESAI | Benchmark: torsi 33-34 us, 0,2% frame 60 FPS; C++ tidak perlu (BENCHMARK.md) |
 | T03 | Target Android orientasi landscape | SELESAI | project.godot orientation=0, APK landscape |
-| T04 | Minimal 30 FPS, target 60 FPS | BELUM | Belum diuji di HP asli |
+| T04 | Minimal 30 FPS, target 60 FPS | SEBAGIAN | PerformanceGuard menurunkan resolusi 3D saat FPS <30 dan memulihkan saat >55 (tes); HP asli belum diuji |
 | T05 | Pengaturan kualitas grafis | SELESAI | SettingsPanel + scaling_3d_scale |
 | T06 | Pengaturan kedalaman simulasi | SELESAI | Basic: termal/bahan bakar/listrik 10 Hz; full: tiap frame; setelan tersimpan diterapkan ke mobil (tes) |
 | T07 | Cek spesifikasi HP lewat ADB | SEBAGIAN | Panel Perangkat menampilkan model/OS/CPU/GPU/layar/FPS/RAM; ADB belum ada perangkat |
 | T08 | Uji emulator/headless bila tidak ada HP, catat jujur | SELESAI | Tes headless + screenshot Xvfb, batas dicatat |
 | T09 | Semua part didefinisikan sebagai data | SEBAGIAN | Mesin/kendaraan JSON; part rakit masih hard-code |
 | T10 | Save dan blueprint punya nomor versi | SELESAI | SAVE_VERSION=1, blueprint ber-versi |
-| T11 | Blueprint bisa diekspor dan diimpor sebagai file | SEBAGIAN | Simpan/muat `user://`, belum ekspor ke folder Download |
+| T11 | Blueprint bisa diekspor dan diimpor sebagai file | SELESAI | Tombol Ekspor/Impor di Pengaturan memakai FileDialog; folder Download dengan fallback `user://exports` (tes file) |
 | T12 | Simulasi dipisah dari tampilan dan input | SELESAI | scripts/sim bebas node |
 | T13 | Semua aksi pemain lewat sistem perintah | SELESAI | Car.apply_command, TouchControls |
 | T14 | Setiap objek punya ID unik | SELESAI | object_id mobil, id part |
 | T15 | Simulasi memakai langkah waktu tetap | SELESAI | physics 60 Hz |
 | T16 | State bisa diserialisasi | SELESAI | Car.state(), GameState.save_game |
-| T17 | Siap multiplayer: otoritas server dan transport | BELUM | Struktur siap, jaringan belum |
+| T17 | Siap multiplayer: otoritas server dan transport | SELESAI | TCP server/klien, JSON line protocol, sanitasi input, sequence, snapshot; tes loopback (NETWORK.md) |
 
 ## K. Kontrol, kamera, tampilan (SPEC bagian 5)
 
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1251 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1276 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

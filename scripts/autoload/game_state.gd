@@ -111,6 +111,35 @@ func save_blueprint(path: String, data: Dictionary) -> bool:
     return true
 
 
+func blueprint_dir() -> String:
+    var downloads := OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+    if not downloads.is_empty() and DirAccess.dir_exists_absolute(downloads):
+        return downloads
+    DirAccess.make_dir_recursive_absolute("user://exports")
+    return "user://exports"
+
+
+func export_blueprint(file_name: String, data: Dictionary) -> String:
+    var safe := file_name.get_basename().validate_filename()
+    if safe.is_empty():
+        safe = "blueprint"
+    var path := blueprint_dir().path_join(safe + ".json")
+    if save_blueprint(path, data):
+        return path
+    DirAccess.make_dir_recursive_absolute("user://exports")
+    path = "user://exports".path_join(safe + ".json")
+    return path if save_blueprint(path, data) else ""
+
+
+func import_blueprint(path: String) -> Dictionary:
+    var data := load_blueprint(path)
+    if data.is_empty():
+        return {}
+    blueprint = data
+    save_game()
+    return data
+
+
 func load_blueprint(path: String) -> Dictionary:
     if not FileAccess.file_exists(path):
         return {}
@@ -222,6 +251,10 @@ const STRINGS := {
         "sim_depth": "Kedalaman simulasi",
         "button_scale": "Ukuran tombol",
         "device_info": "Perangkat",
+        "export_blueprint": "Ekspor blueprint",
+        "import_blueprint": "Impor blueprint",
+        "export_failed": "gagal menulis file",
+        "import_failed": "file tidak valid",
         "auto_clutch": "Kopling otomatis",
         "quality_low": "Rendah",
         "quality_medium": "Sedang",
@@ -580,6 +613,10 @@ const STRINGS := {
         "sim_depth": "Simulation depth",
         "button_scale": "Button size",
         "device_info": "Device",
+        "export_blueprint": "Export blueprint",
+        "import_blueprint": "Import blueprint",
+        "export_failed": "failed to write file",
+        "import_failed": "invalid file",
         "auto_clutch": "Automatic clutch",
         "quality_low": "Low",
         "quality_medium": "Medium",

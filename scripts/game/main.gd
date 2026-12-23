@@ -10,10 +10,22 @@ var _menu_button_layer: CanvasLayer
 var _tutorial: TutorialOverlay
 var _help: HelpPanel
 var _start_warning: StartWarningPanel
+var _performance := PerformanceGuard.new()
 
 
 func _ready() -> void:
+    _performance = PerformanceGuard.new(PerformanceGuard.scale_for_quality(
+        String(GameState.settings.get("quality", "medium"))))
+    get_tree().root.scaling_3d_scale = _performance.scale
     show_menu()
+
+
+func _process(dt: float) -> void:
+    if arena == null:
+        return
+    var next := _performance.update(Engine.get_frames_per_second(), dt)
+    if absf(next - get_tree().root.scaling_3d_scale) > 0.001:
+        get_tree().root.scaling_3d_scale = next
 
 
 func _clear() -> void:

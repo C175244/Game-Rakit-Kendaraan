@@ -11,6 +11,40 @@ var _auto_clutch: CheckButton
 var _vehicle: OptionButton
 var _weather: OptionButton
 var _map: OptionButton
+var _blueprint_status: Label
+
+
+func _export_blueprint() -> void:
+    var dialog := FileDialog.new()
+    dialog.access = FileDialog.ACCESS_FILESYSTEM
+    dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+    dialog.add_filter("*.json", "Blueprint JSON")
+    dialog.current_dir = GameState.blueprint_dir()
+    dialog.current_file = "blueprint.json"
+    dialog.file_selected.connect(func(path: String):
+        var ok := GameState.save_blueprint(path, GameState.blueprint)
+        _blueprint_status.text = "%s: %s" % [
+            GameState.t("export_blueprint"), path if ok else GameState.t("export_failed")]
+        if ok:
+            GameState.save_game()
+        dialog.queue_free())
+    add_child(dialog)
+    dialog.popup_centered_ratio(0.8)
+
+
+func _import_blueprint() -> void:
+    var dialog := FileDialog.new()
+    dialog.access = FileDialog.ACCESS_FILESYSTEM
+    dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+    dialog.add_filter("*.json", "Blueprint JSON")
+    dialog.current_dir = GameState.blueprint_dir()
+    dialog.file_selected.connect(func(path: String):
+        var data := GameState.import_blueprint(path)
+        _blueprint_status.text = "%s: %s" % [GameState.t("import_blueprint"),
+            path if not data.is_empty() else GameState.t("import_failed")]
+        dialog.queue_free())
+    add_child(dialog)
+    dialog.popup_centered_ratio(0.8)
 
 
 func _ready() -> void:
@@ -81,6 +115,25 @@ func _ready() -> void:
     device.add_theme_font_size_override("font_size", 13)
     device.add_theme_color_override("font_color", Color(0.62, 0.78, 0.92))
     box.add_child(device)
+
+    var blueprint_row := HBoxContainer.new()
+    blueprint_row.add_theme_constant_override("separation", 8)
+    var export_button := Button.new()
+    export_button.text = GameState.t("export_blueprint")
+    export_button.custom_minimum_size = Vector2(210.0, 42.0)
+    export_button.pressed.connect(_export_blueprint)
+    blueprint_row.add_child(export_button)
+    var import_button := Button.new()
+    import_button.text = GameState.t("import_blueprint")
+    import_button.custom_minimum_size = Vector2(210.0, 42.0)
+    import_button.pressed.connect(_import_blueprint)
+    blueprint_row.add_child(import_button)
+    box.add_child(blueprint_row)
+
+    _blueprint_status = Label.new()
+    _blueprint_status.add_theme_font_size_override("font_size", 13)
+    _blueprint_status.add_theme_color_override("font_color", Color(0.65, 0.9, 0.7))
+    box.add_child(_blueprint_status)
 
     _vehicle = OptionButton.new()
     var ids := PartDB.vehicle_ids()

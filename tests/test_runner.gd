@@ -54,6 +54,8 @@ func _ready() -> void:
     _test_wear_fatigue_rust_leaks()
     _test_wire_heat_connections()
     _test_tire_pacejka_schedule()
+    await _test_network()
+    _test_performance_guard()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -2289,6 +2291,14 @@ func _test_wire_heat_connections() -> void:
         check(device.has(key), "device diagnostics include " + key)
     check(String(device["screen"]).contains("x"), "device diagnostics report screen size")
     check(not DeviceInfo.summary().is_empty(), "device summary is readable")
+    var bp := {"version": 2, "paint": "biru", "parts": [{"type": "body_panel", "pos": [0.0, 0.0, 0.0]}]}
+    var bp_path := "user://test_blueprint_export.json"
+    check(GameState.save_blueprint(bp_path, bp), "blueprint file can be exported")
+    var loaded_bp := GameState.load_blueprint(bp_path)
+    check(String(loaded_bp.get("paint", "")) == "biru", "exported blueprint keeps data")
+    check(Array(loaded_bp.get("parts", [])).size() == 1, "exported blueprint keeps parts")
+    check(not GameState.blueprint_dir().is_empty(), "blueprint export folder resolves")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(bp_path))
 
 
 func _test_tire_pacejka_schedule() -> void:
@@ -2313,6 +2323,88 @@ func _test_tire_pacejka_schedule() -> void:
     check(float(worn["days"]) > 0.0, "service schedule has calendar days")
     check(MaintenanceSystem.next_service(MaintenanceSystem.default_state())["due_km"] > 0.0,
         "next service has a positive distance")
+
+
+func _test_network() -> void:
+    print("-- network transport and server authority")
+    var message := {"version": 1, "type": "input", "input": {"sequence": 2, "throttle": 3.0}}
+    var bytes := NetSession.encode_message(message)
+    check(bytes.size() > 2 and bytes[bytes.size() - 1] == 10, "messages end with newline")
+    var decoded := NetSession.decode_line(bytes.get_string_from_utf8().strip_edges())
+    check(String(decoded.get("type", "")) == "input", "message round-trips")
+    check(NetSession.decode_line('{"version": 99}').is_empty(),
+        "wrong protocol version is rejected")
+    var authority := NetAuthority.new()
+    check(authority.submit(1, {"sequence": 1, "throttle": 9.0, "steer": -5.0}),
+        "server accepts first input")
+    check_near(float(authority.latest(1)["throttle"]), 1.0, 0.001,
+        "server clamps throttle")
+    check_near(float(authority.latest(1)["steer"]), -1.0, 0.001,
+        "server clamps steering")
+    check(not authority.submit(1, {"sequence": 1, "throttle": 0.0}),
+        "server rejects stale sequence")
+    check_near(float(authority.latest(1)["throttle"]), 1.0, 0.001,
+        "rejected input does not change authority state")
+
+    var server := NetSession.new()
+    var client := NetSession.new()
+    add_child(server)
+    add_child(client)
+    check(server.host(0), "server listens on an ephemeral port")
+    check(server.port > 0, "server reports its port")
+    check(client.join("127.0.0.1", server.port), "client starts connecting")
+    var deadline := Time.get_ticks_msec() + 2500
+    while Time.get_ticks_msec() < deadline and server.peer_count() == 0:
+        server._process(0.01)
+        client._process(0.01)
+        OS.delay_msec(10)
+    check(server.peer_count() == 1, "client reaches server")
+    client.send_to_server({"version": 1, "type": "input",
+        "input": {"sequence": 1, "throttle": 4.0, "steer": 2.0}})
+    deadline = Time.get_ticks_msec() + 1500
+    while Time.get_ticks_msec() < deadline and server.authority.latest(1).is_empty():
+        server._process(0.01)
+        client._process(0.01)
+        OS.delay_msec(10)
+    check(not server.authority.latest(1).is_empty(), "server receives client input")
+    check_near(float(server.authority.latest(1)["throttle"]), 1.0, 0.001,
+        "network input is sanitised")
+    var received: Array = []
+    client.message_received.connect(func(_peer: int, msg: Dictionary): received.append(msg))
+    server.broadcast({"version": 1, "type": "snapshot", "state": {"x": 1.5}})
+    var got_snapshot := false
+    deadline = Time.get_ticks_msec() + 1500
+    while Time.get_ticks_msec() < deadline and not got_snapshot:
+        server._process(0.01)
+        client._process(0.01)
+        OS.delay_msec(10)
+        for msg in received:
+            if String(msg.get("type", "")) == "snapshot":
+                got_snapshot = true
+    check(got_snapshot, "client receives server snapshot")
+    server.close()
+    client.close()
+    server.queue_free()
+    client.queue_free()
+
+
+func _test_performance_guard() -> void:
+    print("-- adaptive performance guard")
+    var guard := PerformanceGuard.new(0.85)
+    check_near(PerformanceGuard.scale_for_quality("high"), 1.0, 0.001,
+        "high quality starts at full resolution")
+    check_near(PerformanceGuard.scale_for_quality("low"), 0.65, 0.001,
+        "low quality starts below full resolution")
+    var dropped := 0.85
+    for i in range(10):
+        dropped = guard.update(20.0, 1.0)
+    check(dropped < 0.85, "low FPS lowers 3D resolution")
+    check(dropped >= PerformanceGuard.MIN_SCALE, "scale never drops below the floor")
+    for i in range(30):
+        dropped = guard.update(70.0, 1.0)
+    check_near(dropped, 0.85, 0.001, "steady high FPS restores the base scale")
+    guard.update(0.0, 1.0)
+    check_near(guard.scale, 0.85, 0.001, "missing FPS samples do not change scale")
 
 
 func _test_help() -> void:

@@ -90,6 +90,11 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Blueprint dan jaringan
+Di Pengaturan ada Ekspor/Impor blueprint JSON lewat FileDialog. Fondasi
+multiplayer (TCP, otoritas server, sanitasi input, snapshot) dijelaskan di
+`NETWORK.md`.
+
 ## Riset dan performa
 Riset game pembanding, sumber resmi, dan cek silang angka ada di
 `RESEARCH.md`. Hasil profiling dan alasan belum memakai C++ ada di
