@@ -4,6 +4,13 @@
   "type": "pickup",
   "mass_kg": 2100,
   "chassis_mass_kg": 260,
+  "fuel_capacity_l": 80.0,
+  "fuel_l_100km": 11.5,
+  "tires": {
+    "pressure_kpa": 260,
+    "min_kpa": 160,
+    "max_kpa": 380
+  },
   "engine_id": "2kd_ftv",
   "gearbox": {
     "ratios": [
@@ -16,7 +23,8 @@
     "final_drive": 4.1,
     "reverse": 3.4,
     "efficiency": 0.92,
-    "clutch_capacity_nm": 344.7
+    "clutch_capacity_nm": 344.7,
+    "transfer_low": 2.0
   },
   "wheels": {
     "radius_m": 0.38,

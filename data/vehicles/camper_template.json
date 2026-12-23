@@ -4,6 +4,13 @@
   "type": "campervan",
   "mass_kg": 3200,
   "chassis_mass_kg": 400,
+  "fuel_capacity_l": 90.0,
+  "fuel_l_100km": 14.0,
+  "tires": {
+    "pressure_kpa": 300,
+    "min_kpa": 200,
+    "max_kpa": 420
+  },
   "engine_id": "tpl_i4_turbo_20",
   "gearbox": {
     "ratios": [
@@ -16,7 +23,8 @@
     "final_drive": 4.3,
     "reverse": 3.4,
     "efficiency": 0.92,
-    "clutch_capacity_nm": 360.0
+    "clutch_capacity_nm": 360.0,
+    "transfer_low": 2.0
   },
   "wheels": {
     "radius_m": 0.36,

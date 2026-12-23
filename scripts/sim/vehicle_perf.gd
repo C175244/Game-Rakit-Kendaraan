@@ -6,6 +6,13 @@ const G := 9.81
 const CRR := 0.012
 
 
+static func tire_grip_factor(pressure_kpa: float, target_kpa: float) -> float:
+    if target_kpa <= 1.0:
+        return 1.0
+    var deviation := absf(pressure_kpa - target_kpa) / target_kpa
+    return clampf(1.0 - 0.4 * deviation, 0.5, 1.05)
+
+
 static func mass_kg(vehicle: Dictionary, engine: EngineModel = null) -> float:
     var m := float(vehicle.get("mass_kg", 1200.0))
     if engine != null:

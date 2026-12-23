@@ -4,6 +4,13 @@
   "type": "bus",
   "mass_kg": 11000,
   "chassis_mass_kg": 900,
+  "fuel_capacity_l": 300.0,
+  "fuel_l_100km": 28.0,
+  "tires": {
+    "pressure_kpa": 700,
+    "min_kpa": 600,
+    "max_kpa": 820
+  },
   "engine_id": "tpl_i6_diesel_59",
   "gearbox": {
     "ratios": [
@@ -16,7 +23,8 @@
     "final_drive": 4.8,
     "reverse": 3.4,
     "efficiency": 0.92,
-    "clutch_capacity_nm": 540.0
+    "clutch_capacity_nm": 540.0,
+    "transfer_low": 1.0
   },
   "wheels": {
     "radius_m": 0.5,

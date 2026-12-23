@@ -4,6 +4,13 @@
   "type": "motorcycle",
   "mass_kg": 135,
   "chassis_mass_kg": 18,
+  "fuel_capacity_l": 12.0,
+  "fuel_l_100km": 3.2,
+  "tires": {
+    "pressure_kpa": 200,
+    "min_kpa": 120,
+    "max_kpa": 320
+  },
   "engine_id": "tpl_single_150",
   "gearbox": {
     "ratios": [

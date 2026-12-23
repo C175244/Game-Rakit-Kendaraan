@@ -1,6 +1,15 @@
 # KNOWN_ISSUES.md
 
-## Tahap 4 (terbaru)
+## Tahap 5 (terbaru)
+
+- Tekanan ban hanya mengubah grip; rolling resistance dan keausan ban belum.
+- Kopling punya slip/keausan, tetapi belum ada panas kopling atau bau gosong.
+- Transfer case hanya dua posisi (high/low); belum ada 4WD/AWD split per roda.
+- Pompa bahan bakar, filter, selang, dan jalur bahan bakar belum dimodelkan.
+- Listrik (aki, alternator, starter, sekring, kabel) belum ada.
+- Rem angin dan pelek belum ada.
+
+## Tahap 4
 
 - Editor bentuk bebas (vertex, ekstrusi, lengkung) belum ada; part memakai
   geometri parametrik.

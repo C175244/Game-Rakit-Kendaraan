@@ -1,13 +1,12 @@
 # PROGRESS.md
 
-Diperbarui 23 Desember 2026 (sesi kedua, tahap 4).
+Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
 
 ## Ringkasan
 
-Tahap 1, 2, dan 3 selesai. Tahap 4 sudah sebagian besar: editor rangka dan bodi
-berbasis data, pusat massa, suspensi, dan test drive sudah jalan. Yang belum dari
-tahap 4 hanya editor bentuk bebas (vertex, ekstrusi, lengkung). Dari 240 item
-CHECKLIST, 84 SELESAI, 51 SEBAGIAN, 105 BELUM.
+Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 sudah jalan untuk
+drivetrain, kopling, ban, dan bahan bakar. Dari 240 item CHECKLIST, 89 SELESAI,
+48 SEBAGIAN, 103 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -34,7 +33,7 @@ CHECKLIST, 84 SELESAI, 51 SEBAGIAN, 105 BELUM.
 
 ## Lokasi APK dan cara memasang
 
-- APK: `build/RakitKendaraan.apk` (27,7 MB, arm64-v8a, Android 7.0+).
+- APK: `build/RakitKendaraan.apk` (27,7 MB, arm64-v8a, Android 7.0+), commit tahap 5.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -42,9 +41,10 @@ CHECKLIST, 84 SELESAI, 51 SEBAGIAN, 105 BELUM.
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **403 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **445 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
-  4000 part, dan integrasi rakit -> kemudikan -> simpan -> muat.
+  bahan bakar, kopling, tekanan ban, transfer case, 4000 part, dan integrasi
+  rakit -> kemudikan -> simpan -> muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
   bisa dibuka tanpa error.
@@ -135,13 +135,25 @@ Belum (tercatat di KNOWN_ISSUES):
 - Anti-roll bar belum memengaruhi redaman roll.
 - Collider mobil belum mengikuti bentuk rakitan.
 
-## Langkah berikutnya (tahap 5)
+## Tahap 5 - yang sudah selesai
 
-1. Kapasitas tangki dan jarak tempuh: `fuel_capacity_l`, konsumsi L/100 km di HUD,
-   isi ulang di arena.
-2. Listrik dasar: aki 12 V, alternator, starter, sekring, relay, kabel, jatuh
+- Tangki bahan bakar: kapasitas per kendaraan + part tangki, konsumsi dari aliran
+  massa mesin, sisa liter, jarak tempuh di HUD, tombol Isi.
+- Kopling: kapasitas torsi, slip, keausan; torsi di atas kapasitas dipotong dan
+  kopling aus. Ditampilkan di HUD.
+- Transfer case: rasio low range di data (pickup, camper, truk, bus), tombol 4L,
+  rasio total berlipat saat aktif.
+- Ban: tekanan angin per kendaraan memengaruhi grip roda, tombol Ban + / Ban -,
+  nilai kPa di HUD.
+- Screenshot HUD diperbarui: bahan bakar, jarak, tekanan ban, keausan kopling.
+- Tes: 445 lulus.
+
+## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
+
+1. Listrik dasar: aki 12 V, alternator, starter, sekring, relay, kabel, jatuh
    tegangan, panas kabel; lampu mati jika aki habis.
-3. Rem angin untuk bus/truk, tekanan ban, dan pelek.
-4. Fluida: jalur bahan bakar/oli/coolant dengan pompa dan filter, bocor jika
+2. Rem angin untuk bus/truk dan pelek.
+3. Fluida: jalur bahan bakar/oli/coolant dengan pompa dan filter, bocor jika
    jalur salah.
-5. Update CHECKLIST/PROGRESS, tes, screenshot, APK tahap 5.
+4. Tahap 6: merakit manual dengan baut dan las, sambungan part yang nyata.
+5. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.

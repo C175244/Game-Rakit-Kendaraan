@@ -27,7 +27,11 @@ var wipers_on := false
 var horn_on := false
 var auto_gearbox := true
 var ambient_c := 25.0
-var fuel_kg := 45.0
+var fuel: FuelSystem
+var tire_pressure_kpa := 220.0
+var tire_target_kpa := 220.0
+var tire_min_kpa := 120.0
+var tire_max_kpa := 320.0
 var distance_m := 0.0
 
 var _body_mesh: MeshInstance3D
@@ -39,6 +43,7 @@ var _wiper_angle := 0.0
 var _last_pos := Vector3.ZERO
 var _state_timer := 0.0
 var _engine_force_scale := 1.0
+var _base_grip := 1.0
 var object_id := ""
 
 
@@ -70,6 +75,16 @@ func apply_command(command: Dictionary) -> void:
         toggle_wipers()
     if command.has("horn"):
         set_horn(bool(command["horn"]))
+    if command.get("refuel", false):
+        refuel()
+    if command.get("toggle_low_range", false):
+        toggle_low_range()
+    if command.has("tire_pressure"):
+        set_tire_pressure(float(command["tire_pressure"]))
+    if command.get("inflate_tires", false):
+        set_tire_pressure(tire_pressure_kpa + 20.0)
+    if command.get("deflate_tires", false):
+        set_tire_pressure(tire_pressure_kpa - 20.0)
 
 
 func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary = {}) -> void:
@@ -78,6 +93,13 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
     blueprint = p_blueprint.duplicate(true) if not p_blueprint.is_empty() else GameState.blueprint.duplicate(true)
+    var tires: Dictionary = vehicle.get("tires", {})
+    tire_target_kpa = float(tires.get("pressure_kpa", 220.0))
+    tire_min_kpa = float(tires.get("min_kpa", 120.0))
+    tire_max_kpa = float(tires.get("max_kpa", 320.0))
+    tire_pressure_kpa = tire_target_kpa
+    fuel = FuelSystem.new()
+    fuel.setup(_fuel_capacity())
     var base_mass := VehiclePerf.mass_kg(vehicle, engine)
     mass = maxf(60.0, base_mass + _blueprint_extra_mass())
     _build_body()
@@ -93,6 +115,30 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     can_sleep = false
     engine_rpm = engine.idle_rpm()
     _last_pos = global_position
+
+
+func _fuel_capacity() -> float:
+    var capacity := float(vehicle_data.get("fuel_capacity_l", 45.0))
+    for part in blueprint.get("parts", []):
+        var entry := PartDB.part_entry(String(part.get("type", "")))
+        capacity += float(entry.get("capacity_l", 0.0))
+    return clampf(capacity, 5.0, 600.0)
+
+
+func refuel() -> void:
+    if fuel != null:
+        fuel.refuel(fuel.capacity_l)
+
+
+func set_tire_pressure(kpa: float) -> void:
+    tire_pressure_kpa = clampf(kpa, tire_min_kpa, tire_max_kpa)
+    var factor := VehiclePerf.tire_grip_factor(tire_pressure_kpa, tire_target_kpa)
+    for wheel in wheel_nodes:
+        wheel.wheel_friction_slip = _base_grip * 2.0 * factor
+
+
+func toggle_low_range() -> bool:
+    return drivetrain.toggle_low_range() if drivetrain != null else false
 
 
 func _blueprint_extra_mass() -> float:
@@ -233,7 +279,9 @@ func _build_wheels(wheels: Dictionary) -> void:
         var wheel := VehicleWheel3D.new()
         wheel.position = positions[i]
         wheel.wheel_radius = radius
-        wheel.wheel_friction_slip = float(wheels.get("grip", 1.0)) * 2.0
+        _base_grip = float(wheels.get("grip", 1.0))
+        wheel.wheel_friction_slip = _base_grip * 2.0 * VehiclePerf.tire_grip_factor(
+            tire_pressure_kpa, tire_target_kpa)
         wheel.suspension_stiffness = stiffness
         wheel.damping_compression = damping
         wheel.damping_relaxation = damping * 1.4
@@ -400,9 +448,9 @@ func _update_engine(dt: float) -> void:
     var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale
     if throttle < 0.03 and drivetrain.gear != 0:
         torque = -minf(60.0, engine_rpm * 0.012)
-    if clutch_input > 0.85:
+    if fuel != null and fuel.fuel_l <= 0.0:
         torque = 0.0
-    _wheel_torque = torque
+    _wheel_torque = drivetrain.transmit_torque(torque, clutch_input, dt)
 
 
 var _wheel_torque := 0.0
@@ -435,13 +483,28 @@ func _update_thermal(dt: float) -> void:
     var heat := engine.heat_to_coolant_w(engine_rpm, throttle)
     thermal.ambient_c = ambient_c
     thermal.step(dt, heat, linear_velocity.length())
-    fuel_kg = maxf(0.0, fuel_kg - engine.fuel_flow_kg_s(engine_rpm, throttle) * dt)
+    if fuel != null:
+        fuel.step(dt, engine.fuel_flow_kg_s(engine_rpm, throttle))
 
 
 func _process(dt: float) -> void:
     if wipers_on and _wiper != null:
         _wiper_angle += dt * 6.0
         _wiper.rotation.z = sin(_wiper_angle) * 0.9
+
+
+func _consumption() -> float:
+    var base := float(vehicle_data.get("fuel_l_100km", 8.0))
+    if fuel == null:
+        return base
+    var measured := fuel.consumption_l_per_100km(distance_m)
+    return measured if measured > 0.5 else base
+
+
+func _range_km() -> float:
+    if fuel == null:
+        return 0.0
+    return fuel.range_km(_consumption())
 
 
 func state() -> Dictionary:
@@ -468,7 +531,18 @@ func state() -> Dictionary:
         "gear": gear_text,
         "gear_index": drivetrain.gear,
         "coolant_c": thermal.coolant_c if thermal != null else 0.0,
-        "fuel_kg": fuel_kg,
+        "fuel_kg": fuel.fuel_l * FuelSystem.DENSITY_KG_L if fuel != null else 0.0,
+        "fuel_l": fuel.fuel_l if fuel != null else 0.0,
+        "fuel_capacity_l": fuel.capacity_l if fuel != null else 0.0,
+        "fuel_fraction": fuel.level_fraction() if fuel != null else 0.0,
+        "range_km": _range_km(),
+        "consumption_l_100km": _consumption(),
+        "tire_pressure_kpa": tire_pressure_kpa,
+        "tire_target_kpa": tire_target_kpa,
+        "low_range": drivetrain.low_range,
+        "has_transfer": drivetrain.has_transfer,
+        "clutch_wear": drivetrain.clutch_wear,
+        "clutch_slip": drivetrain.clutch_slip,
         "throttle": throttle,
         "brake": brake_input,
         "distance_m": distance_m,

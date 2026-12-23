@@ -187,7 +187,45 @@ Batas: anti-roll bar hanya tersimpan di blueprint, belum mengubah redaman
 roll; geometri suspensi (camber, caster, bump steer) belum dimodelkan; ban
 memakai friksi Godot, bukan Pacejka.
 
-## 10. Asumsi dan batas model
+## 12. Bahan bakar, kopling, ban, transfer case (tahap 5)
+
+Tangki:
+
+- Kapasitas = `fuel_capacity_l` kendaraan + `capacity_l` setiap part tangki.
+- Konsumsi memakai aliran massa mesin: `V = m_dot * dt / 0.745` (bensin 0,745
+  kg/L).
+- Sisa bahan bakar tidak bisa negatif. Jika tangki kosong, torsi mesin menjadi 0.
+- Jarak tempuh = `sisa_l / konsumsi_L_per_100km * 100`. Konsumsi memakai angka
+  kendaraan sampai jarak tempuh 300 m, lalu memakai angka terukur.
+
+Kopling:
+
+```text
+kapasitas = kapasitas_dasar * (1 - 0,6 * keausan) * clamp(1 - 0,2 * pedal, 0,75, 1)
+torsi_kirim = min(|torsi_mesin|, kapasitas) * tanda(torsi)
+keausan += slip * dt * 0,002, slip = (|torsi| - kapasitas) / kapasitas
+```
+
+Kalau pedal kopling > 0,85, torsi yang dikirim 0. Kopling yang sering slip
+kehilangan kapasitas sampai 40% (keausan 1,0).
+
+Ban:
+
+```text
+faktor_grip = clamp(1 - 0,4 * |tekanan - target| / target, 0,5, 1,05)
+grip_roda = grip_kendaraan * 2 * faktor_grip
+```
+
+Tekanan di luar target mengurangi grip; tidak ada efek ke rolling resistance
+atau keausan ban (lihat batas).
+
+Transfer case:
+
+- `transfer_low` di gearbox menandakan kendaraan punya reduksi rendah.
+- Rasio total = `rasio_gigi * final_drive * (low_range ? transfer_low : 1)`.
+- Tombol 4L hanya bekerja jika kendaraan punya transfer case.
+
+## 13. Asumsi dan batas model
 
 - Model 0D: tidak ada gelombang tekanan, tidak ada CFD, tidak ada detonasi
   waktu-nyata. Indeks detonasi hanya peringatan berbasis rasio kompresi, suhu

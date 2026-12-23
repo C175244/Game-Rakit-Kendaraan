@@ -188,12 +188,13 @@
       "profile": "shell",
       "material": "plastic_abs",
       "dims": [
-        1.0,
-        0.7,
+        0.9,
+        0.45,
         0.35
       ],
-      "thickness_m": 0.003,
-      "color": "#9aa0a6"
+      "thickness_m": 0.002,
+      "color": "#9aa0a6",
+      "capacity_l": 45.0
     },
     "roll_cage": {
       "name": "Roll cage",

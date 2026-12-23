@@ -92,3 +92,22 @@ Keputusan: stiffness = 0,91 x spring rate (N/mm), damping = 0,024 x damper
 Alasan: nilai bawaan mobil (35 N/mm, 100 Ns/mm) harus menghasilkan perilaku
 yang sama seperti sebelum tahap 4. Angka ini dikalibrasi dari perilaku roda
 saat ini, bukan dari persamaan suspensi penuh. Batas dicatat di PHYSICS.md.
+
+## 20. Konsumsi bahan bakar dari aliran massa mesin
+
+Keputusan: tangki menyimpan liter, konsumsi dihitung dari `fuel_flow_kg_s` mesin
+dibagi densitas 0,745 kg/L. Jarak tempuh memakai konsumsi kendaraan sampai
+300 m, lalu konsumsi terukur.
+
+Alasan: tidak perlu tabel konsumsi terpisah; angka keluar dari simulasi mesin
+yang sama. Batas: pompa, filter, dan selang belum dimodelkan; injeksi belum
+memengaruhi AFR secara langsung.
+
+## 21. Tekanan ban dan kopling disederhanakan
+
+Keputusan: grip turun linear 40% pada deviasi 100% dari tekanan target (batas
+bawah 0,5). Kopling memakai kapasitas torsi, slip, dan keausan linear.
+
+Alasan: cukup untuk menunjukkan sebab-akibat tanpa solver ban penuh. Batas:
+tidak ada rolling resistance dari tekanan, tidak ada panas kopling, dan tidak
+ada kurva ban Pacejka.

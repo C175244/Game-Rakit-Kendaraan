@@ -8,6 +8,8 @@ var _speed: Label
 var _rpm: Label
 var _gear: Label
 var _temp: Label
+var _fuel: Label
+var _tires: Label
 var _power: Label
 var _warnings: Label
 var _info: Label
@@ -29,7 +31,7 @@ func _ready() -> void:
 
     var panel := PanelContainer.new()
     panel.position = Vector2(18.0, 14.0)
-    panel.size = Vector2(300.0, 150.0)
+    panel.size = Vector2(330.0, 210.0)
     panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.05, 0.06, 0.08, 0.72)
@@ -51,9 +53,11 @@ func _ready() -> void:
     _rpm = _label(box, "RPM 0", 17)
     _gear = _label(box, "Gigi N", 17)
     _temp = _label(box, "Suhu 25 C", 17)
+    _fuel = _label(box, "", 15)
+    _tires = _label(box, "", 15)
 
     _power = _label(root, "", 16)
-    _power.position = Vector2(20.0, 176.0)
+    _power.position = Vector2(20.0, 236.0)
     _power.add_theme_color_override("font_color", Color(0.85, 0.92, 1.0))
 
     _warnings = _label(root, "", 20)
@@ -98,6 +102,14 @@ func _process(_dt: float) -> void:
     _power.text = "%s %.0f kW  %s %.0f Nm" % [
         GameState.t("power"), _state.get("power_kw", 0.0),
         GameState.t("torque"), _state.get("torque_nm", 0.0)]
+    _fuel.text = "%s %.0f%% (%.1f L) | %s %.0f km" % [
+        GameState.t("fuel"), float(_state.get("fuel_fraction", 0.0)) * 100.0,
+        float(_state.get("fuel_l", 0.0)), GameState.t("range"),
+        float(_state.get("range_km", 0.0))]
+    var low_text := " | %s 4L" % GameState.t("low_range") if bool(_state.get("low_range", false)) else ""
+    _tires.text = "%s %.0f kPa | %s %.0f%%%s" % [
+        GameState.t("tire_pressure"), float(_state.get("tire_pressure_kpa", 0.0)),
+        GameState.t("clutch"), float(_state.get("clutch_wear", 0.0)) * 100.0, low_text]
     var warnings: Array = _state.get("warnings", [])
     var parts: Array[String] = []
     for w in warnings:

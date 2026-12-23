@@ -164,11 +164,11 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S44 | Kopling | SEBAGIAN | Kopling memotong torsi, belum model slip |
-| S45 | Gearbox manual | SEBAGIAN | Gigi bisa dipindah manual, belum ada kopling slip |
+| S44 | Kopling | SELESAI | Kapasitas kopling, slip, keausan + tes |
+| S45 | Gearbox manual | SELESAI | Gigi manual + slip kopling + keausan (tes) |
 | S46 | Gearbox otomatis | SELESAI | auto_shift + tes |
 | S47 | Rasio tiap gigi | SELESAI | Data JSON + tes rasio |
-| S48 | Transfer case | BELUM | Belum ada |
+| S48 | Transfer case | SELESAI | Rasio low range di data + tombol 4L + tes |
 | S49 | Gardan/diferensial | SEBAGIAN | Rasio final ada; diferensial belum |
 | S50 | Rantai | BELUM | Belum ada |
 | S51 | Belt | BELUM | Belum ada |
@@ -188,7 +188,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S60 | Rem | SELESAI | Rem roda + jarak pengereman |
 | S61 | Rem angin | BELUM | Belum ada |
 | S62 | Pelek | BELUM | Belum ada |
-| S63 | Ban dan tekanan | SEBAGIAN | Grip/radius; tekanan angin belum |
+| S63 | Ban dan tekanan | SELESAI | Tekanan angin memengaruhi grip, tombol Ban +/- (tes + HUD) |
 
 ### S6. Listrik
 
@@ -221,7 +221,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S81 | Tangki bahan bakar | BELUM | Belum ada kapasitas/jarak |
+| S81 | Tangki bahan bakar | SELESAI | Kapasitas tangki, konsumsi, jarak tempuh, isi ulang (tes + HUD) |
 | S82 | Pompa | BELUM | Belum ada |
 | S83 | Filter | BELUM | Belum ada |
 | S84 | Selang bensin | BELUM | Belum ada |
@@ -298,7 +298,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | F22 | Contoh wajib: rpm tinggi + pegas lemah = valve float/tabrakan piston | SELESAI | test_example_valve_float |
 | F23 | Contoh wajib: CC besar + pendinginan kurang = overheat, radiator besar mengatasi | SELESAI | test_example_cooling |
 | F24 | Akibat muncul dari perhitungan, bukan skrip khusus | SELESAI | Semua lewat rumus yang sama |
-| F25 | Model pendekatan untuk hal berat dicatat batasnya | SELESAI | PHYSICS.md bagian 10 |
+| F25 | Model pendekatan untuk hal berat dicatat batasnya | SELESAI | PHYSICS.md bagian 13 |
 
 ## D. Kerusakan, servis, bantuan (SPEC bagian 9)
 

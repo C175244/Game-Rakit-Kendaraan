@@ -6,6 +6,12 @@ var final_drive := 4.0
 var reverse_ratio := 3.4
 var efficiency := 0.92
 var gear := 0  # 0 neutral, -1 reverse, 1..n forward
+var has_transfer := false
+var transfer_low := 2.0
+var low_range := false
+var clutch_capacity_nm := 250.0
+var clutch_wear := 0.0
+var clutch_slip := 0.0
 
 
 func _init(gearbox: Dictionary = {}) -> void:
@@ -13,6 +19,9 @@ func _init(gearbox: Dictionary = {}) -> void:
     final_drive = float(gearbox.get("final_drive", 4.0))
     reverse_ratio = float(gearbox.get("reverse", 3.4))
     efficiency = float(gearbox.get("efficiency", 0.92))
+    clutch_capacity_nm = float(gearbox.get("clutch_capacity_nm", 250.0))
+    transfer_low = float(gearbox.get("transfer_low", 2.0))
+    has_transfer = gearbox.has("transfer_low")
 
 
 func gear_count() -> int:
@@ -29,7 +38,33 @@ func ratio_for(g: int = -99) -> float:
 
 
 func total_ratio(g: int = -99) -> float:
-    return ratio_for(g) * final_drive
+    var ratio := ratio_for(g) * final_drive
+    if low_range:
+        ratio *= transfer_low
+    return ratio
+
+
+func toggle_low_range() -> bool:
+    if not has_transfer:
+        return false
+    low_range = not low_range
+    return true
+
+
+func transmit_torque(torque: float, clutch_input: float, dt: float) -> float:
+    if clutch_input > 0.85:
+        clutch_slip = 0.0
+        return 0.0
+    var capacity := clutch_capacity_nm * (1.0 - clampf(clutch_wear, 0.0, 1.0) * 0.6)
+    capacity *= clampf(1.0 - clutch_input * 0.2, 0.75, 1.0)
+    capacity = maxf(capacity, 20.0)
+    var magnitude := absf(torque)
+    if magnitude > capacity:
+        clutch_slip = (magnitude - capacity) / capacity
+        clutch_wear = clampf(clutch_wear + clutch_slip * dt * 0.002, 0.0, 1.0)
+        return signf(torque) * capacity
+    clutch_slip = 0.0
+    return torque
 
 
 func engine_rpm(wheel_rpm: float, g: int = -99) -> float:

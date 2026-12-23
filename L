@@ -1,0 +1,379 @@
+# CHECKLIST.md
+
+Pecahan seluruh `SPEC.md` menjadi item yang bisa diuji. Tidak ada item yang
+dihapus atau disederhanakan. Status:
+
+- **SELESAI** = bisa dipakai lewat tombol sentuh di game, berpengaruh ke
+  simulasi, ada tes otomatis yang lulus, dan sudah dicek lewat screenshot.
+- **SEBAGIAN** = ada sebagian kode/data, tetapi salah satu syarat di atas belum
+  terpenuhi.
+- **BELUM** = belum ada.
+
+Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
+
+## Ringkasan
+
+| Bagian | Total | SELESAI | SEBAGIAN | BELUM |
+| --- | --- | --- | --- | --- |
+| P. Proses otonom | 8 | 6 | 2 | 0 |
+| R. Riset dan lisensi | 5 | 2 | 2 | 1 |
+| T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
+| K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
+| S. Sistem yang bisa dikustom | 104 | 33 | 20 | 51 |
+| A. Merakit manual | 9 | 0 | 0 | 9 |
+| F. Fisika dan kimia | 25 | 13 | 5 | 7 |
+| D. Kerusakan, servis, bantuan | 16 | 0 | 3 | 13 |
+| W. Dunia, mode, pengujian | 16 | 1 | 3 | 12 |
+| H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
+| Q. Standar pengujian | 8 | 5 | 2 | 1 |
+| L. Laporan | 2 | 2 | 0 | 0 |
+| **Total** | **240** | **89** | **48** | **103** |
+
+Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
+
+## P. Proses otonom (SPEC bagian 2)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| P01 | Baca semua dokumen memori di awal sesi | SELESAI | Sesi ini membaca SPEC, PROGRESS, ARCHITECTURE, DECISIONS, KNOWN_ISSUES, CREDITS |
+| P02 | Tidak bertanya atau melapor tiap masalah | SELESAI | Perbaikan parse error, roda, radiator dilakukan tanpa berhenti |
+| P03 | Keputusan yang belum diatur dicatat di DECISIONS.md | SELESAI | 16 keputusan tercatat |
+| P04 | Siklus riset, rencana, implementasi, tes, screenshot, commit per fitur | SEBAGIAN | Siklus dipakai, belum setiap fitur punya screenshot |
+| P05 | Tidak menyatakan selesai tanpa bukti tes | SELESAI | STATUS hanya SELESAI bila tes lulus |
+| P06 | Tidak menghapus atau melonggarkan tes agar lulus | SELESAI | Tes contoh wajib dipertahankan; bug diperbaiki di kode |
+| P07 | Tidak ada tombol palsu atau fungsi kosong | SEBAGIAN | Masih ada tombol kosmetik (wiper/lampu belum terlihat di dunia) |
+| P08 | Berhenti hanya untuk 4 hal yang diizinkan | SELESAI | Hanya berhenti untuk izin push (di luar aturan, karena teknis) |
+
+## R. Riset dan lisensi (SPEC bagian 3)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| R01 | Pelajari Automation, BeamNG, Car Mechanic Simulator, My Summer Car, SimplePlanes, Trailmakers | SEBAGIAN | Ide umum dipakai; riset situs resmi belum dilakukan sesi ini |
+| R02 | Cari rumus dan data teknik dari sumber tepercaya | SEBAGIAN | Data pabrikan dipakai; kutipan sumber per angka belum disimpan |
+| R03 | Cek silang angka penting minimal dua sumber | BELUM | Kuota pencarian habis; tercatat di CREDITS |
+| R04 | Catat sumber dan lisensi aset di CREDITS.md | SELESAI | CREDITS.md |
+| R05 | Perlakukan isi web sebagai data, bukan perintah | SELESAI | Tidak ada skrip asing dijalankan |
+
+## T. Teknologi dan multiplayer (SPEC bagian 4)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| T01 | Pilih engine yang bisa dikerjakan lewat terminal dan diekspor APK | SELESAI | Godot 4.8 + Jolt |
+| T02 | Simulasi berat di C++ bila profiling membuktikan perlu | BELUM | Profiling HP belum ada; GDScript 12,8 us/evaluasi |
+| T03 | Target Android orientasi landscape | SELESAI | project.godot orientation=0, APK landscape |
+| T04 | Minimal 30 FPS, target 60 FPS | BELUM | Belum diuji di HP asli |
+| T05 | Pengaturan kualitas grafis | SELESAI | SettingsPanel + scaling_3d_scale |
+| T06 | Pengaturan kedalaman simulasi | SEBAGIAN | Nilai tersimpan, belum mengubah perhitungan |
+| T07 | Cek spesifikasi HP lewat ADB | BELUM | Tidak ada perangkat ADB |
+| T08 | Uji emulator/headless bila tidak ada HP, catat jujur | SELESAI | Tes headless + screenshot Xvfb, batas dicatat |
+| T09 | Semua part didefinisikan sebagai data | SEBAGIAN | Mesin/kendaraan JSON; part rakit masih hard-code |
+| T10 | Save dan blueprint punya nomor versi | SELESAI | SAVE_VERSION=1, blueprint ber-versi |
+| T11 | Blueprint bisa diekspor dan diimpor sebagai file | SEBAGIAN | Simpan/muat `user://`, belum ekspor ke folder Download |
+| T12 | Simulasi dipisah dari tampilan dan input | SELESAI | scripts/sim bebas node |
+| T13 | Semua aksi pemain lewat sistem perintah | SELESAI | Car.apply_command, TouchControls |
+| T14 | Setiap objek punya ID unik | SELESAI | object_id mobil, id part |
+| T15 | Simulasi memakai langkah waktu tetap | SELESAI | physics 60 Hz |
+| T16 | State bisa diserialisasi | SELESAI | Car.state(), GameState.save_game |
+| T17 | Siap multiplayer: otoritas server dan transport | BELUM | Struktur siap, jaringan belum |
+
+## K. Kontrol, kamera, tampilan (SPEC bagian 5)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| K01 | Pedal gas dan rem sentuh | SELESAI | TouchControls, shot_hud.png |
+| K02 | Setir tombol kiri/kanan | SELESAI | TouchControls |
+| K03 | Rem tangan sentuh | SELESAI | TouchControls |
+| K04 | Kopling sentuh | SELESAI | TouchControls, kopling memotong torsi |
+| K05 | Tuas gigi naik/turun sentuh | SELESAI | TouchControls + Drivetrain |
+| K06 | Lampu sentuh | SEBAGIAN | Tombol mengubah flag, belum ada cahaya terlihat |
+| K07 | Wiper sentuh | SEBAGIAN | Tombol mengubah flag, belum ada animasi |
+| K08 | Klakson sentuh | SELESAI | assets/horn.wav diputar |
+| K09 | Posisi tombol bisa diatur | SEBAGIAN | Ukuran bisa diatur, posisi belum |
+| K10 | Ukuran tombol bisa diatur | SELESAI | button_scale + screenshot |
+| K11 | Mode bangun: geser dan putar | SELESAI | tombol Putar + Pindah, tes move_part |
+| K12 | Mode bangun: zoom (cubit/scroll) | SEBAGIAN | Scroll mouse; cubit belum |
+| K13 | Mode bangun: snap, ukur, pilih part, undo, redo | SELESAI | BuildMode + tes |
+| K14 | Kamera orang pertama | SELESAI | CameraRig |
+| K15 | Kamera orang ketiga | SELESAI | CameraRig, shot_hud.png |
+| K16 | Kamera drone bebas menembus benda | SELESAI | CameraRig + drag/zoom |
+| K17 | Grafis semi-realistis | BELUM | Masih primitive/kotak |
+| K18 | Bahasa Indonesia dan Inggris, bisa diganti kapan saja | SELESAI | SettingsPanel, GameState.t |
+| K19 | Hanya tombol sentuh (tanpa tombol fisik wajib) | SELESAI | Semua aksi punya tombol layar |
+
+## S. Sistem yang bisa dikustom (SPEC bagian 6)
+
+### S1. Rangka dan sasis
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S01 | Template rangka ladder | SELESAI | data/parts/catalog.json, tes katalog, shot_build.png |
+| S02 | Template rangka tubular | SELESAI | catalog + preset tubular_circuit |
+| S03 | Template monokok | SELESAI | part monocoque + preset monocoque_circuit |
+| S04 | Template rangka motor | SELESAI | part moto_frame + preset moto_frame |
+| S05 | Template rangka bus | SELESAI | part bus_frame + preset bus_frame |
+| S06 | Template rangka truk | SELESAI | part truck_frame + preset truck_frame |
+| S07 | Template jalan raya, sirkuit, offroad | SELESAI | chassis.json: ladder_road, tubular_circuit, offroad_ladder |
+| S08 | Pilih material rangka | SELESAI | OptionButton material di panel Properti |
+| S09 | Pilih profil rangka | SELESAI | OptionButton profil (5 macam) |
+| S10 | Pilih tebal rangka | SELESAI | slider tebal 0,5-60 mm |
+
+### S2. Bodi dan karoseri
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S11 | Sambung pipa, profil, dan plat | SEBAGIAN | Part plat/pipa bisa ditempel di grid |
+| S12 | Editor bentuk bebas: vertex | BELUM | Belum ada |
+| S13 | Editor bentuk bebas: ekstrusi | BELUM | Belum ada |
+| S14 | Editor bentuk bebas: lengkung | BELUM | Belum ada |
+| S15 | Berat dan kekuatan dihitung otomatis | SELESAI | PartPhysics mass/strength + 403 tes |
+
+### S3. Mesin
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S16 | Mesin 2-tak | BELUM | Belum ada model |
+| S17 | Mesin 4-tak | SELESAI | EngineModel 4 langkah |
+| S18 | Layout inline | SELESAI | Semua data inline |
+| S19 | Layout V | SEBAGIAN | Data V ada; sudut V tidak mengubah fisika |
+| S20 | Layout boxer | SEBAGIAN | Data boxer ada; fisika sama |
+| S21 | Mesin rotary | BELUM | Belum ada |
+| S22 | Bensin | SELESAI | LHV/AFR/oktan |
+| S23 | Diesel | SELESAI | Siklus diesel, AFR, cetane belum |
+| S24 | Bore | SELESAI | Slider + tes contoh wajib |
+| S25 | Stroke | SELESAI | Slider |
+| S26 | Jumlah silinder | SELESAI | Slider |
+| S27 | Rasio kompresi | SELESAI | Slider + detonasi |
+| S28 | Material piston | BELUM | Massa piston dari bore saja |
+| S29 | Material connecting rod | BELUM | Kekuatan batang tetap |
+| S30 | Klep (jumlah/ukuran) | SEBAGIAN | Model klep ada, jumlah/ukuran belum bisa diubah |
+| S31 | Pegas klep | SELESAI | Slider rate + gaya terpasang, tes float |
+| S32 | Camshaft | SEBAGIAN | Durasi dan lift; profil cam belum |
+| S33 | Head (port/combustion chamber) | BELUM | Belum ada |
+| S34 | Intake | SEBAGIAN | Panjang runner |
+| S35 | Exhaust | BELUM | Belum ada |
+| S36 | Turbo | SEBAGIAN | Kurva boost data; ukuran turbo belum |
+| S37 | Supercharger | BELUM | Belum ada |
+| S38 | Karburator | BELUM | Belum ada |
+| S39 | Injeksi | SEBAGIAN | AFR implisit injeksi, belum bisa dipilih |
+| S40 | Pengapian | BELUM | Belum ada |
+| S41 | ECU | BELUM | Belum ada |
+| S42 | Pelumasan | BELUM | Belum ada |
+| S43 | Pendinginan | SELESAI | Radiator UA, termostat, tes overheat |
+
+### S4. Penggerak
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S44 | Kopling | SELESAI | Kapasitas kopling, slip, keausan + tes |
+| S45 | Gearbox manual | SELESAI | Gigi manual + slip kopling + keausan (tes) |
+| S46 | Gearbox otomatis | SELESAI | auto_shift + tes |
+| S47 | Rasio tiap gigi | SELESAI | Data JSON + tes rasio |
+| S48 | Transfer case | SELESAI | Rasio low range di data + tombol 4L + tes |
+| S49 | Gardan/diferensial | SEBAGIAN | Rasio final ada; diferensial belum |
+| S50 | Rantai | BELUM | Belum ada |
+| S51 | Belt | BELUM | Belum ada |
+| S52 | FWD/RWD/AWD/4WD | SELESAI | drive_layout memilih roda penggerak |
+| S53 | Banyak sumbu | SEBAGIAN | Data 6 roda truk ada; geometri belum diuji |
+
+### S5. Kaki-kaki
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S54 | Jenis suspensi | SEBAGIAN | Hanya MacPherson generik |
+| S55 | Per/spring | SELESAI | slider per + tes pemetaan |
+| S56 | Damper | SELESAI | slider damper + tes |
+| S57 | Anti-roll bar | BELUM | Belum ada |
+| S58 | Geometri suspensi | BELUM | Belum ada |
+| S59 | Kemudi | SEBAGIAN | Sudut steer, Ackermann belum |
+| S60 | Rem | SELESAI | Rem roda + jarak pengereman |
+| S61 | Rem angin | BELUM | Belum ada |
+| S62 | Pelek | BELUM | Belum ada |
+| S63 | Ban dan tekanan | SELESAI | Tekanan angin memengaruhi grip, tombol Ban +/- (tes + HUD) |
+
+### S6. Listrik
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S64 | Aki | BELUM | Belum ada |
+| S65 | Alternator | BELUM | Belum ada |
+| S66 | Starter | BELUM | Mesin langsung hidup |
+| S67 | Sekring | BELUM | Belum ada |
+| S68 | Relay | BELUM | Belum ada |
+| S69 | Kabel | BELUM | Belum ada |
+| S70 | Semua lampu | SEBAGIAN | Flag lampu, belum ada cahaya |
+| S71 | Klakson | SELESAI | Suara |
+| S72 | Wiper | SEBAGIAN | Flag, belum animasi |
+
+### S7. EV dan hybrid
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S73 | Sel baterai seri/paralel | BELUM | Belum ada |
+| S74 | BMS | BELUM | Belum ada |
+| S75 | Pendinginan baterai | BELUM | Belum ada |
+| S76 | Motor listrik | SEBAGIAN | Kurva torsi motor listrik di EngineModel |
+| S77 | Inverter | BELUM | Belum ada |
+| S78 | Pengisian daya | BELUM | Belum ada |
+| S79 | Regenerative braking | BELUM | Belum ada |
+| S80 | Hybrid | BELUM | Belum ada |
+
+### S8. Fluida dan jalur
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S81 | Tangki bahan bakar | SELESAI | Kapasitas tangki, konsumsi, jarak tempuh, isi ulang (tes + HUD) |
+| S82 | Pompa | BELUM | Belum ada |
+| S83 | Filter | BELUM | Belum ada |
+| S84 | Selang bensin | BELUM | Belum ada |
+| S85 | Jalur oli | BELUM | Belum ada |
+| S86 | Jalur coolant | SEBAGIAN | Ada di model termal, belum jalur fisik |
+| S87 | Jalur rem | BELUM | Belum ada |
+| S88 | Jalur udara | SEBAGIAN | Intake/boost, belum jalur fisik |
+| S89 | AC kompresor sampai kisi kabin | BELUM | Belum ada |
+| S90 | Kabel/pipa manual atau otomatis | BELUM | Belum ada |
+| S91 | Jalur salah/bocor/terlalu kecil/dekat panas punya akibat | BELUM | Belum ada |
+
+### S9. Interior
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S92 | Jok | SEBAGIAN | Part jok bisa ditempel |
+| S93 | Dashboard | BELUM | Belum ada |
+| S94 | Kaca | SEBAGIAN | Kaca visual di mobil template |
+| S95 | Denah dan furnitur bebas | BELUM | Belum ada |
+| S96 | Campervan: tangki air, pompa, wastafel | BELUM | Belum ada |
+| S97 | Campervan: toilet, kompor gas, kulkas | BELUM | Belum ada |
+| S98 | Campervan: AC, panel surya, inverter berfungsi | BELUM | Belum ada |
+
+### S10. Aksesori dan tampilan
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| S99 | Bemper | BELUM | Belum ada |
+| S100 | Spion | BELUM | Belum ada |
+| S101 | Roof rack | BELUM | Belum ada |
+| S102 | Cat | SEBAGIAN | Warna bodi dari data kendaraan, belum bisa dipilih |
+| S103 | Stiker | BELUM | Belum ada |
+| S104 | Livery | BELUM | Belum ada |
+
+## A. Merakit manual (SPEC bagian 7)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| A01 | Alur ambil bahan | BELUM | Belum ada inventori bahan |
+| A02 | Ukur dan tandai | BELUM | Hanya alat ukur jarak |
+| A03 | Potong | BELUM | Belum ada |
+| A04 | Bor | BELUM | Belum ada |
+| A05 | Tekuk | BELUM | Belum ada |
+| A06 | Jepit | BELUM | Belum ada |
+| A07 | Las dengan metode, arus, kecepatan, posisi | BELUM | Belum ada |
+| A08 | Baut per buah: ukuran, grade, torsi; kurang/lebih kencang punya akibat | BELUM | Belum ada |
+| A09 | Pasang manual atau otomatis, termasuk "kencangkan semua sesuai spesifikasi" | BELUM | Belum ada |
+
+## F. Fisika dan kimia (SPEC bagian 8)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| F01 | Satuan SI | SELESAI | PHYSICS.md + kode |
+| F02 | Rumus dan asumsi ditulis di PHYSICS.md | SELESAI | PHYSICS.md |
+| F03 | Siklus termodinamika per sudut engkol (0D/1D) | SEBAGIAN | 0D per rpm, bukan per derajat engkol |
+| F04 | Efisiensi volumetrik | SELESAI | Kurva VE + kalibrasi |
+| F05 | Rasio udara-bahan bakar | SELESAI | AFR per bahan bakar |
+| F06 | Oktan dan cetane | SEBAGIAN | Oktan untuk detonasi; cetane belum |
+| F07 | Detonasi | SEBAGIAN | Indeks peringatan, bukan model waktu-nyata |
+| F08 | Emisi | BELUM | Belum ada |
+| F09 | Inersia | SELESAI | Massa piston/katup, gaya inersia |
+| F10 | Tegangan dan faktor keamanan | SELESAI | EngineStress + tes |
+| F11 | Kelelahan material | BELUM | Belum ada akumulasi siklus |
+| F12 | Keausan | BELUM | Belum ada |
+| F13 | Pelumasan | BELUM | Belum ada |
+| F14 | Perpindahan panas, radiator, aliran udara, kipas | SELESAI | ThermalModel + tes |
+| F15 | Pusat massa | SELESAI | CoM dihitung dari part, dipakai Car.center_of_mass (tes) |
+| F16 | Transfer beban | BELUM | Belum ada |
+| F17 | Model ban Pacejka | BELUM | Grip Godot sederhana |
+| F18 | Suspensi | SEBAGIAN | Pegas-damper Godot |
+| F19 | Drag dan downforce | SEBAGIAN | Drag ada; downforce belum |
+| F20 | Listrik: tegangan, arus, jatuh tegangan, panas kabel, kapasitas baterai | BELUM | Belum ada |
+| F21 | Contoh wajib: bore naik menaikkan beban piston, rod, head, baut | SELESAI | test_example_bore_loads |
+| F22 | Contoh wajib: rpm tinggi + pegas lemah = valve float/tabrakan piston | SELESAI | test_example_valve_float |
+| F23 | Contoh wajib: CC besar + pendinginan kurang = overheat, radiator besar mengatasi | SELESAI | test_example_cooling |
+| F24 | Akibat muncul dari perhitungan, bukan skrip khusus | SELESAI | Semua lewat rumus yang sama |
+| F25 | Model pendekatan untuk hal berat dicatat batasnya | SELESAI | PHYSICS.md bagian 10 |
+
+## D. Kerusakan, servis, bantuan (SPEC bagian 9)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| D01 | Penyok | BELUM | Belum ada |
+| D02 | Retak | BELUM | Belum ada |
+| D03 | Patah | BELUM | Belum ada |
+| D04 | Kaca pecah | BELUM | Belum ada |
+| D05 | Ban bocor | BELUM | Belum ada |
+| D06 | Kebocoran fluida | BELUM | Belum ada |
+| D07 | Korsleting | BELUM | Belum ada |
+| D08 | Kebakaran | BELUM | Belum ada |
+| D09 | Overheat | SEBAGIAN | Suhu dan status overheat ada; kerusakan belum |
+| D10 | Mesin jebol | BELUM | Belum ada |
+| D11 | Karat dan part aus | BELUM | Belum ada |
+| D12 | Diagnosa, perbaikan, jadwal servis | BELUM | Belum ada |
+| D13 | Tutorial | BELUM | Belum ada |
+| D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SEBAGIAN | Peringatan di Lab Mesin, belum sebelum start |
+| D15 | Undo | SEBAGIAN | Undo mode rakit; undo mengemudi belum |
+| D16 | Tooltip istilah teknik | BELUM | Belum ada |
+
+## W. Dunia, mode, pengujian (SPEC bagian 10)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| W01 | Map bengkel | BELUM | Belum ada |
+| W02 | Map jalan raya dan kota | BELUM | Belum ada |
+| W03 | Map sirkuit | BELUM | Belum ada |
+| W04 | Map padang pasir | BELUM | Belum ada |
+| W05 | Map hutan tropis | BELUM | Belum ada |
+| W06 | Map hutan salju | BELUM | Belum ada |
+| W07 | Map pegunungan | BELUM | Belum ada |
+| W08 | Map bebatuan dan lumpur | BELUM | Belum ada |
+| W09 | Cuaca, suhu, ketinggian, permukaan memengaruhi mesin/ban/pendinginan | BELUM | Belum ada |
+| W10 | Alat uji: dyno | SELESAI | Lab Mesin |
+| W11 | Alat uji: wind tunnel | BELUM | Belum ada |
+| W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SEBAGIAN | Jarak pengereman dihitung; tanjakan/beban/grafik belum |
+| W13 | Sandbox semua part gratis | SEBAGIAN | Mode rakit gratis, belum ada ekonomi |
+| W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | BELUM | Belum ada |
+| W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | BELUM | Belum ada |
+| W16 | Mulai dari mesin, rangka, atau kendaraan template | SEBAGIAN | Template kendaraan bisa; mulai dari mesin/rangka belum |
+
+## H. Tahap pengerjaan (SPEC bagian 11)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| H01 | Tahap 1: proyek, APK, tes, kontrol sentuh, kamera | SELESAI | APK 0171b5a |
+| H02 | Tahap 2: mobil template di arena datar | SELESAI | tes integrasi + shot_hud.png |
+| H03 | Tahap 3: editor mesin, simulasi, dyno, 3 tes wajib | SELESAI | 294 tes |
+| H04 | Tahap 4: editor rangka dan bodi, pusat massa, suspensi, test drive | SEBAGIAN | rangka/bodi data, CoM, suspensi, test drive; editor bentuk bebas belum |
+| H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SEBAGIAN | Drivetrain/rem/ban/pendinginan ada |
+| H06 | Tahap 6: merakit manual, baut, las | BELUM | Belum ada |
+| H07 | Tahap 7: kerusakan dan servis | BELUM | Belum ada |
+| H08 | Tahap 8: motor, truk, bus, van, campervan, interior | BELUM | Data ada, tampilan/interior belum |
+| H09 | Tahap 9: EV dan hybrid | BELUM | Belum ada |
+| H10 | Tahap 10: map, cuaca, karier, legalitas, livery, tutorial, blueprint | SEBAGIAN | Blueprint simpan/muat ada |
+| H11 | Tahap 11: optimasi dan pemolesan | SEBAGIAN | Setelan kualitas; profiling HP belum |
+
+## Q. Standar pengujian (SPEC bagian 12)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| Q01 | Tes unit semua rumus | SELESAI | 294 tes |
+| Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
+| Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
+| Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |
+| Q05 | Tes ekstrem: part tidak tersambung | BELUM | Belum ada |
+| Q06 | Tes ekstrem: ribuan part | SELESAI | tes 4000 part |
+| Q07 | Jalankan game, screenshot, periksa tampilan dan ukuran tombol | SEBAGIAN | Screenshot ada; ukuran tombol belum diukur otomatis |
+| Q08 | Ukur FPS, memori, waktu muat | SEBAGIAN | Headless saja; FPS HP belum |
+
+## L. Laporan (SPEC bagian 13)
+
+| ID | Item | Status | Bukti |
+| --- | --- | --- | --- |
+| L01 | Laporan tiap tahap dalam bahasa Indonesia sederhana | SELESAI | PROGRESS.md |
+| L02 | Isi laporan: bisa dimainkan, lokasi APK, cara pasang, belum teruji, masalah | SELESAI | PROGRESS.md + KNOWN_ISSUES.md |

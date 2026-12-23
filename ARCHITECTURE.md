@@ -47,6 +47,9 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
   sirkuit, monokok, motor, bus, truk, offroad).
 - `scripts/sim/part_physics.gd` - volume, massa, kekuatan, pusat massa, dan
   pemetaan suspensi. Fungsi murni, dipakai BuildMode dan Car.
+- `scripts/sim/fuel_system.gd` - kapasitas tangki, konsumsi liter, jarak tempuh.
+- `Drivetrain` - rasio, kopling (kapasitas/slip/keausan), transfer case low range.
+- `VehiclePerf.tire_grip_factor` - faktor grip dari tekanan angin.
 
 BuildMode membaca katalog, menampilkan massa setiap part, dan menyimpan
 blueprint versi 2:

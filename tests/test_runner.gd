@@ -25,6 +25,7 @@ func _ready() -> void:
     _test_extremes()
     _test_save_load()
     _test_build_physics()
+    _test_fuel_clutch_tires()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -309,6 +310,23 @@ func _test_integration_drive() -> void:
     var state := arena.car.state()
     check(is_finite(state["rpm"]), "engine rpm is finite")
     check(state["gear"] != "N", "gearbox engaged while driving")
+    check(float(state["fuel_l"]) > 0.0, "car reports fuel level")
+    check(float(state["fuel_fraction"]) > 0.0 and float(state["fuel_fraction"]) <= 1.0,
+        "fuel fraction is in range")
+    check(float(state["range_km"]) > 0.0, "car reports range")
+    check_near(float(state["tire_pressure_kpa"]), float(state["tire_target_kpa"]), 0.01,
+        "tires start at target pressure")
+    var grip_at_target := arena.car.wheel_nodes[0].wheel_friction_slip
+    arena.car.set_tire_pressure(150.0)
+    check(arena.car.wheel_nodes[0].wheel_friction_slip < grip_at_target,
+        "lower tire pressure reduces grip on the wheels")
+    arena.car.fuel.fuel_l = 3.0
+    arena.car.apply_command({"refuel": true})
+    check(arena.car.fuel.fuel_l > 40.0, "refuel command fills the tank")
+    arena.car.apply_command({"deflate_tires": true})
+    check_near(arena.car.tire_pressure_kpa, 130.0, 0.01, "deflate button lowers pressure")
+    arena.car.apply_command({"inflate_tires": true})
+    check_near(arena.car.tire_pressure_kpa, 150.0, 0.01, "inflate button raises pressure")
     arena.queue_free()
     await get_tree().process_frame
 
@@ -408,6 +426,64 @@ func _test_build_physics() -> void:
             "suspension preset %s maps to a finite stiffness" % susp_id)
         check(is_finite(float(susp_entry.get("travel_m", 0.0))) and float(susp_entry.get("travel_m", 0.0)) > 0.0,
             "suspension preset %s has travel" % susp_id)
+
+
+func _test_fuel_clutch_tires() -> void:
+    print("-- fuel tank, clutch, tires, transfer case")
+    var tank := FuelSystem.new()
+    tank.setup(50.0)
+    check_near(tank.capacity_l, 50.0, 0.001, "tank capacity is stored")
+    check_near(tank.level_fraction(), 1.0, 0.001, "tank starts full")
+    tank.step(100.0, 0.00745)
+    check_near(tank.fuel_l, 49.0, 0.002, "0.745 kg of fuel is one litre")
+    check_near(tank.range_km(8.0), 612.5, 0.1, "range from litres and consumption")
+    check_near(tank.consumption_l_per_100km(1000.0), 100.0, 0.1, "consumption per 100 km")
+    tank.step(10.0, 1000.0)
+    check_near(tank.fuel_l, 0.0, 0.0001, "tank cannot go below empty")
+    check_near(tank.range_km(8.0), 0.0, 0.001, "empty tank has no range")
+    tank.refuel(10.0)
+    check_near(tank.fuel_l, 10.0, 0.001, "refuel adds litres")
+    tank.refuel(500.0)
+    check_near(tank.fuel_l, 50.0, 0.001, "refuel stops at capacity")
+
+    var drive := Drivetrain.new({"ratios": [3.0], "final_drive": 4.0,
+        "clutch_capacity_nm": 200.0, "transfer_low": 2.0})
+    check_near(drive.total_ratio(1), 12.0, 0.001, "total ratio without low range")
+    check(drive.toggle_low_range(), "transfer case can shift to low range")
+    check_near(drive.total_ratio(1), 24.0, 0.001, "low range doubles the ratio")
+    drive.toggle_low_range()
+    check_near(drive.total_ratio(1), 12.0, 0.001, "high range restores the ratio")
+
+    var transmitted := drive.transmit_torque(400.0, 0.0, 1.0)
+    check_near(transmitted, 200.0, 0.01, "clutch clamps torque above its capacity")
+    check(drive.clutch_wear > 0.0, "slipping clutch wears")
+    var wear_before := drive.clutch_wear
+    drive.transmit_torque(400.0, 0.0, 1.0)
+    check(drive.clutch_wear > wear_before, "wear keeps rising while slipping")
+    check_near(drive.transmit_torque(50.0, 0.0, 1.0), 50.0, 0.001,
+        "clutch passes torque below capacity")
+    check_near(drive.transmit_torque(50.0, 1.0, 1.0), 0.0, 0.001,
+        "pressed clutch sends no torque")
+    var plain := Drivetrain.new({"ratios": [3.0]})
+    check(not plain.toggle_low_range(), "cars without a transfer case cannot shift low")
+
+    check_near(VehiclePerf.tire_grip_factor(220.0, 220.0), 1.0, 0.001,
+        "tires at target pressure have full grip")
+    check(VehiclePerf.tire_grip_factor(150.0, 220.0) < 0.95,
+        "low pressure loses grip")
+    check(VehiclePerf.tire_grip_factor(500.0, 220.0) <= 1.05,
+        "over-pressure grip is capped")
+    check(VehiclePerf.tire_grip_factor(0.0, 220.0) >= 0.5,
+        "grip never falls below half")
+    check(is_finite(VehiclePerf.tire_grip_factor(-50.0, 0.0)),
+        "tire pressure maths stays finite without a target")
+
+    for vehicle_id in PartDB.vehicle_ids():
+        var vehicle: Dictionary = PartDB.vehicles[vehicle_id]
+        check(float(vehicle.get("fuel_capacity_l", 0.0)) > 0.0,
+            "vehicle %s has a fuel tank" % vehicle_id)
+        check(vehicle.get("tires", {}).has("pressure_kpa"),
+            "vehicle %s has tire pressure" % vehicle_id)
 
 
 func _test_build_integration() -> void:
