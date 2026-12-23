@@ -18,16 +18,16 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | P. Proses otonom | 8 | 7 | 1 | 0 |
 | R. Riset dan lisensi | 5 | 3 | 2 | 0 |
 | T. Teknologi dan multiplayer | 17 | 15 | 2 | 0 |
-| K. Kontrol, kamera, tampilan | 19 | 17 | 2 | 0 |
+| K. Kontrol, kamera, tampilan | 19 | 18 | 1 | 0 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
-| F. Fisika dan kimia | 25 | 23 | 2 | 0 |
-| D. Kerusakan, servis, bantuan | 16 | 15 | 1 | 0 |
+| F. Fisika dan kimia | 25 | 25 | 0 | 0 |
+| D. Kerusakan, servis, bantuan | 16 | 16 | 0 | 0 |
 | W. Dunia, mode, pengujian | 16 | 16 | 0 | 0 |
 | H. Tahap pengerjaan | 11 | 10 | 1 | 0 |
 | Q. Standar pengujian | 8 | 7 | 1 | 0 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **229** | **11** | **0** |
+| **Total** | **240** | **232** | **8** | **0** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -276,11 +276,11 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | --- | --- | --- | --- |
 | F01 | Satuan SI | SELESAI | PHYSICS.md + kode |
 | F02 | Rumus dan asumsi ditulis di PHYSICS.md | SELESAI | PHYSICS.md |
-| F03 | Siklus termodinamika per sudut engkol (0D/1D) | SEBAGIAN | 0D per rpm, bukan per derajat engkol |
+| F03 | Siklus termodinamika per sudut engkol (0D/1D) | SELESAI | Siklus 0D per 10 derajat engkol (72 sampel), volume crank-slider, tekanan kompresi/power, kerja indikasi (tes) |
 | F04 | Efisiensi volumetrik | SELESAI | Kurva VE + kalibrasi |
 | F05 | Rasio udara-bahan bakar | SELESAI | AFR per bahan bakar |
 | F06 | Oktan dan cetane | SELESAI | Oktan untuk bensin; cetane diesel memengaruhi indeks knock dan ignition delay dingin (tes) |
-| F07 | Detonasi | SEBAGIAN | Indeks peringatan, bukan model waktu-nyata |
+| F07 | Detonasi | SELESAI | Knock real-time di Car: severity, hitungan event, kerusakan mesin; oktan dari FuelSystem (tes) |
 | F08 | Emisi | SELESAI | Estimasi CO2 dari konsumsi, CO/HC/NOx/PM dari beban, kesehatan mesin, katalis, dan ketinggian (tes) |
 | F09 | Inersia | SELESAI | Massa piston/katup, gaya inersia |
 | F10 | Tegangan dan faktor keamanan | SELESAI | EngineStress + tes |
@@ -310,7 +310,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D04 | Kaca pecah | SELESAI | Kaca retak >35 km/j, material kasar, dan enam pecahan kaca muncul (tes) |
 | D05 | Ban bocor | SELESAI | Ban kempis terlihat, ban serep tampil, tombol Serep memasang dan menghabiskan serep (tes) |
 | D06 | Kebocoran fluida | SELESAI | Benturan memicu bocor bahan bakar/oli/coolant; oli habis, coolant memanas, satu perbaikan kebocoran (tes) |
-| D07 | Korsleting | SEBAGIAN | Benturan >40 km/j mematikan mesin dan listrik; perbaikan Rp 800; wiring belum |
+| D07 | Korsleting | SELESAI | Benturan >40 km/j merusak harness (relay lampu mati), service listrik Rp 800 dan repair_wiring memulihkan (tes) |
 | D08 | Kebakaran | SELESAI | Api 8 detik + asap, mesin mati, padam sendiri, perbaikan mesin Rp 5.000 (tes) |
 | D09 | Overheat | SELESAI | Suhu, derate, kerusakan mesin bertahap, api, dan mesin jebol |
 | D10 | Mesin jebol | SELESAI | Overheat menaikkan kerusakan sampai jebol, tidak bisa start/force start, rebuild Rp 5.000 (tes) |
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1309 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1326 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

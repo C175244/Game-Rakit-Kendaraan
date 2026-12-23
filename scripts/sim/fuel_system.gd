@@ -9,10 +9,15 @@ var capacity_l := 45.0
 var fuel_l := 45.0
 var consumed_l := 0.0
 var cetane := 51.0
+var octane := 95.0
 
 
 func set_cetane(value: float) -> void:
     cetane = clampf(value, 30.0, 70.0)
+
+
+func set_octane(value: float) -> void:
+    octane = clampf(value, 80.0, 105.0)
 
 
 func setup(p_capacity_l: float) -> void:

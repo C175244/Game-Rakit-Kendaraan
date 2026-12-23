@@ -108,6 +108,10 @@ var engine_wear := 0.0
 var fatigue := 0.0
 var rust := 0.0
 var short_circuit := false
+var wiring_damaged := false
+var knock_events := 0
+var knock_severity := 0.0
+var _knock_timer := 0.0
 var on_fire := false
 var fire_timer := 0.0
 var _base_distance_km := 0.0
@@ -222,6 +226,7 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     tire_pressure_kpa = tire_target_kpa
     fuel = FuelSystem.new()
     fuel.setup(_fuel_capacity())
+    fuel.set_octane(float(vehicle.get("fuel", {}).get("octane", 95.0)))
     fluids = FluidSystem.new(blueprint.get("fluids", {}).get("circuits", {}))
     ev = EVSystem.new(blueprint.get("ev", {}))
     ev.ambient_c = ambient_c
@@ -229,13 +234,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     fresh_water_l = float(interior.get("water_l", 0.0))
     cabin_c = ambient_c
     electrical = ElectricalSystem.new()
-    electrical.setup(vehicle.get("battery", {}))
-    var wiring: Dictionary = blueprint.get("electrical", {}).get("circuits", {})
-    for circuit in wiring:
-        var wire: Dictionary = wiring[circuit]
-        electrical.set_wire(String(circuit), float(wire.get("mm2", 1.5)),
-            float(wire.get("length_m", 3.0)))
-        electrical.allow_relay(String(circuit), bool(wire.get("relay", true)))
+    _install_wiring()
+    _apply_wiring_damage()
     if thermal != null:
         thermal.radiator_ua *= fluids.cooling_factor()
     var brakes: Dictionary = vehicle.get("brakes", {})
@@ -503,6 +503,7 @@ func _load_maintenance() -> void:
     fatigue = clampf(float(d.get("fatigue", 0.0)), 0.0, 1.0)
     rust = clampf(float(d.get("rust", 0.0)), 0.0, 1.0)
     short_circuit = bool(d.get("short_circuit", false))
+    wiring_damaged = short_circuit
     on_fire = bool(d.get("on_fire", false))
     fire_timer = 8.0 if on_fire else 0.0
     _base_distance_km = float(d["distance_km"])
@@ -534,8 +535,10 @@ func apply_impact(kmh: float) -> void:
     vibration = maxf(vibration, clampf(kmh / 60.0, 0.0, 1.0))
     if kmh > 40.0 and not short_circuit:
         short_circuit = true
+        wiring_damaged = true
         engine_running = false
         lights_on = false
+        _apply_wiring_damage()
     if kmh > 80.0 and not on_fire:
         on_fire = true
         fire_timer = 8.0
@@ -554,7 +557,55 @@ func apply_impact(kmh: float) -> void:
     _update_engine_health(0.0)
 
 
+func _install_wiring() -> void:
+    electrical.setup(vehicle_data.get("battery", {}))
+    for circuit in ElectricalSystem.CIRCUITS:
+        electrical.allow_relay(circuit, true)
+    var wiring: Dictionary = blueprint.get("electrical", {}).get("circuits", {})
+    for circuit in wiring:
+        var wire: Dictionary = wiring[circuit]
+        electrical.set_wire(String(circuit), float(wire.get("mm2", 1.5)),
+            float(wire.get("length_m", 3.0)))
+        electrical.allow_relay(String(circuit), bool(wire.get("relay", true)))
+
+
+func _apply_wiring_damage() -> void:
+    if not wiring_damaged or electrical == null:
+        return
+    for circuit in ElectricalSystem.CIRCUITS:
+        electrical.allow_relay(circuit, false)
+
+
+func repair_wiring() -> bool:
+    if not wiring_damaged:
+        return false
+    wiring_damaged = false
+    short_circuit = false
+    _install_wiring()
+    return true
+
+
+func update_knock(dt: float) -> void:
+    if dt <= 0.0:
+        return
+    var load := clampf(throttle, 0.0, 1.0)
+    var k := 0.0
+    if engine != null and engine_running and not engine.is_electric() \
+            and not engine.is_diesel() and load > 0.35 and engine_rpm > 1200.0:
+        k = engine.knock_index(engine_rpm, load, fuel.octane if fuel != null else 95.0)
+    if k > 0.0:
+        knock_severity = clampf(knock_severity + dt * (0.5 + k), 0.0, 1.0)
+        _knock_timer += dt
+        if _knock_timer >= 0.5:
+            _knock_timer = 0.0
+            knock_events += 1
+            engine_damage = clampf(engine_damage + 0.003 + k * 0.015, 0.0, 1.0)
+    else:
+        knock_severity = maxf(0.0, knock_severity - dt * 0.25)
+
+
 func _update_engine_health(dt: float) -> void:
+    update_knock(dt)
     if thermal != null and thermal.is_overheating():
         engine_damage = clampf(engine_damage + dt * 0.03, 0.0, 1.0)
         if engine_damage > 0.85 and not on_fire:
@@ -694,6 +745,7 @@ func save_maintenance() -> void:
     d["fatigue"] = fatigue
     d["rust"] = rust
     d["short_circuit"] = short_circuit
+    d["wiring_damaged"] = wiring_damaged
     d["on_fire"] = on_fire
 
 
@@ -1702,7 +1754,8 @@ func state() -> Dictionary:
             warnings.append("valve_float")
         if vt["collision_risk"]:
             warnings.append("collision")
-        if engine.knock_index(engine_rpm, throttle) > 0.0 and throttle > 0.5:
+        if engine.knock_index(engine_rpm, throttle,
+                fuel.octane if fuel != null else 95.0) > 0.0 and throttle > 0.5:
             warnings.append("knock")
     if thermal != null and thermal.is_overheating():
         warnings.append("overheat")
@@ -1815,6 +1868,9 @@ func state() -> Dictionary:
         "fuel_leak": fuel_leak,
         "engine_damage": engine_damage,
         "short_circuit": short_circuit,
+        "wiring_damaged": wiring_damaged,
+        "knock_severity": knock_severity,
+        "knock_events": knock_events,
         "on_fire": on_fire,
         "next_service_km": MaintenanceSystem.next_oil_service_km(
             {"oil_life": oil_life}),

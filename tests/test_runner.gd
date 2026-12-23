@@ -23,6 +23,8 @@ func _ready() -> void:
     _test_example_valve_float()
     _test_example_cooling()
     _test_knock()
+    _test_crank_cycle()
+    _test_realtime_knock_and_wiring()
     _test_extremes()
     _test_save_load()
     _test_build_physics()
@@ -281,6 +283,74 @@ func _test_knock() -> void:
     check(engine.knock_index(4000.0, 1.0, 90.0) > 0.0, "high compression on 90 RON knocks")
     check(engine.knock_index(4000.0, 1.0, 100.0) <
         engine.knock_index(4000.0, 1.0, 90.0), "higher octane reduces knock")
+
+
+func _test_crank_cycle() -> void:
+    print("-- crank-angle cycle")
+    var engine := _engine("k20a")
+    var samples := engine.crank_cycle_samples(3000.0, 1.0, 10.0)
+    check(samples.size() == 72, "720 degree cycle has 72 samples at 10 degrees")
+    var peak_angle := 0.0
+    var peak_pressure := 0.0
+    for sample in samples:
+        if float(sample["pressure_bar"]) > peak_pressure:
+            peak_pressure = float(sample["pressure_bar"])
+            peak_angle = float(sample["angle_deg"])
+    check(peak_angle >= 0.0 and peak_angle < 180.0, "peak pressure occurs after TDC on the power stroke")
+    check(peak_pressure > engine.peak_cylinder_pressure_bar(3000.0, 1.0) * 0.6,
+        "cycle peak matches the 0D peak-pressure model")
+    check(float(samples[0]["volume_cc"]) < float(samples[18]["volume_cc"]),
+        "cylinder volume grows during the power stroke")
+    check(engine.indicated_work_j(3000.0, 1.0) > 0.0, "indicated work over 720 degrees is positive")
+    check(engine.indicated_work_j(3000.0, 0.15) < engine.indicated_work_j(3000.0, 1.0),
+        "part throttle does less indicated work")
+    check(engine.crank_pressure_bar(3000.0, 1.0, 0.0) ==
+        engine.crank_pressure_bar(3000.0, 1.0, 720.0), "cycle pressure repeats at 720 degrees")
+    var ev := EngineModel.new({"fuel": "electric", "cylinders": 1, "bore_mm": 80.0,
+        "stroke_mm": 80.0, "compression_ratio": 10.0})
+    check_near(ev.crank_pressure_bar(3000.0, 1.0, 90.0), 0.0, 0.001,
+        "electric motor has no cylinder pressure")
+
+
+func _test_realtime_knock_and_wiring() -> void:
+    print("-- realtime knock and wiring damage")
+    var vehicle := PartDB.vehicle("sedan_template")
+    var spec: Dictionary = PartDB.engines["k20a"].duplicate(true)
+    spec["compression_ratio"] = 14.0
+    var car := Car.new()
+    car.setup(vehicle, spec, {"version": 2, "parts": []})
+    car.fuel.set_octane(90.0)
+    car.throttle = 1.0
+    car.engine_rpm = 4200.0
+    for i in range(30):
+        car.update_knock(0.1)
+    check(car.knock_events > 0, "sustained knock is counted in real time")
+    check(car.knock_severity > 0.5, "sustained knock builds severity")
+    check(car.engine_damage > 0.0, "sustained knock damages the engine")
+    var calm := Car.new()
+    calm.setup(vehicle, PartDB.engines["k20a"].duplicate(true), {"version": 2, "parts": []})
+    calm.fuel.set_octane(100.0)
+    calm.throttle = 1.0
+    calm.engine_rpm = 4200.0
+    for i in range(30):
+        calm.update_knock(0.1)
+    check(calm.knock_events == 0, "premium fuel avoids knock")
+    car.free()
+    calm.free()
+
+    var crashed := Car.new()
+    crashed.setup(vehicle, PartDB.engines["k20a"].duplicate(true), {"version": 2, "parts": []})
+    crashed.apply_impact(45.0)
+    check(crashed.short_circuit and crashed.wiring_damaged,
+        "a 45 km/h impact damages the wiring harness")
+    check(not crashed.electrical.relay_on("lights"),
+        "damaged wiring disables the light circuit")
+    check(crashed.repair_wiring(), "wiring harness can be repaired")
+    check(not crashed.short_circuit and not crashed.wiring_damaged,
+        "wiring repair clears the short circuit")
+    check(crashed.electrical.relay_on("lights"),
+        "wiring repair restores the light circuit")
+    crashed.free()
 
 
 func _test_extremes() -> void:

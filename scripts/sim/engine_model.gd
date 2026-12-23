@@ -592,6 +592,73 @@ func peak_cylinder_pressure_bar(rpm: float, throttle: float = 1.0) -> float:
     return p_comp * rise * (0.55 + 0.45 * t)
 
 
+func crank_volume_m3(angle_deg: float) -> float:
+    var theta := deg_to_rad(fposmod(angle_deg, 720.0))
+    var radius := stroke() * 0.5
+    var rod := radius * 3.5
+    var area := PI * 0.25 * bore() * bore()
+    var swept := area * stroke()
+    var clearance := swept / maxf(0.01, compression_ratio() - 1.0)
+    var pin := radius * sin(theta)
+    var piston := radius * (1.0 - cos(theta)) + rod - sqrt(maxf(0.0, rod * rod - pin * pin))
+    return clearance + area * piston
+
+
+func crank_pressure_bar(rpm: float, throttle: float, angle_deg: float) -> float:
+    if is_electric():
+        return 0.0
+    var t := clampf(throttle, 0.0, 1.0)
+    var angle := fposmod(angle_deg, 720.0)
+    var intake_pa := lerpf(P_AMB * 0.10, manifold_pressure(rpm), t)
+    var intake_bar := intake_pa / 1e5
+    var clearance := crank_volume_m3(0.0)
+    var swept := displacement() / float(maxi(1, cylinders()))
+    var bdc := clearance + swept
+    var p_comp := intake_bar * pow(compression_ratio(), GAMMA)
+    var rise := 1.55 if is_diesel() else 2.20
+    var peak := p_comp * rise * (0.55 + 0.45 * t)
+    if angle < 180.0:
+        var v := crank_volume_m3(angle)
+        var decay := exp(-angle / 55.0)
+        return p_comp * (1.0 + (peak / maxf(p_comp, 0.01) - 1.0) * decay)             * pow(clearance / maxf(v, 1e-9), GAMMA)
+    if angle < 360.0:
+        return 1.05 + 0.15 * (1.0 - (angle - 180.0) / 180.0)
+    if angle < 540.0:
+        return intake_bar * (0.92 + 0.08 * sin(PI * (angle - 360.0) / 180.0))
+    var v_comp := crank_volume_m3(angle)
+    return intake_bar * pow(bdc / maxf(v_comp, 1e-9), GAMMA)
+
+
+func crank_cycle_samples(rpm: float, throttle: float = 1.0,
+        step_deg: float = 10.0) -> Array[Dictionary]:
+    var out: Array[Dictionary] = []
+    var step := maxf(1.0, step_deg)
+    var angle := 0.0
+    while angle < 720.0:
+        out.append({
+            "angle_deg": angle,
+            "pressure_bar": crank_pressure_bar(rpm, throttle, angle),
+            "volume_cc": crank_volume_m3(angle) * 1e6,
+        })
+        angle += step
+    return out
+
+
+func indicated_work_j(rpm: float, throttle: float = 1.0,
+        step_deg: float = 5.0) -> float:
+    var step := maxf(1.0, step_deg)
+    var work := 0.0
+    var angle := 0.0
+    while angle < 720.0:
+        var v1 := crank_volume_m3(angle)
+        var v2 := crank_volume_m3(angle + step)
+        var p1 := crank_pressure_bar(rpm, throttle, angle)
+        var p2 := crank_pressure_bar(rpm, throttle, angle + step)
+        work += 0.5 * (p1 + p2) * 1e5 * (v2 - v1)
+        angle += step
+    return work
+
+
 func mean_piston_speed_ms(rpm: float) -> float:
     return 2.0 * stroke() * rpm / 60.0
 
