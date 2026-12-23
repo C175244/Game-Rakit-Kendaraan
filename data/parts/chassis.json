@@ -1,0 +1,9 @@
+{
+  "ladder_road": {"name": "Ladder jalan raya", "base_mass_kg": 220.0, "strength_nm": 18000.0, "default_part": "chassis_ladder", "suspension": "macpherson"},
+  "tubular_circuit": {"name": "Tubular sirkuit", "base_mass_kg": 95.0, "strength_nm": 26000.0, "default_part": "chassis_tubular", "suspension": "double_wishbone"},
+  "monocoque_circuit": {"name": "Monokok sirkuit", "base_mass_kg": 140.0, "strength_nm": 32000.0, "default_part": "monocoque", "suspension": "double_wishbone"},
+  "offroad_ladder": {"name": "Ladder offroad", "base_mass_kg": 280.0, "strength_nm": 24000.0, "default_part": "chassis_ladder", "suspension": "offroad_long_travel"},
+  "moto_frame": {"name": "Rangka motor", "base_mass_kg": 18.0, "strength_nm": 6000.0, "default_part": "moto_frame", "suspension": "double_wishbone"},
+  "bus_frame": {"name": "Rangka bus", "base_mass_kg": 900.0, "strength_nm": 60000.0, "default_part": "bus_frame", "suspension": "leaf_axle"},
+  "truck_frame": {"name": "Rangka truk", "base_mass_kg": 750.0, "strength_nm": 70000.0, "default_part": "truck_frame", "suspension": "leaf_axle"}
+}

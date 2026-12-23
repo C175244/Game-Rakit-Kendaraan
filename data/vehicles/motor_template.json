@@ -3,6 +3,7 @@
   "name": "Motor 150",
   "type": "motorcycle",
   "mass_kg": 135,
+  "chassis_mass_kg": 18,
   "engine_id": "tpl_single_150",
   "gearbox": {
     "ratios": [

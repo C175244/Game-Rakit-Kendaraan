@@ -3,6 +3,7 @@
   "name": "Campervan",
   "type": "campervan",
   "mass_kg": 3200,
+  "chassis_mass_kg": 400,
   "engine_id": "tpl_i4_turbo_20",
   "gearbox": {
     "ratios": [

@@ -24,6 +24,8 @@ func _ready() -> void:
     _test_knock()
     _test_extremes()
     _test_save_load()
+    _test_build_physics()
+    await _test_build_integration()
     await _test_integration_drive()
     print("")
     print("=== %d passed, %d failed ===" % [passed, failed])
@@ -309,3 +311,166 @@ func _test_integration_drive() -> void:
     check(state["gear"] != "N", "gearbox engaged while driving")
     arena.queue_free()
     await get_tree().process_frame
+
+
+func _test_build_physics() -> void:
+    print("-- build parts: mass, strength, centre of mass")
+    check(PartDB.materials.size() >= 8, "materials loaded (%d)" % PartDB.materials.size())
+    check(PartDB.catalog.size() >= 15, "part catalog loaded (%d)" % PartDB.catalog.size())
+    check(PartDB.suspensions.size() >= 5, "suspension presets loaded (%d)" % PartDB.suspensions.size())
+    check(PartDB.chassis_presets.size() >= 6, "chassis presets loaded (%d)" % PartDB.chassis_presets.size())
+
+    var ladder := PartPhysics.resolve({
+        "type": "chassis_ladder", "material": "steel_mild", "profile": "tube_square",
+        "dims": [2.4, 0.12, 0.12], "thickness_m": 0.004}, PartDB.catalog, PartDB.materials)
+    check_near(float(ladder["mass_kg"]), 34.97, 0.4, "square tube 0.12 m, 4 mm, 2.4 m steel mass")
+    check(float(ladder["strength_nm"]) > 1000.0, "ladder has usable bending strength")
+
+    var panel := PartPhysics.resolve({
+        "type": "body_panel", "material": "fiberglass", "profile": "plate",
+        "dims": [1.2, 1.2, 0.0015], "thickness_m": 0.0015}, PartDB.catalog, PartDB.materials)
+    check_near(float(panel["mass_kg"]), 4.104, 0.05, "fibreglass panel mass")
+
+    var alloy := PartPhysics.resolve({
+        "type": "chassis_ladder", "material": "aluminium", "profile": "tube_square",
+        "dims": [2.4, 0.12, 0.12], "thickness_m": 0.004}, PartDB.catalog, PartDB.materials)
+    var ratio := float(alloy["mass_kg"]) / maxf(0.001, float(ladder["mass_kg"]))
+    check_near(ratio, 2700.0 / 7850.0, 0.02, "aluminium is lighter than steel by density ratio")
+
+    var thick := PartPhysics.resolve({
+        "type": "chassis_ladder", "material": "steel_mild", "profile": "tube_square",
+        "dims": [2.4, 0.12, 0.12], "thickness_m": 0.008}, PartDB.catalog, PartDB.materials)
+    check(float(thick["strength_nm"]) > float(ladder["strength_nm"]) * 1.5,
+        "thicker wall raises bending strength")
+    check(float(thick["mass_kg"]) > float(ladder["mass_kg"]), "thicker wall adds mass")
+
+    var left := {"mass_kg": 100.0, "pos": [-1.0, 0.5, 0.0]}
+    var right := {"mass_kg": 100.0, "pos": [1.0, 0.5, 0.0]}
+    var symmetric := PartPhysics.center_of_mass([left, right])
+    check_near(float(symmetric["com"][0]), 0.0, 0.001, "symmetric parts put CoM on the centreline")
+    check_near(float(symmetric["mass_kg"]), 200.0, 0.001, "centre of mass sums the mass")
+
+    var heavy_rear := PartPhysics.center_of_mass([
+        {"mass_kg": 150.0, "pos": [0.0, 0.4, -1.1]},
+        {"mass_kg": 900.0, "pos": [0.0, 0.6, 0.1]},
+        {"mass_kg": 200.0, "pos": [0.0, 0.5, 2.2]},
+    ])
+    check(float(heavy_rear["com"][2]) > 0.2, "rear weight moves the CoM backwards")
+
+    var preset := PartDB.suspension_preset("macpherson")
+    check_near(PartPhysics.suspension_stiffness(float(preset["spring_rate_n_mm"])), 31.85, 0.02,
+        "spring rate converts to Godot stiffness")
+    check_near(PartPhysics.suspension_damping(float(preset["damper_ns_mm"])), 2.4, 0.01,
+        "damper converts to Godot damping")
+    check(PartPhysics.suspension_stiffness(80.0) > PartPhysics.suspension_stiffness(30.0),
+        "stiffer spring gives higher stiffness")
+    check(is_finite(PartPhysics.suspension_stiffness(1.0e9)), "extreme spring rate is clamped")
+
+    var weird := PartPhysics.resolve({
+        "type": "does_not_exist", "material": "unobtainium", "profile": "nope",
+        "dims": [-5.0, -2.0, -1.0], "thickness_m": -3.0}, PartDB.catalog, PartDB.materials)
+    check(is_finite(float(weird["mass_kg"])) and float(weird["mass_kg"]) >= 0.0,
+        "unknown material and negative dims stay finite")
+    check(is_finite(float(weird["strength_nm"])), "unknown part strength is finite")
+
+    var many: Array = []
+    for i in range(4000):
+        many.append({"type": "body_panel", "dims": [1.2, 1.2, 0.0015], "thickness_m": 0.0015})
+    var many_mass := PartPhysics.blueprint_mass({"parts": many}, PartDB.catalog, PartDB.materials)
+    check(is_finite(many_mass) and many_mass > 0.0, "four thousand parts give a finite mass")
+
+    var zero_entries := PartPhysics.center_of_mass([{"mass_kg": 0.0, "pos": [1.0, 0.0, 0.0]}])
+    check(float(zero_entries["mass_kg"]) == 0.0, "zero mass entries do not divide by zero")
+
+    for type_id in PartDB.part_ids():
+        var entry := PartDB.part_entry(type_id)
+        var catalog_resolved := PartPhysics.resolve({
+            "type": type_id, "dims": entry.get("dims", [1.0, 0.2, 0.2]),
+            "thickness_m": entry.get("thickness_m", 0.002),
+            "material": entry.get("material", "steel_mild"),
+            "profile": entry.get("profile", "box")}, PartDB.catalog, PartDB.materials)
+        check(is_finite(float(catalog_resolved["mass_kg"])) and float(catalog_resolved["mass_kg"]) > 0.0,
+            "catalog part %s has a positive mass" % type_id)
+        check(float(catalog_resolved["strength_nm"]) >= 0.0, "catalog part %s has strength" % type_id)
+
+    for chassis_id in PartDB.chassis_preset_ids():
+        var chassis_entry := PartDB.chassis_preset(chassis_id)
+        check(PartDB.catalog.has(String(chassis_entry.get("default_part", ""))),
+            "chassis preset %s points at a real part" % chassis_id)
+        check(PartDB.suspensions.has(String(chassis_entry.get("suspension", ""))),
+            "chassis preset %s points at a real suspension" % chassis_id)
+        check(float(chassis_entry.get("base_mass_kg", 0.0)) > 0.0,
+            "chassis preset %s has mass" % chassis_id)
+
+    for susp_id in PartDB.suspension_ids():
+        var susp_entry := PartDB.suspension_preset(susp_id)
+        check(is_finite(PartPhysics.suspension_stiffness(float(susp_entry.get("spring_rate_n_mm", 0.0)))),
+            "suspension preset %s maps to a finite stiffness" % susp_id)
+        check(is_finite(float(susp_entry.get("travel_m", 0.0))) and float(susp_entry.get("travel_m", 0.0)) > 0.0,
+            "suspension preset %s has travel" % susp_id)
+
+
+func _test_build_integration() -> void:
+    print("-- integration: assemble, centre of mass, suspension, test drive")
+    GameState.blueprint = {}
+    var build := BuildMode.new()
+    get_tree().root.add_child.call_deferred(build)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    check(build.parts.is_empty(), "build mode starts empty")
+
+    build.add_part("chassis_ladder", Vector3(0.0, 0.0, 0.0))
+    build.add_part("body_panel", Vector3(0.0, 0.0, 1.2))
+    for i in range(20):
+        build.add_part("seat", Vector3(0.0, 0.0, 2.5))
+    build.move_part(0, Vector3(0.5, 0.0, -0.5))
+    check_near(float(build.parts[0]["pos"][0]), 0.5, 0.001, "parts can be moved after placing")
+    build.spring_rate_n_mm = 60.0
+    build.damper_ns_mm = 150.0
+    build.ride_height_m = 0.30
+
+    var blueprint := build.blueprint()
+    check(int(blueprint.get("version", 0)) == 2, "blueprint uses format version 2")
+    check(blueprint.get("parts", []).size() == 22, "blueprint keeps every placed part")
+    check_near(float(blueprint.get("suspension", {}).get("spring_rate_n_mm", 0.0)), 60.0, 0.01,
+        "blueprint stores the spring rate")
+
+    var expected_mass := build.total_mass()
+    check(expected_mass > 1400.0, "assembled mass includes chassis and parts (%.0f kg)" % expected_mass)
+    var com := build.center_of_mass()
+    check(float(com["com"][2]) > 0.1, "rear seats move the CoM backwards")
+
+    var arena := Arena.new()
+    arena.blueprint = blueprint
+    get_tree().root.add_child.call_deferred(arena)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    await get_tree().physics_frame
+    check(arena.car != null, "assembled car spawned")
+    if arena.car != null:
+        check_near(arena.car.mass, expected_mass, 2.0, "driven car uses the assembled mass")
+        check(arena.car.center_of_mass.z > 0.0, "driven car uses the assembled CoM")
+        check_near(arena.car.wheel_nodes[0].wheel_rest_length, 0.30, 0.005,
+            "ride height override reaches the wheels")
+        check_near(arena.car.wheel_nodes[0].suspension_stiffness, 54.6, 0.1,
+            "spring rate override reaches the wheels")
+        var state := arena.car.state()
+        check_near(float(state["mass_kg"]), expected_mass, 2.0, "car state reports the mass")
+        for i in range(120):
+            arena.car.set_inputs(1.0, 0.0, 0.0, false, 0.0)
+            await get_tree().physics_frame
+        var speed := arena.car.linear_velocity.length() * 3.6
+        check(is_finite(speed) and speed > 3.0, "assembled car drives (%.1f km/h)" % speed)
+
+    var path := "user://test_blueprint_v2.json"
+    check(GameState.save_blueprint(path, blueprint), "version 2 blueprint saved")
+    var loaded := GameState.load_blueprint(path)
+    check(int(loaded.get("version", 0)) == 2, "version 2 survives the round trip")
+    check(loaded.get("parts", []).size() == 22, "parts survive the round trip")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+    if arena.car != null:
+        arena.queue_free()
+    build.queue_free()
+    await get_tree().process_frame
+    GameState.blueprint = {}

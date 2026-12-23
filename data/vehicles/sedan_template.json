@@ -3,6 +3,7 @@
   "name": "Sedan Template",
   "type": "car",
   "mass_kg": 1180,
+  "chassis_mass_kg": 220,
   "engine_id": "k20a",
   "gearbox": {
     "ratios": [

@@ -1,0 +1,11 @@
+{
+  "steel_mild": {"name": "Baja lunak", "density_kg_m3": 7850, "yield_mpa": 250, "cost_per_kg": 2.0},
+  "steel_chromoly": {"name": "Baja chromoly", "density_kg_m3": 7850, "yield_mpa": 620, "cost_per_kg": 6.5},
+  "aluminium": {"name": "Aluminium 6061", "density_kg_m3": 2700, "yield_mpa": 275, "cost_per_kg": 5.0},
+  "carbon_fiber": {"name": "Carbon fiber", "density_kg_m3": 1600, "yield_mpa": 600, "cost_per_kg": 40.0},
+  "fiberglass": {"name": "Fiberglass", "density_kg_m3": 1900, "yield_mpa": 150, "cost_per_kg": 8.0},
+  "plastic_abs": {"name": "Plastik ABS", "density_kg_m3": 1040, "yield_mpa": 40, "cost_per_kg": 3.0},
+  "foam": {"name": "Busa jok", "density_kg_m3": 60, "yield_mpa": 2, "cost_per_kg": 4.0},
+  "glass": {"name": "Kaca laminasi", "density_kg_m3": 2500, "yield_mpa": 70, "cost_per_kg": 4.0},
+  "wood_ply": {"name": "Kayu lapis", "density_kg_m3": 680, "yield_mpa": 30, "cost_per_kg": 3.0}
+}

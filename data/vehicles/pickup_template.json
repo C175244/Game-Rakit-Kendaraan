@@ -3,6 +3,7 @@
   "name": "Pickup Diesel",
   "type": "pickup",
   "mass_kg": 2100,
+  "chassis_mass_kg": 260,
   "engine_id": "2kd_ftv",
   "gearbox": {
     "ratios": [

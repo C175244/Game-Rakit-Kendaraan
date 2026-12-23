@@ -3,6 +3,7 @@
   "name": "Bus Kota",
   "type": "bus",
   "mass_kg": 11000,
+  "chassis_mass_kg": 900,
   "engine_id": "tpl_i6_diesel_59",
   "gearbox": {
     "ratios": [
