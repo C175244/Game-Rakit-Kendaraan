@@ -51,6 +51,9 @@ func _ready() -> void:
     _test_aero_bench()
     _test_lights_wipers_depth()
     _test_lubrication_load_transfer()
+    _test_wear_fatigue_rust_leaks()
+    _test_wire_heat_connections()
+    _test_tire_pacejka_schedule()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -2179,6 +2182,128 @@ func _test_lubrication_load_transfer() -> void:
     check(car.state().has("oil_pressure_kpa"), "HUD state includes oil pressure")
     check(car.state().has("load_front"), "HUD state includes axle load")
     car.free()
+
+
+func _test_wear_fatigue_rust_leaks() -> void:
+    print("-- wear, fatigue, rust, leaks")
+    var state := MaintenanceSystem.default_state()
+    check(state.has("engine_wear") and state.has("fatigue") and state.has("rust"),
+        "maintenance tracks engine wear, fatigue, and rust")
+    check(state.has("oil_leak") and state.has("coolant_leak"),
+        "maintenance tracks oil and coolant leaks")
+    var progress := {"money": 50000, "maintenance": state.duplicate(true)}
+    state["fatigue"] = 0.5
+    progress["maintenance"]["fatigue"] = 0.5
+    check_near(MaintenanceSystem.condition(state, "fatigue"), 0.5, 0.001,
+        "fatigue lowers structural condition")
+    check(MaintenanceSystem.repair(progress, "fatigue"), "fatigue can be repaired")
+    check_near(MaintenanceSystem.condition(progress["maintenance"], "fatigue"), 1.0,
+        0.001, "fatigue repair restores strength")
+    state["oil_leak"] = true
+    progress["maintenance"]["oil_leak"] = true
+    check_near(MaintenanceSystem.condition(state, "leak"), 0.0, 0.001,
+        "oil leak counts as a leak")
+    check(MaintenanceSystem.repair(progress, "leak"), "oil leak can be repaired")
+    check(not bool(progress["maintenance"]["oil_leak"]), "repair clears the oil leak")
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    car.wear_for_distance(1000.0, 0.0)
+    check_near(car.engine_wear, 0.1, 0.001, "1000 km wears the engine 10 percent")
+    check_near(car.fatigue, 0.05, 0.001, "1000 km accumulates fatigue")
+    check(car.rust > 0.1, "weather and distance add rust")
+    car.apply_impact(55.0)
+    check(car.oil_leak, "a 55 km/h impact starts an oil leak")
+    car.apply_impact(70.0)
+    check(car.coolant_leak, "a 70 km/h impact starts a coolant leak")
+    check(Array(car.state()["warnings"]).has("oil_leak"), "HUD warns about oil leak")
+    car.rust = 0.8
+    car._apply_damage_visuals()
+    var body_mat := car._body_mesh.material_override as StandardMaterial3D
+    check(body_mat != null and body_mat.albedo_color.r > 0.2,
+        "rust darkens the body paint")
+
+    var fresh := Car.new()
+    fresh.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    var worn := Car.new()
+    worn.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    worn.engine_wear = 0.8
+    for test_car in [fresh, worn]:
+        test_car.engine_running = true
+        test_car.engine_rpm = 3000.0
+        test_car.throttle = 1.0
+        test_car._update_engine(0.1)
+    check(worn._wheel_torque < fresh._wheel_torque, "worn engine makes less torque")
+    car.free()
+    fresh.free()
+    worn.free()
+
+
+func _test_wire_heat_connections() -> void:
+    print("-- wire heat and disconnected parts")
+    var electrical := ElectricalSystem.new()
+    electrical.setup({})
+    check_near(electrical.wire_temperature_c("lights"), 25.0, 0.001,
+        "wire starts at ambient")
+    electrical.step_wires(10.0, {"lights": 8.0})
+    check(electrical.wire_temperature_c("lights") > 25.0, "current heats the wire")
+    var hot := ElectricalSystem.new()
+    hot.setup({})
+    hot.set_wire("lights", 0.5, 10.0)
+    hot.step_wires(60.0, {"lights": 8.0})
+    check(hot.wire_temperature_c("lights") > 30.0, "thin long wire gets hotter")
+    check(hot.wire_temperature_c("lights")
+        > electrical.wire_temperature_c("lights"), "thin wire is hotter than stock")
+    check(electrical.circuit_voltage("lights", 8.0) < electrical.voltage,
+        "wire resistance drops circuit voltage")
+    check(electrical.circuit_status("lights", 8.0) == "ok", "stock light circuit is healthy")
+
+    var parts := [
+        {"id": "frame", "pos": [0.0, 0.0, 0.0]},
+        {"id": "engine", "pos": [0.0, 0.0, -0.8]},
+        {"id": "seat", "pos": [0.0, 0.0, 0.8]},
+    ]
+    var empty: Array = []
+    check(ConnectionSystem.groups(parts, empty).size() == 3,
+        "three loose parts form three groups")
+    check(not ConnectionSystem.fully_connected(parts, empty),
+        "loose parts are not a connected vehicle")
+    check(ConnectionSystem.unconnected_parts(parts, empty).size() == 2,
+        "two parts are unconnected when nothing is bolted")
+    var first := ConnectionSystem.link(empty, parts, "frame", "engine", "bolt")
+    check(first["ok"], "frame and engine can be bolted")
+    var second := ConnectionSystem.link(first["connections"], parts, "engine", "seat", "bolt")
+    check(second["ok"], "seat can be bolted to the engine")
+    check(ConnectionSystem.fully_connected(parts, second["connections"]),
+        "all parts connected after two bolts")
+    check(ConnectionSystem.validate(parts, second["connections"])["ok"],
+        "connection validation passes for a complete frame")
+
+
+func _test_tire_pacejka_schedule() -> void:
+    print("-- Pacejka tire and service schedule")
+    check_near(TireModel.curve(0.0), 0.0, 0.001, "zero slip makes no tire force")
+    check(TireModel.peak_slip() > 0.05 and TireModel.peak_slip() < 0.5,
+        "Pacejka peak slip is realistic")
+    check(TireModel.peak_factor() > 0.6, "Pacejka curve has a strong peak")
+    check(TireModel.force(0.2, 1.0, 3000.0) > TireModel.force(0.2, 1.0, 1500.0),
+        "tire force rises with load")
+    check(TireModel.slip_ratio(10.0, 10.0) == 0.0, "matching speeds mean zero slip")
+    check(TireModel.slip_ratio(20.0, 10.0) > 0.0, "spinning wheel has positive slip")
+
+    var state := MaintenanceSystem.default_state()
+    var schedule := MaintenanceSystem.service_schedule(state)
+    check(schedule.size() >= 6, "schedule covers oil, brakes, tires, engine, fatigue, rust")
+    check(String(schedule[0]["kind"]) == "oil", "fresh car needs oil first")
+    state["brake_wear"] = 0.95
+    var worn := MaintenanceSystem.next_service(state)
+    check(String(worn["kind"]) == "brakes", "worn brakes become the next service")
+    check(float(worn["due_km"]) < 100.0, "worn brakes are due soon")
+    check(float(worn["days"]) > 0.0, "service schedule has calendar days")
+    check(MaintenanceSystem.next_service(MaintenanceSystem.default_state())["due_km"] > 0.0,
+        "next service has a positive distance")
 
 
 func _test_help() -> void:

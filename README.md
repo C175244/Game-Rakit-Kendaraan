@@ -90,6 +90,12 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Keausan dan servis
+Mesin, oli, rem, ban, rangka, dan panel aus seiring jarak dan cuaca. Panel
+bisa berkarat. Bocor oli dan coolant muncul setelah benturan. Servis
+menampilkan kondisi tiap bagian, biaya perbaikan, sisa kilometer, dan
+perkiraan hari sampai servis berikutnya.
+
 ## Fisika ban dan oli
 Tekanan oli, suhu, usia oli, dan pompa menentukan film pelumas serta tenaga
 mesin. Saat menambah kecepatan, beban pindah ke belakang; saat mengerem,

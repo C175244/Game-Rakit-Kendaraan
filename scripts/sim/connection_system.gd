@@ -77,3 +77,66 @@ static func summary(connections: Array) -> String:
     for connection in connections:
         total += float(connection.get("strength_nm", 0.0))
     return "%d sambungan | %.0f Nm" % [connections.size(), total]
+
+
+static func groups(parts: Array, connections: Array) -> Array:
+    var ids: Array = []
+    for part in parts:
+        ids.append(String(part.get("id", "")))
+    var graph := {}
+    for id in ids:
+        graph[id] = []
+    for connection in connections:
+        var a := String(connection.get("a", ""))
+        var b := String(connection.get("b", ""))
+        if graph.has(a) and graph.has(b):
+            graph[a].append(b)
+            graph[b].append(a)
+    var seen := {}
+    var result: Array = []
+    for id in ids:
+        if seen.has(id):
+            continue
+        var group: Array = []
+        var stack: Array = [id]
+        seen[id] = true
+        while not stack.is_empty():
+            var current = stack.pop_back()
+            group.append(current)
+            for next_id in graph.get(current, []):
+                if not seen.has(next_id):
+                    seen[next_id] = true
+                    stack.append(next_id)
+        result.append(group)
+    return result
+
+
+static func fully_connected(parts: Array, connections: Array) -> bool:
+    if parts.size() <= 1:
+        return true
+    return groups(parts, connections).size() == 1
+
+
+static func unconnected_parts(parts: Array, connections: Array) -> Array:
+    var all_groups := groups(parts, connections)
+    if all_groups.size() <= 1:
+        return []
+    var largest: Array = []
+    for group in all_groups:
+        if group.size() > largest.size():
+            largest = group
+    var missing: Array = []
+    for group in all_groups:
+        if group == largest:
+            continue
+        missing.append_array(group)
+    return missing
+
+
+static func validate(parts: Array, connections: Array) -> Dictionary:
+    var all_groups := groups(parts, connections)
+    return {
+        "ok": all_groups.size() <= 1,
+        "groups": all_groups.size(),
+        "unconnected": unconnected_parts(parts, connections),
+    }

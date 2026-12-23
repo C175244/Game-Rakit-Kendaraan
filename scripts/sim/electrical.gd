@@ -19,6 +19,7 @@ var fuse_blown := false
 var relays: Dictionary = {"lights": true, "wipers": true, "horn": true}
 var relay_allowed: Dictionary = {"lights": true, "wipers": true, "horn": true}
 var wires: Dictionary = {}
+var wire_temps: Dictionary = {}
 
 
 func setup(spec: Dictionary) -> void:
@@ -30,6 +31,9 @@ func setup(spec: Dictionary) -> void:
     voltage = 12.6
     fuse_blown = false
     wires = default_wires()
+    wire_temps = {}
+    for circuit in CIRCUITS:
+        wire_temps[circuit] = 25.0
 
 
 static func default_wires() -> Dictionary:
@@ -49,6 +53,7 @@ func set_wire(circuit: String, mm2: float, length_m: float) -> void:
         return
     wires[circuit] = {"mm2": clampf(mm2, 0.5, 10.0),
         "length_m": clampf(length_m, 0.2, 20.0)}
+    wire_temps[circuit] = 25.0
 
 
 func wire_of(circuit: String) -> Dictionary:
@@ -86,6 +91,20 @@ func wire_heat_c(circuit: String, load_a: float) -> float:
     return 25.0 + pow(maxf(0.0, load_a), 2.0) * r / surface * 0.35
 
 
+func step_wires(dt: float, loads: Dictionary) -> void:
+    if dt <= 0.0:
+        return
+    for circuit in CIRCUITS:
+        var target := wire_heat_c(circuit, float(loads.get(circuit, 0.0)))
+        var current := float(wire_temps.get(circuit, 25.0))
+        var rate := 0.35 if target > current else 0.08
+        wire_temps[circuit] = lerpf(current, target, clampf(dt * rate, 0.0, 1.0))
+
+
+func wire_temperature_c(circuit: String) -> float:
+    return float(wire_temps.get(circuit, 25.0))
+
+
 func circuit_status(circuit: String, load_a: float) -> String:
     if load_a <= 0.0:
         return "off"
@@ -96,6 +115,8 @@ func circuit_status(circuit: String, load_a: float) -> String:
     if not bool(relays.get(circuit, true)):
         return "dead"
     var rating := ampacity_a(float(wire_of(circuit)["mm2"]))
+    if wire_temperature_c(circuit) > 105.0:
+        return "hot"
     if load_a > rating * 1.4:
         return "hot"
     var drop := voltage - circuit_voltage(circuit, load_a)

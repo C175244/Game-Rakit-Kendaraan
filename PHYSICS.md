@@ -437,3 +437,12 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
   / track. Downforce menambah 40% ke depan dan 60% ke belakang.
 - Faktor beban roda = akar(faktor poros x faktor sisi), dipakai untuk gaya
   mesin dan gaya rem per roda.
+
+## 30. Keausan, kelelahan, karat, ban Pacejka, dan kabel
+- Keausan mesin naik 1/10.000 per km dan memotong torsi sampai 30%.
+  Kelelahan naik 1/20.000 per km dan memotong torsi sampai 12%.
+- Karat naik 0,00015/km di cuaca kering dan 0,0008/km di cuaca basah.
+- Kurva Pacejka: F = sin(1,65 atan(9,5 s - 0,97(9,5 s - atan(9,5 s)))).
+  Gaya mesin/rem per roda dibatasi gaya kurva pada beban dan slip saat itu.
+- Kabel: R = 0,0175 x panjang / luas. Panas target = 25 + I^2 R / luas
+  permukaan x 0,35; pemanasan 0,35/detik, pendinginan 0,08/detik.

@@ -101,7 +101,12 @@ var chassis_damage := 0.0
 var crashes := 0
 var punctured := false
 var fuel_leak := false
+var oil_leak := false
+var coolant_leak := false
 var engine_damage := 0.0
+var engine_wear := 0.0
+var fatigue := 0.0
+var rust := 0.0
 var short_circuit := false
 var on_fire := false
 var fire_timer := 0.0
@@ -481,7 +486,12 @@ func _load_maintenance() -> void:
     crashes = int(d.get("crashes", 0))
     punctured = bool(d.get("punctured", false))
     fuel_leak = bool(d.get("fuel_leak", false))
+    oil_leak = bool(d.get("oil_leak", false))
+    coolant_leak = bool(d.get("coolant_leak", false))
     engine_damage = clampf(float(d.get("engine_damage", 0.0)), 0.0, 1.0)
+    engine_wear = clampf(float(d.get("engine_wear", 0.0)), 0.0, 1.0)
+    fatigue = clampf(float(d.get("fatigue", 0.0)), 0.0, 1.0)
+    rust = clampf(float(d.get("rust", 0.0)), 0.0, 1.0)
     short_circuit = bool(d.get("short_circuit", false))
     on_fire = bool(d.get("on_fire", false))
     fire_timer = 8.0 if on_fire else 0.0
@@ -495,6 +505,10 @@ func wear_for_distance(km: float, brake_usage: float = 0.0) -> void:
     brake_wear = clampf(brake_wear + km / MaintenanceSystem.BRAKE_INTERVAL_KM
         + clampf(brake_usage, 0.0, 1.0) * km / 400.0, 0.0, 1.0)
     tire_wear = clampf(tire_wear + km / MaintenanceSystem.TIRE_INTERVAL_KM, 0.0, 1.0)
+    engine_wear = clampf(engine_wear + km / 10000.0, 0.0, 1.0)
+    fatigue = clampf(fatigue + km / 20000.0, 0.0, 1.0)
+    var wet := weather_id in ["rain", "storm", "snow", "wet"]
+    rust = clampf(rust + km * (0.0008 if wet else 0.00015), 0.0, 1.0)
     _apply_wear_grip()
 
 
@@ -520,6 +534,10 @@ func apply_impact(kmh: float) -> void:
         puncture_tire()
     if kmh > 60.0 and not fuel_leak:
         fuel_leak = true
+    if kmh > 50.0 and not oil_leak:
+        oil_leak = true
+    if kmh > 65.0 and not coolant_leak:
+        coolant_leak = true
     if kmh > 70.0 and detach_crash_part():
         pass
     _apply_damage_visuals()
@@ -580,7 +598,7 @@ func _apply_damage_visuals() -> void:
         var body_mat := _body_mesh.material_override as StandardMaterial3D
         if body_mat != null:
             body_mat.albedo_color = paint_color().lerp(
-                Color(0.32, 0.18, 0.14), body_damage)
+                Color(0.32, 0.18, 0.14), maxf(body_damage, rust * 0.55))
     if _cabin_mesh != null:
         _cabin_mesh.rotation.z = -glass_damage * 0.04
         var glass_mat := _cabin_mesh.material_override as StandardMaterial3D
@@ -610,7 +628,12 @@ func save_maintenance() -> void:
     d["crashes"] = crashes
     d["punctured"] = punctured
     d["fuel_leak"] = fuel_leak
+    d["oil_leak"] = oil_leak
+    d["coolant_leak"] = coolant_leak
     d["engine_damage"] = engine_damage
+    d["engine_wear"] = engine_wear
+    d["fatigue"] = fatigue
+    d["rust"] = rust
     d["short_circuit"] = short_circuit
     d["on_fire"] = on_fire
 
@@ -1243,7 +1266,8 @@ func _update_engine(dt: float) -> void:
     if engine.is_electric():
         ev_factor = ev.power_factor(engine.brake_power_kw(engine_rpm, throttle * derate))
     var torque := engine.brake_torque_nm(engine_rpm, throttle * derate) \
-        * _engine_force_scale * fluid_power * ev_factor
+        * _engine_force_scale * fluid_power * ev_factor \
+        * (1.0 - engine_wear * 0.30) * (1.0 - fatigue * 0.12)
     if ev.hybrid and not engine.is_electric():
         torque += ev.assist_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale
     if not engine.is_electric():
@@ -1273,11 +1297,16 @@ func _apply_wheel_forces() -> void:
     var total_force := _wheel_torque * absf(drivetrain.total_ratio()) \
         * drivetrain.efficiency / radius * oil_factor * diff_eff * diff_grip
     var per_wheel := total_force / float(driven_wheels.size())
+    var speed := linear_velocity.length()
     for wheel in driven_wheels:
         var factor := LoadTransfer.wheel_factor(_load_state, wheel.position.z < 0.0,
             wheel.position.x < 0.0)
+        var load_n := maxf(1.0, mass * 9.81 * 0.25 * factor)
+        var surface_speed := wheel.get_rpm() * TAU / 60.0 * radius
+        var slip := absf(TireModel.slip_ratio(surface_speed, speed))
+        var limit := TireModel.force(maxf(slip, TireModel.peak_slip()), 1.0, load_n) * 1.6
         # Godot drives +Z with a positive force; the vehicle model points -Z.
-        wheel.engine_force = clampf(-per_wheel * factor, -9000.0, 9000.0)
+        wheel.engine_force = clampf(-per_wheel * factor, -limit, limit)
     var air_factor := air_brakes.brake_factor() if air_brakes != null else 1.0
     var brake_force := brake_input * 90.0 * air_factor * lerpf(1.0, 0.55, brake_wear) \
         * fluids.flow_factor("brake")
@@ -1287,7 +1316,9 @@ func _apply_wheel_forces() -> void:
         var force := brake_force * factor
         if handbrake and not wheel.use_as_steering:
             force += 120.0
-        wheel.brake = force
+        var load_n := maxf(1.0, mass * 9.81 * 0.25 * factor)
+        var cap := TireModel.force(TireModel.peak_slip(), 1.0, load_n) * 1.2
+        wheel.brake = minf(force, cap)
 
 
 func _apply_steering(dt: float) -> void:
@@ -1329,6 +1360,10 @@ func _update_thermal(dt: float) -> void:
     if lubrication != null:
         lubrication.step(dt, engine_rpm, throttle, oil_life, thermal.coolant_c,
             fluids.flow_factor("oil"))
+    if oil_leak:
+        oil_life = maxf(0.0, oil_life - dt * 0.01)
+    if coolant_leak:
+        thermal.coolant_c = minf(135.0, thermal.coolant_c + dt * 0.45)
     if engine.is_electric() or ev.hybrid:
         var ev_power := maxf(0.0, engine.brake_power_kw(engine_rpm, throttle)) \
             * (ev.power_factor(engine.brake_power_kw(engine_rpm, throttle)) \
@@ -1345,9 +1380,12 @@ func _update_thermal(dt: float) -> void:
             fuel.fuel_l = maxf(0.0, fuel.fuel_l - dt * 0.02)
     if electrical != null:
         var load := 0.0
+        var loads := {}
         for circuit in ElectricalSystem.CIRCUITS:
+            loads[circuit] = _circuit_load(circuit)
             load += _circuit_load(circuit)
         electrical.step(dt, engine_rpm, engine_running, load)
+        electrical.step_wires(dt, loads)
         _apply_electrical()
     if air_brakes != null:
         air_brakes.step(dt, engine_running, brake_input)
@@ -1467,6 +1505,16 @@ func state() -> Dictionary:
         warnings.append("tire_flat")
     if fuel_leak:
         warnings.append("fuel_leak")
+    if oil_leak:
+        warnings.append("oil_leak")
+    if coolant_leak:
+        warnings.append("coolant_leak")
+    if engine_wear > 0.7:
+        warnings.append("engine_worn")
+    if fatigue > 0.7:
+        warnings.append("fatigue_high")
+    if rust > 0.6:
+        warnings.append("rust")
     if engine_damage > 0.3:
         warnings.append("engine_damage")
     if engine_damage >= 1.0:
@@ -1496,9 +1544,11 @@ func state() -> Dictionary:
         "oil_pressure_kpa": lubrication.oil_pressure_kpa if lubrication != null else 0.0,
         "oil_temp_c": lubrication.oil_temp_c if lubrication != null else 0.0,
         "oil_film": lubrication.film_strength if lubrication != null else 1.0,
+        "wire_temps": electrical.wire_temps.duplicate() if electrical != null else {},
         "load_front": load_front,
         "load_rear": load_rear,
         "downforce_n": downforce_n,
+        "tire_peak": TireModel.peak_factor(),
         "long_accel": long_accel,
         "brake_wear": brake_wear,
         "tire_wear": tire_wear,

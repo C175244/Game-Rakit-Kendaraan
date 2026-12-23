@@ -414,3 +414,9 @@ memanjang/melintang, lalu dipakai sebagai pengali gaya mesin/rem. Alasan:
 cukup untuk membuat traksi belakang dan rem depan terasa berbeda tanpa
 simulasi suspensi per pegas. Batas: beban belum diumpan balik ke defleksi
 pegas atau geometri ban.
+
+## 57. Keausan memakai jarak, bukan siklus mikro
+Keputusan: kelelahan dan keausan mesin bertambah dari kilometer, bukan
+simulasi retak per siklus beban. Alasan: hasilnya bisa diprediksi pemain dan
+tetap terasa setelah perjalanan panjang. Batas: belum ada riwayat beban
+puncak per part atau retak yang merambat.

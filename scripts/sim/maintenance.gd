@@ -9,7 +9,7 @@ const TIRE_INTERVAL_KM := 900.0
 const REPAIR_COST := {
     "oil": 350, "brakes": 1200, "tires": 1800,
     "body": 2500, "glass": 1200, "chassis": 4000, "leak": 900,
-    "engine": 5000, "electrical": 800,
+    "engine": 5000, "electrical": 800, "fatigue": 3000, "rust": 2200,
 }
 
 
@@ -25,7 +25,12 @@ static func default_state() -> Dictionary:
         "crashes": 0,
         "punctured": false,
         "fuel_leak": false,
+        "oil_leak": false,
+        "coolant_leak": false,
         "engine_damage": 0.0,
+        "engine_wear": 0.0,
+        "fatigue": 0.0,
+        "rust": 0.0,
         "short_circuit": false,
         "on_fire": false,
     }
@@ -57,11 +62,19 @@ static func condition(state: Dictionary, kind: String) -> float:
         "chassis":
             return 1.0 - float(state.get("chassis_damage", 0.0))
         "leak":
-            return 0.0 if bool(state.get("fuel_leak", false)) else 1.0
+            var leaking := bool(state.get("fuel_leak", false)) \
+                or bool(state.get("oil_leak", false)) \
+                or bool(state.get("coolant_leak", false))
+            return 0.0 if leaking else 1.0
         "engine":
             if bool(state.get("on_fire", false)):
                 return 0.0
-            return 1.0 - float(state.get("engine_damage", 0.0))
+            return minf(1.0 - float(state.get("engine_damage", 0.0)),
+                1.0 - float(state.get("engine_wear", 0.0)) * 0.8)
+        "fatigue":
+            return 1.0 - float(state.get("fatigue", 0.0))
+        "rust":
+            return 1.0 - float(state.get("rust", 0.0))
         "electrical":
             return 0.0 if bool(state.get("short_circuit", false)) else 1.0
     return 1.0
@@ -111,11 +124,18 @@ static func repair(progress: Dictionary, kind: String) -> bool:
             state["chassis_damage"] = 0.0
         "leak":
             state["fuel_leak"] = false
+            state["oil_leak"] = false
+            state["coolant_leak"] = false
         "engine":
             state["engine_damage"] = 0.0
+            state["engine_wear"] = 0.0
             state["on_fire"] = false
         "electrical":
             state["short_circuit"] = false
+        "fatigue":
+            state["fatigue"] = 0.0
+        "rust":
+            state["rust"] = 0.0
     return true
 
 
@@ -142,11 +162,37 @@ static func service_all(progress: Dictionary) -> bool:
     state["chassis_damage"] = 0.0
     state["punctured"] = false
     state["fuel_leak"] = false
+    state["oil_leak"] = false
+    state["coolant_leak"] = false
     state["engine_damage"] = 0.0
+    state["engine_wear"] = 0.0
+    state["fatigue"] = 0.0
+    state["rust"] = 0.0
     state["short_circuit"] = false
     state["on_fire"] = false
     return true
 
 
+static func service_schedule(state: Dictionary, daily_km: float = 40.0) -> Array:
+    var entries: Array = [
+        {"kind": "oil", "due_km": float(state.get("oil_life", 1.0)) * OIL_INTERVAL_KM},
+        {"kind": "brakes", "due_km": (1.0 - float(state.get("brake_wear", 0.0))) * BRAKE_INTERVAL_KM},
+        {"kind": "tires", "due_km": (1.0 - float(state.get("tire_wear", 0.0))) * TIRE_INTERVAL_KM},
+        {"kind": "engine", "due_km": (1.0 - float(state.get("engine_wear", 0.0))) * 10000.0},
+        {"kind": "fatigue", "due_km": (1.0 - float(state.get("fatigue", 0.0))) * 20000.0},
+        {"kind": "rust", "due_km": (1.0 - float(state.get("rust", 0.0))) * 5000.0},
+    ]
+    for entry in entries:
+        entry["days"] = float(entry["due_km"]) / maxf(1.0, daily_km)
+    entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+        return float(a["due_km"]) < float(b["due_km"]))
+    return entries
+
+
+static func next_service(state: Dictionary) -> Dictionary:
+    var schedule := service_schedule(state)
+    return schedule[0] if not schedule.is_empty() else {"kind": "oil", "due_km": 0.0, "days": 0.0}
+
+
 static func next_oil_service_km(state: Dictionary) -> float:
-    return float(state.get("oil_life", 1.0)) * OIL_INTERVAL_KM
+    return next_service(state).get("due_km", float(state.get("oil_life", 1.0)) * OIL_INTERVAL_KM)

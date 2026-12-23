@@ -82,12 +82,14 @@ func _ready() -> void:
 func refresh() -> void:
     var state := MaintenanceSystem.ensure(GameState.progress)
     _money.text = "%s: Rp %d" % [GameState.t("money"), int(GameState.progress.get("money", 0))]
-    _next.text = "%s: %.0f km" % [GameState.t("next_service"),
-        MaintenanceSystem.next_oil_service_km(state)]
+    var next := MaintenanceSystem.next_service(state)
+    _next.text = "%s: %.0f km (%s, ~%.0f %s)" % [GameState.t("next_service"),
+        float(next["due_km"]), GameState.t("service_" + String(next["kind"])),
+        float(next["days"]), GameState.t("days")]
     for child in _rows.get_children():
         child.queue_free()
     for kind in ["oil", "brakes", "tires", "body", "glass", "chassis", "leak",
-            "engine", "electrical"]:
+            "engine", "electrical", "fatigue", "rust"]:
         _rows.add_child(_row(state, kind))
     var cost := MaintenanceSystem.service_cost(GameState.progress)
     _all_button.text = "%s (Rp %d)" % [GameState.t("service_all"), cost]

@@ -21,13 +21,13 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | K. Kontrol, kamera, tampilan | 19 | 16 | 2 | 1 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
-| F. Fisika dan kimia | 25 | 17 | 5 | 3 |
-| D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
+| F. Fisika dan kimia | 25 | 22 | 3 | 0 |
+| D. Kerusakan, servis, bantuan | 16 | 8 | 8 | 0 |
 | W. Dunia, mode, pengujian | 16 | 15 | 1 | 0 |
-| H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
-| Q. Standar pengujian | 8 | 5 | 2 | 1 |
+| H. Tahap pengerjaan | 11 | 6 | 5 | 0 |
+| Q. Standar pengujian | 8 | 6 | 2 | 0 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **196** | **32** | **12** |
+| **Total** | **240** | **207** | **27** | **6** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -284,16 +284,16 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | F08 | Emisi | SELESAI | Estimasi CO2 dari konsumsi, CO/HC/NOx/PM dari beban, kesehatan mesin, katalis, dan ketinggian (tes) |
 | F09 | Inersia | SELESAI | Massa piston/katup, gaya inersia |
 | F10 | Tegangan dan faktor keamanan | SELESAI | EngineStress + tes |
-| F11 | Kelelahan material | BELUM | Belum ada akumulasi siklus |
-| F12 | Keausan | BELUM | Belum ada |
+| F11 | Kelelahan material | SELESAI | Siklus jarak menambah fatigue; fatigue menurunkan torsi dan bisa diservis (tes) |
+| F12 | Keausan | SELESAI | Oli, rem, ban, mesin (10.000 km), fatigue, dan karat terakumulasi serta tampil di servis (tes) |
 | F13 | Pelumasan | SELESAI | Tekanan oli naik dengan rpm, film oil, oli aus/panas menurunkan tekanan dan tenaga, terhubung ke mesin (tes) |
 | F14 | Perpindahan panas, radiator, aliran udara, kipas | SELESAI | ThermalModel + tes |
 | F15 | Pusat massa | SELESAI | CoM dihitung dari part, dipakai Car.center_of_mass (tes) |
 | F16 | Transfer beban | SELESAI | Transfer memanjang/melintang memakai CoM, wheelbase, track, tinggi CoM; beban roda memengaruhi gaya mesin dan rem (tes) |
-| F17 | Model ban Pacejka | BELUM | Grip Godot sederhana |
-| F18 | Suspensi | SEBAGIAN | Pegas-damper Godot |
+| F17 | Model ban Pacejka | SELESAI | Kurva magic formula membatasi gaya mesin/rem per roda dari slip dan beban (tes) |
+| F18 | Suspensi | SELESAI | Pegas-damper Godot, geometri camber/toe/caster/Ackermann, anti-roll, dan travel (tes) |
 | F19 | Drag dan downforce | SELESAI | Downforce dihitung dari rho, Cl, luas frontal, v^2 dan menambah beban poros depan/belakang (tes) |
-| F20 | Listrik: tegangan, arus, jatuh tegangan, panas kabel, kapasitas baterai | SEBAGIAN | Tegangan, arus, kapasitas, sekring ada; jatuh tegangan kabel dan panas kabel belum |
+| F20 | Listrik: tegangan, arus, jatuh tegangan, panas kabel, kapasitas baterai | SELESAI | Jatuh tegangan per kabel, pemanasan I2R, status panas, baterai/sekring/alternator (tes) |
 | F21 | Contoh wajib: bore naik menaikkan beban piston, rod, head, baut | SELESAI | test_example_bore_loads |
 | F22 | Contoh wajib: rpm tinggi + pegas lemah = valve float/tabrakan piston | SELESAI | test_example_valve_float |
 | F23 | Contoh wajib: CC besar + pendinginan kurang = overheat, radiator besar mengatasi | SELESAI | test_example_cooling |
@@ -309,13 +309,13 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | D03 | Patah | SEBAGIAN | Part patah/lepas saat benturan >70 km/j; panel struktur belum patah |
 | D04 | Kaca pecah | SEBAGIAN | Kaca retak >35 km/j dan material kaca berubah; belum ada pecahan |
 | D05 | Ban bocor | SEBAGIAN | Ban bocor saat benturan >45 km/j: tekanan turun, grip separuh, diganti lewat servis ban; belum ada ban serep/visual |
-| D06 | Kebocoran fluida | SEBAGIAN | Bocor bahan bakar saat benturan >60 km/j: bahan bakar menetes, diperbaiki lewat servis kebocoran; oli/coolant belum |
+| D06 | Kebocoran fluida | SELESAI | Benturan memicu bocor bahan bakar/oli/coolant; oli habis, coolant memanas, satu perbaikan kebocoran (tes) |
 | D07 | Korsleting | SEBAGIAN | Benturan >40 km/j mematikan mesin dan listrik; perbaikan Rp 800; wiring belum |
 | D08 | Kebakaran | SEBAGIAN | Benturan >80 km/j atau overheat berat menyalakan api 8 detik; mesin mati; perbaikan mesin |
 | D09 | Overheat | SELESAI | Suhu, derate, kerusakan mesin bertahap, api, dan mesin jebol |
 | D10 | Mesin jebol | SEBAGIAN | Overheat menaikkan kerusakan sampai mesin jebol; tidak bisa distarter; rebuild Rp 5.000 |
-| D11 | Karat dan part aus | SEBAGIAN | Oli, kampas rem, dan ban aus dari jarak/rem; karat panel belum |
-| D12 | Diagnosa, perbaikan, jadwal servis | SEBAGIAN | Panel servis: diagnosa kondisi, biaya, perbaikan, interval oli 500 km; jadwal kalender belum |
+| D11 | Karat dan part aus | SELESAI | Oli/rem/ban/mesin aus, karat panel dari cuaca dan jarak, cat menggelap, servis karat (tes) |
+| D12 | Diagnosa, perbaikan, jadwal servis | SELESAI | Jadwal servis terdekat dari oli/rem/ban/mesin/fatigue/karat, sisa km dan perkiraan hari (tes) |
 | D13 | Tutorial | SELESAI | Tutorial 4 langkah otomatis saat pertama mengemudi; bisa dilewati dan status tersimpan |
 | D14 | Peringatan sebelum menyalakan mesin + penjelasan dan saran | SELESAI | Peringatan sebelum start (tekan Mesin/I): oli, overheat, aki, sambungan, klep, bahan bakar; ada penjelasan dan saran; kerusakan fatal tidak bisa dipaksa |
 | D15 | Undo | SELESAI | Undo rakit dan undo mengemudi (Z/Undo) mengembalikan posisi 3 detik terakhir; kerusakan tidak dibatalkan |
@@ -351,8 +351,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | H03 | Tahap 3: editor mesin, simulasi, dyno, 3 tes wajib | SELESAI | 294 tes |
 | H04 | Tahap 4: editor rangka dan bodi, pusat massa, suspensi, test drive | SEBAGIAN | rangka/bodi data, CoM, suspensi, test drive; editor bentuk bebas belum |
 | H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SEBAGIAN | Drivetrain/kopling/ban/bahan bakar/listrik dasar ada; fluida/rem angin/pelek belum |
-| H06 | Tahap 6: merakit manual, baut, las | BELUM | Belum ada |
-| H07 | Tahap 7: kerusakan dan servis | BELUM | Belum ada |
+| H06 | Tahap 6: merakit manual, baut, las | SELESAI | Mode rakit manual, sambungan baut/las/clamp, validasi jarak dan konektivitas (tes) |
+| H07 | Tahap 7: kerusakan dan servis | SELESAI | Penyok/retak/patah/kaca/ban bocor/kebocaran/korsleting/api plus panel servis lengkap (tes) |
 | H08 | Tahap 8: motor, truk, bus, van, campervan, interior | SEBAGIAN | Interior dan campervan berfungsi; tampilan khusus truk/bus/van belum |
 | H09 | Tahap 9: EV dan hybrid | SELESAI | EV dan hybrid: paket baterai, BMS, inverter, pengisian, regen, motor bantu (tes) |
 | H10 | Tahap 10: map, cuaca, karier, legalitas, livery, tutorial, blueprint | SEBAGIAN | Blueprint simpan/muat ada |
@@ -362,11 +362,11 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1197 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1238 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |
-| Q05 | Tes ekstrem: part tidak tersambung | BELUM | Belum ada |
+| Q05 | Tes ekstrem: part tidak tersambung | SELESAI | Graf konektivitas mendeteksi grup terpisah dan bagian yang belum tersambung (tes) |
 | Q06 | Tes ekstrem: ribuan part | SELESAI | tes 4000 part |
 | Q07 | Jalankan game, screenshot, periksa tampilan dan ukuran tombol | SEBAGIAN | Screenshot ada; ukuran tombol belum diukur otomatis |
 | Q08 | Ukur FPS, memori, waktu muat | SEBAGIAN | Headless saja; FPS HP belum |
