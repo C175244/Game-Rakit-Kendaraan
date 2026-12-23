@@ -83,6 +83,14 @@ kecil membuat lampu redup atau wiper berhenti; kabel panas dan relay mati
 muncul sebagai peringatan di HUD. Pilihan cat 6 warna ikut tersimpan di
 blueprint.
 
+## Cuaca dan peta
+
+Pengaturan menyediakan lima cuaca: cerah, hujan, salju, kabut, dan gurun.
+Hujan/salju menurunkan grip dan menaikkan pendinginan; gurun panas menurunkan
+pendinginan. Ketinggian menurunkan densitas udara dan tenaga mesin. HUD
+menampilkan cuaca, suhu lingkungan, dan ketinggian. Peta uji bisa dipilih antara
+arena, kota, dan sirkuit.
+
 ## Sambungan dan drivetrain
 
 Tombol Sambung menghubungkan dua part terpilih dengan baut, las, atau jepit;

@@ -370,3 +370,9 @@ Keputusan: sambungan antar part berupa daftar id, jenis, kualitas, dan kekuatan.
 Alasan: part rakitan belum memakai RigidBody terpisah, jadi joint fisika akan
 menambah kompleksitas tanpa manfaat. Batas: sambungan belum patah saat benturan
 dan belum menggambar garis sambungan di viewport.
+
+## 50. Cuaca memakai faktor global, bukan simulasi per titik
+Keputusan: cuaca mengubah ambient, grip, cooling, dan densitas udara secara
+global untuk seluruh arena. Alasan: satu arena hanya punya satu kondisi dan
+model sederhana ini teruji tanpa grid cuaca. Batas: belum ada genangan lokal,
+angin, hujan yang mengubah suhu ban per roda, atau salju yang menumpuk.

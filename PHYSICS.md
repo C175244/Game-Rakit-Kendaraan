@@ -371,3 +371,15 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Jarak maksimum 2 m pada bidang X/Z; sambungan duplikat dan part hilang
   ditolak. Normalize membuang sambungan yatim dan duplikat.
 - Sambungan disimpan di blueprint dan dihitung kekuatannya di mobil.
+
+## 23. Cuaca, suhu, ketinggian, dan permukaan
+- Profil: cerah (25 C, grip 1,0), hujan (17 C, grip 0,72), salju (-6 C,
+  grip 0,42), kabut (9 C, grip 0,86), gurun (43 C, grip 0,88).
+- Suhu lingkungan masuk ke ThermalModel dan kabin. Hujan/salju menaikkan
+  kapasitas radiator; gurun menurunkannya.
+- Densitas udara memakai rasio tekanan exp(-tinggi/8500) dan rasio suhu
+  ideal; faktor 0,55-1,08 dikalikan ke torsi mesin.
+- Grip ban dikalikan langsung ke `wheel_friction_slip`; perubahan cuaca
+  menskalakan nilai lama agar tidak menumpuk.
+- Fog dan warna langit/tanah mengikuti profil. Pemilihan peta dan cuaca ada
+  di Pengaturan.

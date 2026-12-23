@@ -9,6 +9,8 @@ var _sim_depth: OptionButton
 var _scale: HSlider
 var _auto_clutch: CheckButton
 var _vehicle: OptionButton
+var _weather: OptionButton
+var _map: OptionButton
 
 
 func _ready() -> void:
@@ -85,6 +87,30 @@ func _ready() -> void:
         GameState.selected_vehicle = String(_vehicle.get_item_metadata(index))
         GameState.save_game())
     _row(box, GameState.t("vehicle"), _vehicle)
+
+    _weather = OptionButton.new()
+    var weather_ids := WeatherSystem.PROFILES.keys()
+    for i in weather_ids.size():
+        _weather.add_item(WeatherSystem.name(String(weather_ids[i])))
+        _weather.set_item_metadata(i, weather_ids[i])
+        if String(weather_ids[i]) == String(GameState.settings.get("drive_weather", "clear")):
+            _weather.select(i)
+    _weather.item_selected.connect(func(index: int):
+        GameState.settings["drive_weather"] = String(_weather.get_item_metadata(index))
+        GameState.save_game())
+    _row(box, GameState.t("weather"), _weather)
+
+    _map = OptionButton.new()
+    var map_ids := ["arena", "kota", "sirkuit"]
+    for i in map_ids.size():
+        _map.add_item(map_ids[i].capitalize())
+        _map.set_item_metadata(i, map_ids[i])
+        if map_ids[i] == String(GameState.settings.get("drive_map", "arena")):
+            _map.select(i)
+    _map.item_selected.connect(func(index: int):
+        GameState.settings["drive_map"] = String(_map.get_item_metadata(index))
+        GameState.save_game())
+    _row(box, GameState.t("map"), _map)
 
     _auto_clutch = CheckButton.new()
     _auto_clutch.button_pressed = bool(GameState.settings.get("auto_clutch", true))

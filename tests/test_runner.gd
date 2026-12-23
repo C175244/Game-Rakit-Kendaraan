@@ -43,6 +43,7 @@ func _ready() -> void:
     _test_freeform_shapes()
     _test_differential_multi_axle_suspension()
     _test_connections()
+    _test_weather()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1839,6 +1840,50 @@ func _test_connections() -> void:
     check(int(car.state().get("connections", 0)) == 1, "HUD state reports joints")
     car.free()
     GameState.blueprint = {}
+
+
+func _test_weather() -> void:
+    print("-- weather, temperature, altitude, and surface")
+    var clear := WeatherSystem.profile("clear")
+    var rain := WeatherSystem.profile("rain")
+    var snow := WeatherSystem.profile("snow")
+    var desert := WeatherSystem.profile("desert")
+    check(String(WeatherSystem.normalize("nope")) == "clear",
+        "unknown weather falls back to clear")
+    check(float(rain["grip"]) < float(clear["grip"]), "rain reduces tire grip")
+    check(float(snow["grip"]) < float(rain["grip"]), "snow is slicker than rain")
+    check(float(desert["ambient_c"]) > 35.0, "desert has high ambient temperature")
+    check(float(snow["air_factor"]) < float(clear["air_factor"]),
+        "altitude and cold air reduce density")
+    check(float(snow["cooling"]) > float(clear["cooling"]),
+        "cold weather improves cooling")
+    check(float(desert["cooling"]) < float(clear["cooling"]),
+        "desert heat reduces cooling")
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    get_tree().root.add_child(car)
+    car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    var dry_grip := car.wheel_nodes[0].wheel_friction_slip
+    car.apply_weather("snow")
+    check(car.weather_id == "snow", "car accepts the selected weather")
+    check(car.wheel_nodes[0].wheel_friction_slip < dry_grip * 0.6,
+        "snow lowers wheel friction on the car")
+    check(car.ambient_c < 0.0, "snow lowers ambient temperature")
+    check_near(float(car.state().get("air_factor", 1.0)), float(snow["air_factor"]),
+        0.001, "car state reports the altitude air factor")
+    check(car.thermal.ambient_c == car.ambient_c, "thermal model receives weather temperature")
+    check(car.thermal.radiator_ua > car._radiator_base_ua,
+        "snow raises radiator capacity")
+    car.free()
+
+    var arena := Arena.new()
+    arena.weather = "rain"
+    get_tree().root.add_child(arena)
+    check(arena.car.weather_id == "rain", "arena applies weather to the spawned car")
+    check(arena.car.ambient_c < 20.0, "arena car gets rain temperature")
+    arena.free()
 
 
 func _test_help() -> void:

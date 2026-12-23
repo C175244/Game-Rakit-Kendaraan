@@ -23,11 +23,11 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
-| W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
+| W. Dunia, mode, pengujian | 16 | 4 | 4 | 8 |
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **177** | **39** | **24** |
+| **Total** | **240** | **178** | **39** | **23** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -333,7 +333,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | W06 | Map hutan salju | BELUM | Belum ada |
 | W07 | Map pegunungan | BELUM | Belum ada |
 | W08 | Map bebatuan dan lumpur | BELUM | Belum ada |
-| W09 | Cuaca, suhu, ketinggian, permukaan memengaruhi mesin/ban/pendinginan | BELUM | Belum ada |
+| W09 | Cuaca, suhu, ketinggian, permukaan memengaruhi mesin/ban/pendinginan | SELESAI | 5 profil cuaca; suhu memengaruhi pendingin/kabin, ketinggian menurunkan densitas udara dan torsi, hujan/salju menurunkan grip; HUD menampilkan cuaca/suhu/tinggi (tes) |
 | W10 | Alat uji: dyno | SELESAI | Lab Mesin |
 | W11 | Alat uji: wind tunnel | BELUM | Belum ada |
 | W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SEBAGIAN | Jarak pengereman dihitung; tanjakan/beban/grafik belum |
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1061 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1076 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

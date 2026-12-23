@@ -32,6 +32,12 @@ var wipers_on := false
 var horn_on := false
 var auto_gearbox := true
 var ambient_c := 25.0
+var weather_id := "clear"
+var weather_grip := 1.0
+var weather_cooling := 1.0
+var altitude_m := 150.0
+var air_factor := 1.0
+var _radiator_base_ua := 620.0
 var fuel: FuelSystem
 var electrical: ElectricalSystem
 var air_brakes: AirBrakeSystem
@@ -171,6 +177,7 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     engine = EngineModel.new(engine_data)
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
+    _radiator_base_ua = thermal.radiator_ua
     blueprint = p_blueprint.duplicate(true) if not p_blueprint.is_empty() else GameState.blueprint.duplicate(true)
     differential = DifferentialSystem.normalize(blueprint.get("differential", {}))
     var finish := LiverySystem.normalize(blueprint)
@@ -229,6 +236,26 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     can_sleep = false
     engine_rpm = engine.idle_rpm()
     _last_pos = global_position
+
+
+func apply_weather(id: String) -> void:
+    var data := WeatherSystem.profile(id)
+    var old_grip := weather_grip
+    weather_id = String(data["id"])
+    ambient_c = float(data["ambient_c"])
+    weather_grip = float(data["grip"])
+    weather_cooling = float(data["cooling"])
+    altitude_m = float(data["altitude_m"])
+    air_factor = float(data["air_factor"])
+    var scale := weather_grip / maxf(old_grip, 0.01)
+    for wheel in wheel_nodes:
+        wheel.wheel_friction_slip *= scale
+    if thermal != null:
+        thermal.ambient_c = ambient_c
+        thermal.radiator_ua = _radiator_base_ua * weather_cooling
+    if ev != null:
+        ev.ambient_c = ambient_c
+    cabin_c = ambient_c
 
 
 func _fuel_capacity() -> float:
@@ -1177,6 +1204,8 @@ func _update_engine(dt: float) -> void:
         * _engine_force_scale * fluid_power * ev_factor
     if ev.hybrid and not engine.is_electric():
         torque += ev.assist_torque_nm(engine_rpm, throttle * derate) * _engine_force_scale
+    if not engine.is_electric():
+        torque *= air_factor
     if throttle < 0.03 and drivetrain.gear != 0:
         torque = -minf(60.0, engine_rpm * 0.012)
     if fuel != null and fuel.fuel_l <= 0.0:
@@ -1445,6 +1474,10 @@ func state() -> Dictionary:
         "engine_name": String(engine.spec.get("name", "")) if engine != null else "",
         "power_kw": engine.brake_power_kw(engine_rpm, throttle) if engine != null else 0.0,
         "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
+        "weather": weather_id,
+        "ambient_c": ambient_c,
+        "altitude_m": altitude_m,
+        "air_factor": air_factor,
         "lights": lights_on,
         "differential_type": String(differential.get("type", "open")),
         "suspension_type": suspension_type,

@@ -9,6 +9,7 @@ var camera_rig: CameraRig
 var map_name := "arena"
 var spawn_transform := Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 0.0))
 var weather := "clear"
+var weather_profile: Dictionary = WeatherSystem.profile("clear")
 var ambient_c := 25.0
 var blueprint: Dictionary = {}
 var mission_job: Dictionary = {}
@@ -74,12 +75,14 @@ func fail_mission() -> void:
 
 
 func _build_environment() -> void:
+    weather_profile = WeatherSystem.profile(weather)
+    ambient_c = float(weather_profile.get("ambient_c", 25.0))
     var world_env := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
     var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.28, 0.45, 0.68)
+    sky_mat.sky_top_color = Color(String(weather_profile.get("sky_top", "#476f9f")))
     sky_mat.sky_horizon_color = Color(0.72, 0.78, 0.84)
     sky_mat.ground_horizon_color = Color(0.45, 0.42, 0.38)
     sky.sky_material = sky_mat
@@ -88,13 +91,13 @@ func _build_environment() -> void:
     env.ambient_light_energy = 0.85
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.fog_enabled = true
-    env.fog_density = 0.0015
+    env.fog_density = float(weather_profile.get("fog", 0.0015))
     world_env.environment = env
     add_child(world_env)
 
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48.0, -35.0, 0.0)
-    sun.light_energy = 1.15
+    sun.light_energy = float(weather_profile.get("sun_energy", 1.15))
     sun.shadow_enabled = true
     add_child(sun)
 
@@ -120,7 +123,8 @@ func _build_ground() -> void:
         "sirkuit": Color(0.14, 0.15, 0.16),
         "kota": Color(0.24, 0.24, 0.26),
     }
-    mat.albedo_color = colors.get(map_name, colors["arena"])
+    var ground := Color(String(weather_profile.get("ground", "#3f4640")))
+    mat.albedo_color = colors.get(map_name, colors["arena"]).lerp(ground, 0.55)
     mat.roughness = 0.95
     mesh_instance.material_override = mat
     body.add_child(mesh_instance)
@@ -218,6 +222,7 @@ func _spawn_car() -> void:
     car = Car.new()
     add_child(car)
     car.global_transform = spawn_transform
+    car.apply_weather(weather)
     var vehicle_id := GameState.selected_vehicle
     var vehicle: Dictionary = PartDB.vehicle(vehicle_id)
     if vehicle.is_empty():

@@ -21,6 +21,11 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_help.png")
     help.queue_free()
+    var settings := SettingsPanel.new()
+    get_tree().root.add_child(settings)
+    await _settle()
+    _save("res://build/shot_settings.png")
+    settings.queue_free()
     var warning := StartWarningPanel.new()
     warning.pause_game = false
     warning.risks = [
@@ -277,6 +282,24 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_map_kota.png")
     city.queue_free()
+    await get_tree().process_frame
+    var snow := Arena.new()
+    snow.map_name = "kota"
+    snow.weather = "snow"
+    get_tree().root.add_child(snow)
+    await _settle()
+    snow.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    snow.camera_rig.mode = 2
+    snow.camera_rig.drone_yaw = 0.5
+    snow.camera_rig.drone_pitch = 0.5
+    snow.camera_rig.drone_distance = 30.0
+    var snow_hud := Hud.new()
+    snow_hud.setup(snow.car, snow)
+    get_tree().root.add_child(snow_hud)
+    await _settle()
+    _save("res://build/shot_weather.png")
+    snow.queue_free()
+    snow_hud.queue_free()
     GameState.selected_vehicle = "sedan_template"
     get_tree().quit()
 

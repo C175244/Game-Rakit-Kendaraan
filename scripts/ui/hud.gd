@@ -9,6 +9,7 @@ var _speed: Label
 var _rpm: Label
 var _gear: Label
 var _lights: Label
+var _climate: Label
 var _temp: Label
 var _fuel: Label
 var _tires: Label
@@ -61,6 +62,8 @@ func _ready() -> void:
     _gear = _label(box, "Gigi N", 17)
     _lights = _label(box, "", 14)
     _lights.add_theme_color_override("font_color", Color(1.0, 0.78, 0.35))
+    _climate = _label(box, "", 14)
+    _climate.add_theme_color_override("font_color", Color(0.72, 0.84, 0.96))
     _temp = _label(box, "Suhu 25 C", 17)
     _fuel = _label(box, "", 15)
     _tires = _label(box, "", 15)
@@ -147,6 +150,9 @@ func _process(_dt: float) -> void:
     elif bool(_state.get("signal_right", false)):
         light_tags.append(GameState.t("signal_right"))
     _lights.text = " | ".join(light_tags)
+    _climate.text = "%s | %.0f C | %.0f m" % [
+        WeatherSystem.name(String(_state.get("weather", "clear"))),
+        float(_state.get("ambient_c", 25.0)), float(_state.get("altitude_m", 0.0))]
     _temp.text = "%s %.0f C" % [GameState.t("temp"), _state.get("coolant_c", 25.0)]
     _power.text = "%s %.0f kW  %s %.0f Nm" % [
         GameState.t("power"), _state.get("power_kw", 0.0),

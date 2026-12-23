@@ -15,6 +15,8 @@ var settings := {
     "button_positions": {},
     "auto_clutch": true,
     "camera_mode": 2,
+    "drive_map": "arena",
+    "drive_weather": "clear",
     "tutorial_done": false,
 }
 var progress := {
@@ -399,6 +401,8 @@ const STRINGS := {
         "shape_curve": "Lengkung",
         "shape_segments": "Segmen lengkung",
         "differential": "Diferensial",
+        "weather": "Cuaca",
+        "map": "Peta uji",
         "differential_help": "Terbuka: mudah spin. LSD: kompromi. Terkunci: traksi maksimal, belok berat.",
         "signal_left": "Sein kiri",
         "signal_right": "Sein kanan",
@@ -729,6 +733,8 @@ const STRINGS := {
         "shape_curve": "Curve",
         "shape_segments": "Curve segments",
         "differential": "Differential",
+        "weather": "Weather",
+        "map": "Test map",
         "differential_help": "Open: easy wheelspin. LSD: balanced. Locked: maximum traction, heavy steering.",
         "signal_left": "Left signal",
         "signal_right": "Right signal",

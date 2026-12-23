@@ -56,7 +56,8 @@ func show_drive(p_blueprint: Dictionary = {}) -> void:
     _clear()
     arena = Arena.new()
     var active_job := CareerSystem.active_job(GameState.progress)
-    arena.map_name = String(active_job.get("map", "arena"))
+    arena.map_name = String(active_job.get("map", GameState.settings.get("drive_map", "arena")))
+    arena.weather = String(GameState.settings.get("drive_weather", "clear"))
     arena.blueprint = p_blueprint.duplicate(true)
     add_child(arena)
     current_screen = arena
