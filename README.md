@@ -83,6 +83,15 @@ kecil membuat lampu redup atau wiper berhenti; kabel panas dan relay mati
 muncul sebagai peringatan di HUD. Pilihan cat 6 warna ikut tersimpan di
 blueprint.
 
+## Sambungan dan drivetrain
+
+Tombol Sambung menghubungkan dua part terpilih dengan baut, las, atau jepit;
+jarak maksimum 2 m, duplikat ditolak, dan kekuatan sambungan disimpan di
+blueprint. Diferensial bisa terbuka, LSD, atau terkunci: terkunci memberi traksi
+terbaik saat roda berbeda putaran, tetapi mengurangi grip belok. Bus 6 roda
+membangun tiga sumbu dengan empat roda belakang digerakkan. Pilihan suspensi:
+MacPherson, double wishbone, offroad long travel, daun rigid axle, dan air.
+
 ## Kontrol
 
 | Tombol | Fungsi |

@@ -354,3 +354,20 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
   energi ke 1,8. Lampu rem tetap aman walau sakelar lampu mati.
 - Sein kiri/kanan dan hazard memakai OmniLight3D amber dengan blink 0,45 detik.
 - Lampu mundur menyala putih saat gigi -1. Semua lampu punya mesh emissive.
+
+## 21. Diferensial dan banyak sumbu
+- Tipe terbuka, LSD, dan terkunci dipilih di Rakit dan disimpan di blueprint.
+- Bila putaran roda digerakkan berbeda, efisiensi traksi terbuka turun paling
+  banyak, LSD setengahnya, terkunci tetap 1,0. Terkunci mendapat bonus traksi
+  1,08 tetapi faktor belok 0,90.
+- Jumlah roda 4/6/8 membentuk 2/3/4 sumbu. Sumbu tambahan berada di belakang
+  dengan jarak `rear_axle_spacing_m` atau 45% wheelbase. Hanya sumbu depan
+  menyetir; semua roda belakang digerakkan pada RWD.
+- Motor 2 roda tetap dilaporkan sebagai 2 sumbu.
+
+## 22. Sambungan pipa, profil, dan plat
+- Sambungan punya dua id part, jenis (baut 4.200 Nm, las 9.000 Nm, jepit
+  1.800 Nm), kualitas 0,1-1,0, dan kekuatan hasil kualitas.
+- Jarak maksimum 2 m pada bidang X/Z; sambungan duplikat dan part hilang
+  ditolak. Normalize membuang sambungan yatim dan duplikat.
+- Sambungan disimpan di blueprint dan dihitung kekuatannya di mobil.

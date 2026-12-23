@@ -357,3 +357,16 @@ Keputusan: lampu belakang dan sein dibuat dari OmniLight3D kecil plus mesh
 emissive, bukan sistem lampu berbayang penuh. Alasan: terlihat di siang/malam,
 murah, dan mudah diuji lewat energi lampu. Batas: belum ada lensa, animasi
 reflektor, atau lampu sein per sisi yang mengikuti roda.
+
+## 48. Diferensial dimodelkan sebagai efisiensi traksi
+Keputusan: tipe diferensial mengubah efisiensi traksi berdasarkan selisih
+putaran roda, ditambah bonus traksi dan penalti belok. Alasan: Godot
+VehicleWheel3D tidak memberi torsi per roda dengan model spider gear penuh;
+efisiensi membuat perbedaan terbuka/LSD/terkunci terasa dan teruji. Batas:
+belum ada distribusi torsi per roda atau suhu oli diferensial.
+
+## 49. Sambungan part disimpan sebagai graf, bukan joint fisika
+Keputusan: sambungan antar part berupa daftar id, jenis, kualitas, dan kekuatan.
+Alasan: part rakitan belum memakai RigidBody terpisah, jadi joint fisika akan
+menambah kompleksitas tanpa manfaat. Batas: sambungan belum patah saat benturan
+dan belum menggambar garis sambungan di viewport.

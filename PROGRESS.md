@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-173 SELESAI, 43 SEBAGIAN, 24 BELUM.
+177 SELESAI, 39 SEBAGIAN, 24 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -25,7 +25,9 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   angkat klep, panjang intake, batas putaran, pegas klep, gaya pegas, dan
   radiator. Grafik tenaga/torsi, peringatan valve float, tabrakan klep-piston,
   detonasi, dan overheat muncul langsung.
-- Rakit: 20 jenis part dari data (rangka ladder/tubular/monokok/motor/bus/truk,
+- Rakit: diferensial terbuka/LSD/terkunci, lima jenis suspensi, geometri bus
+  6 roda/3 sumbu, serta sambungan baut/las/jepit antar pipa, profil, dan plat.
+  20 jenis part dari data (rangka ladder/tubular/monokok/motor/bus/truk,
   panel, pipa, kaca, jok, tangki, roll cage, bemper, spion, roof rack, dan lain
   lain). Pilih material (baja, chromoly, aluminium, carbon, fiberglass, plastik,
   busa, kaca, kayu), profil (pipa bulat/kotak, plat, cangkang, balok), panjang,
@@ -80,7 +82,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1024 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1061 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -269,11 +271,11 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1024 lulus.
+- Tes: 1061 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: 100 dari 104 selesai; 4 item SEBAGIAN (S11, S49, S53, S54). Lanjut map, cuaca, legalitas, dan item D yang masih SEBAGIAN.
+1. Bagian S selesai 104/104. Lanjut map, cuaca, legalitas, dan item D yang masih SEBAGIAN.
 2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.

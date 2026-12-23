@@ -22,6 +22,11 @@ var toe_deg := 0.05
 var caster_deg := 3.0
 var scrub_radius_m := 0.03
 var ackermann_pct := 0.60
+var differential_id := "open"
+var _diff_option: OptionButton
+var connections: Array = []
+var _connect_start := ""
+var _connection_label: Label
 var _shape_working: Dictionary = {}
 var _shape_mode: OptionButton
 var _shape_vertex: OptionButton
@@ -356,6 +361,9 @@ func _build_ui() -> void:
     _props.add_child(_part_list_label)
     _mass_label = _label("")
     _props.add_child(_mass_label)
+    _connection_label = _label("")
+    _connection_label.add_theme_font_size_override("font_size", 14)
+    _props.add_child(_connection_label)
     _cost_label = _label("")
     _props.add_child(_cost_label)
     _strength_label = _label("")
@@ -462,6 +470,19 @@ func _build_ui() -> void:
     ackermann_slider.value_changed.connect(func(value: float): ackermann_pct = value; _refresh())
     _susp_info = _label("")
     _props.add_child(_susp_info)
+    var diff_title := Label.new()
+    diff_title.text = GameState.t("differential")
+    diff_title.add_theme_font_size_override("font_size", 18)
+    _props.add_child(diff_title)
+    _diff_option = OptionButton.new()
+    for kind in DifferentialSystem.TYPES:
+        _diff_option.add_item(DifferentialSystem.name(kind))
+        _diff_option.set_item_metadata(_diff_option.item_count - 1, kind)
+    _diff_option.item_selected.connect(_on_differential_selected)
+    _props.add_child(_diff_option)
+    var diff_help := _label(GameState.t("differential_help"))
+    diff_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    _props.add_child(diff_help)
 
     _props.add_child(HSeparator.new())
     var shape_title := Label.new()
@@ -672,6 +693,7 @@ func _build_ui() -> void:
     _action_button(actions, GameState.t("measure"), _toggle_measure)
     _action_button(actions, GameState.t("fabrication"), _open_fabrication)
     _action_button(actions, GameState.t("snap"), _toggle_snap)
+    _action_button(actions, GameState.t("connect"), _start_connection)
     _action_button(actions, GameState.t("save"), _save)
     _action_button(actions, GameState.t("tighten_all"), _tighten_all)
     _test_button = _action_button(actions,
@@ -778,12 +800,15 @@ func _load_existing() -> void:
         caster_deg = float(susp.get("caster_deg", caster_deg))
         scrub_radius_m = float(susp.get("scrub_radius_m", scrub_radius_m))
         ackermann_pct = float(susp.get("ackermann_pct", ackermann_pct))
+    if data.has("differential"):
+        differential_id = String(data["differential"].get("type", differential_id))
     if data.has("wheels"):
         rim_inch = float(data.get("wheels", {}).get("rim_inch", 0.0))
     if data.has("parts"):
         for raw in data["parts"]:
             var part := _migrate_part(raw)
             _add_part_node(part)
+    connections = ConnectionSystem.normalize(Array(data.get("connections", [])), parts)
     _sync_controls()
 
 
@@ -814,6 +839,7 @@ func _migrate_part(raw: Variant) -> Dictionary:
         "pos": part.get("pos", [0.0, 0.0, 0.0]),
         "rot_y": float(part.get("rot_y", 0.0)),
         "fabrication": part.get("fabrication", {}),
+        "shape": part.get("shape", {}),
     }
 
 
@@ -1378,6 +1404,20 @@ func _sync_shape_visibility() -> void:
     _shape_vertex_box.visible = String(_shape_working.get("mode", "vertex")) == "vertex"
 
 
+func _sync_differential_ui() -> void:
+    if _diff_option == null:
+        return
+    for i in _diff_option.item_count:
+        if String(_diff_option.get_item_metadata(i)) == differential_id:
+            _diff_option.select(i)
+            return
+
+
+func _on_differential_selected(index: int) -> void:
+    differential_id = String(_diff_option.get_item_metadata(index))
+    _refresh()
+
+
 func _sync_shape_ui(part: Dictionary) -> void:
     var is_custom := String(part.get("type", "")) == "custom_shape" and part.has("shape")
     if _shape_mode == null:
@@ -1617,6 +1657,8 @@ func _refresh() -> void:
         GameState.t("chassis"), String(preset.get("name", chassis_id)),
         float(preset.get("base_mass_kg", 0.0)), float(preset.get("strength_nm", 0.0))]
     _mass_label.text = "%s: %.1f kg" % [GameState.t("total_mass"), total]
+    if _connection_label != null:
+        _connection_label.text = ConnectionSystem.summary(connections)
     var cost_text := "%s: Rp %d" % [GameState.t("build_cost"), purchase_cost()]
     if economy_mode:
         cost_text += " | %s: Rp %d" % [GameState.t("money"), int(GameState.progress.get("money", 0))]
@@ -1637,6 +1679,7 @@ func _refresh() -> void:
     _sync_ev_ui()
     _sync_interior_ui()
     _sync_livery_ui()
+    _sync_differential_ui()
 
 
 func _update_com_line() -> void:
@@ -2042,8 +2085,45 @@ func _delete_selected() -> void:
     if node != null:
         node.queue_free()
     parts.remove_at(_selected)
+    connections = ConnectionSystem.normalize(connections, parts)
     _selected = -1
     _refresh()
+
+
+func _start_connection() -> void:
+    var part := _selected_part()
+    if part.is_empty():
+        _info.text = GameState.t("no_part_selected")
+        return
+    var part_id := String(part.get("id", ""))
+    if _connect_start.is_empty():
+        _connect_start = part_id
+        _info.text = "%s: %s" % [GameState.t("connect"), GameState.t("connect_second")]
+        return
+    var outcome := connect_parts(_connect_start, part_id)
+    _connect_start = ""
+    if bool(outcome.get("ok", false)):
+        _info.text = "%s: %s" % [GameState.t("connect"), ConnectionSystem.summary(connections)]
+    else:
+        _info.text = "%s: %s" % [GameState.t("connect"), String(outcome.get("error", ""))]
+    _refresh()
+
+
+func connect_parts(a: String, b: String, kind: String = "bolt") -> Dictionary:
+    var outcome := ConnectionSystem.link(connections, parts, a, b, kind)
+    if bool(outcome.get("ok", false)):
+        connections = Array(outcome["connections"])
+        _refresh()
+    return outcome
+
+
+func remove_connections_for(part_id: String) -> void:
+    var kept: Array = []
+    for connection in connections:
+        if String(connection.get("a", "")) != part_id \
+                and String(connection.get("b", "")) != part_id:
+            kept.append(connection)
+    connections = kept
 
 
 func _push_undo() -> void:
@@ -2136,6 +2216,7 @@ func blueprint() -> Dictionary:
             "scrub_radius_m": scrub_radius_m,
             "ackermann_pct": ackermann_pct,
         },
+        "differential": {"type": differential_id, "bias": 0.35},
         "wheels": {"rim_inch": rim_inch} if rim_inch > 0.0 else {},
         "paint": paint_id,
         "livery": livery_id,
@@ -2144,6 +2225,7 @@ func blueprint() -> Dictionary:
         "fluids": {"circuits": FluidSystem.new(fluid_circuits).circuits},
         "ev": EVSystem.new(ev_config).config(),
         "parts": _snapshot(),
+        "connections": connections.duplicate(true),
     }
 
 

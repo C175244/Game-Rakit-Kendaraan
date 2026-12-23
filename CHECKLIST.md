@@ -19,7 +19,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | R. Riset dan lisensi | 5 | 2 | 2 | 1 |
 | T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
 | K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
-| S. Sistem yang bisa dikustom | 104 | 100 | 4 | 0 |
+| S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
@@ -27,7 +27,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **173** | **43** | **24** |
+| **Total** | **240** | **177** | **39** | **24** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -121,7 +121,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S11 | Sambung pipa, profil, dan plat | SEBAGIAN | Part plat/pipa bisa ditempel di grid |
+| S11 | Sambung pipa, profil, dan plat | SELESAI | Sambungan baut/las/jepit antar part pipa, profil, plat; jarak, duplikat, kekuatan, blueprint, dan mobil (tes) |
 | S12 | Editor bentuk bebas: vertex | SELESAI | 8 vertex bisa diedit X/Y/Z, mesh dan massa ikut berubah (tes) |
 | S13 | Editor bentuk bebas: ekstrusi | SELESAI | Profil diekstrusi dengan lebar, tinggi, kedalaman, taper; tersimpan dan tampil (tes) |
 | S14 | Editor bentuk bebas: lengkung | SELESAI | Lengkung dengan jumlah segmen, mesh ArrayMesh, tampil di rakit dan mobil (tes) |
@@ -169,17 +169,17 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S46 | Gearbox otomatis | SELESAI | auto_shift + tes |
 | S47 | Rasio tiap gigi | SELESAI | Data JSON + tes rasio |
 | S48 | Transfer case | SELESAI | Rasio low range di data + tombol 4L + tes |
-| S49 | Gardan/diferensial | SEBAGIAN | Rasio final ada; diferensial belum |
+| S49 | Gardan/diferensial | SELESAI | Tipe terbuka/LSD/terkunci, traksi saat beda putaran roda, bonus traksi, penalti belok, disimpan dan dipilih di Rakit |
 | S50 | Rantai | SELESAI | Motor pakai rantai, efisiensi 0,96 (tes) |
 | S51 | Belt | SELESAI | Skuter baru pakai belt, efisiensi 0,94 (tes) |
 | S52 | FWD/RWD/AWD/4WD | SELESAI | drive_layout memilih roda penggerak |
-| S53 | Banyak sumbu | SEBAGIAN | Data 6 roda truk ada; geometri belum diuji |
+| S53 | Banyak sumbu | SELESAI | Bus 6 roda membangun 3 sumbu, 4 roda belakang digerakkan, hanya 2 roda depan menyetir (tes) |
 
 ### S5. Kaki-kaki
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S54 | Jenis suspensi | SEBAGIAN | Hanya MacPherson generik |
+| S54 | Jenis suspensi | SELESAI | MacPherson, double wishbone, offroad long travel, daun rigid axle, dan air suspension dengan setelan berbeda (tes) |
 | S55 | Per/spring | SELESAI | slider per + tes pemetaan |
 | S56 | Damper | SELESAI | slider damper + tes |
 | S57 | Anti-roll bar | SELESAI | ARB menambah kekakuan pegas (tes) |
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1024 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1061 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

@@ -41,6 +41,8 @@ func _ready() -> void:
     _test_livery_stickers()
     _test_suspension_geometry()
     _test_freeform_shapes()
+    _test_differential_multi_axle_suspension()
+    _test_connections()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1695,6 +1697,146 @@ func _test_freeform_shapes() -> void:
     var custom_node = car._all_parts[0].get("node") if car._all_parts.size() > 0 else null
     check(custom_node != null and custom_node.mesh is ArrayMesh,
         "freeform part uses the generated mesh")
+    car.free()
+    GameState.blueprint = {}
+
+
+func _test_differential_multi_axle_suspension() -> void:
+    print("-- differential, multi-axle geometry, suspension types")
+    var open_cfg := DifferentialSystem.normalize({"type": "open", "bias": 2.0})
+    check(String(open_cfg["type"]) == "open", "open differential is normalized")
+    check_near(float(open_cfg["bias"]), 1.0, 0.001, "differential bias is clamped")
+    var open_eff := DifferentialSystem.traction_efficiency("open", [100.0, 300.0])
+    var lsd_eff := DifferentialSystem.traction_efficiency("lsd", [100.0, 300.0])
+    var locked_eff := DifferentialSystem.traction_efficiency("locked", [100.0, 300.0])
+    check(open_eff < lsd_eff and lsd_eff < locked_eff,
+        "locked differential keeps the most traction when wheel speeds differ")
+    check(DifferentialSystem.grip_factor("locked") > DifferentialSystem.grip_factor("open"),
+        "locked differential has a traction bonus")
+    check(DifferentialSystem.corner_factor("locked") < DifferentialSystem.corner_factor("open"),
+        "locked differential costs cornering grip")
+
+    GameState.blueprint = {}
+    var build := BuildMode.new()
+    get_tree().root.add_child(build)
+    build.differential_id = "locked"
+    var bp := build.blueprint()
+    check(String(bp.get("differential", {}).get("type", "")) == "locked",
+        "build mode saves the differential type")
+    build.free()
+
+    var bus := PartDB.vehicle("bus_template")
+    var bus_engine: Dictionary = PartDB.engines.get(String(bus.get("engine_id", "")), {})
+    var bus_car := Car.new()
+    get_tree().root.add_child(bus_car)
+    bus_car.setup(bus, bus_engine, {"version": 2, "parts": [], "differential": {"type": "open"},
+        "suspension": {"preset": "leaf_axle", "spring_rate_n_mm": 60.0,
+            "damper_ns_mm": 130.0, "ride_height_m": 0.24}})
+    check(bus_car.wheel_nodes.size() == 6, "six-wheel bus builds six wheels")
+    check(bus_car.axle_count == 3, "six-wheel bus has three axles")
+    check(bus_car.driven_wheels.size() == 4, "rear tandem axles are driven")
+    check(bus_car.steer_wheels.size() == 2, "only the front axle steers")
+    var axle_z: Array[float] = []
+    for wheel in bus_car.wheel_nodes:
+        axle_z.append(snappedf(wheel.position.z, 0.01))
+    axle_z.sort()
+    check(axle_z[0] < axle_z[2] and axle_z[2] < axle_z[4],
+        "six-wheel geometry has three distinct axle lines")
+    check(String(bus_car.state().get("suspension_type", "")) == "leaf_axle",
+        "car reports the leaf-axle suspension type")
+    check(int(bus_car.state().get("axle_count", 0)) == 3, "HUD state reports three axles")
+    var open_grip := bus_car.wheel_nodes[0].wheel_friction_slip
+    bus_car.free()
+
+    var locked_car := Car.new()
+    get_tree().root.add_child(locked_car)
+    locked_car.setup(bus, bus_engine, {"version": 2, "parts": [],
+        "differential": {"type": "locked"},
+        "suspension": {"preset": "leaf_axle"}})
+    check(String(locked_car.differential["type"]) == "locked",
+        "locked differential reaches the car")
+    check(locked_car.wheel_nodes[0].wheel_friction_slip < open_grip,
+        "locked differential reduces cornering grip")
+    check(String(locked_car.state().get("differential_type", "")) == "locked",
+        "HUD state reports the differential type")
+    locked_car.free()
+
+    var preset_ids := ["macpherson", "double_wishbone", "offroad_long_travel",
+        "leaf_axle", "air_ride"]
+    var springs: Array[float] = []
+    for preset_id in preset_ids:
+        var preset := PartDB.suspension_preset(preset_id)
+        check(not preset.is_empty(), "suspension preset %s exists" % preset_id)
+        springs.append(float(preset.get("spring_rate_n_mm", 0.0)))
+    check(springs.duplicate().size() == 5 and springs[0] != springs[1],
+        "suspension types have distinct spring rates")
+    var wishbone_car := Car.new()
+    get_tree().root.add_child(wishbone_car)
+    wishbone_car.setup(PartDB.vehicle("sedan_template"),
+        PartDB.engines.get(String(PartDB.vehicle("sedan_template").get("engine_id", "")), {}),
+        {"version": 2, "parts": [], "suspension": {"preset": "double_wishbone",
+            "spring_rate_n_mm": 48.0, "damper_ns_mm": 120.0, "ride_height_m": 0.2}})
+    check(String(wishbone_car.state().get("suspension_type", "")) == "double_wishbone",
+        "selected double-wishbone suspension reaches the car")
+    check(wishbone_car.suspension_geometry.get("config", {}).get("camber_deg", 0.0) == -1.0,
+        "double-wishbone camber reaches the geometry")
+    wishbone_car.free()
+    GameState.blueprint = {}
+
+
+func _test_connections() -> void:
+    print("-- pipe, profile, and plate connections")
+    var parts: Array = [
+        {"id": "pipe_1", "type": "pipe", "pos": [0.0, 0.0, 0.0]},
+        {"id": "plate_1", "type": "body_panel", "pos": [0.5, 0.0, 0.0]},
+        {"id": "plate_far", "type": "body_panel", "pos": [6.0, 0.0, 0.0]},
+    ]
+    var linked := ConnectionSystem.link([], parts, "pipe_1", "plate_1", "weld", 0.9)
+    check(bool(linked.get("ok", false)), "pipe and plate can be welded")
+    check(linked["connections"].size() == 1, "connection list gets one joint")
+    check_near(float(linked["connections"][0]["strength_nm"]), 8100.0, 0.001,
+        "weld strength follows quality")
+    check(not bool(ConnectionSystem.link(linked["connections"], parts,
+        "pipe_1", "plate_1").get("ok", true)), "duplicate connection is rejected")
+    check(not bool(ConnectionSystem.link([], parts, "pipe_1", "plate_far").get("ok", true)),
+        "parts far apart cannot be connected")
+    var normalized := ConnectionSystem.normalize([
+        {"a": "pipe_1", "b": "plate_1", "kind": "clamp"},
+        {"a": "pipe_1", "b": "missing", "kind": "weld"},
+    ], parts)
+    check(normalized.size() == 1 and String(normalized[0]["kind"]) == "clamp",
+        "normalize drops dangling connections")
+
+    var build := BuildMode.new()
+    get_tree().root.add_child(build)
+    build.parts = [
+        {"id": "pipe_1", "type": "pipe", "material": "steel_mild", "profile": "round",
+            "dims": [1.0, 0.1, 0.1], "pos": [0.0, 0.0, 0.0]},
+        {"id": "plate_1", "type": "body_panel", "material": "aluminium",
+            "profile": "plate", "dims": [0.5, 0.5, 0.01], "pos": [0.4, 0.0, 0.2]},
+    ]
+    check(bool(build.connect_parts("pipe_1", "plate_1", "bolt").get("ok", false)),
+        "build mode connects selected pipe and plate")
+    check(build.connections.size() == 1, "build mode stores the joint")
+    var bp := build.blueprint()
+    check(Array(bp.get("connections", [])).size() == 1, "blueprint saves the joint")
+    build.remove_connections_for("plate_1")
+    check(build.connections.is_empty(), "removing a part can clear its joints")
+    build.free()
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    get_tree().root.add_child(car)
+    car.setup(vehicle, engine_data, {"version": 2, "parts": [
+        {"id": "pipe_1", "type": "pipe", "material": "steel_mild", "profile": "round",
+            "dims": [1.0, 0.1, 0.1], "pos": [0.0, 0.0, 0.0]},
+        {"id": "plate_1", "type": "body_panel", "material": "aluminium",
+            "profile": "plate", "dims": [0.5, 0.5, 0.01], "pos": [0.4, 0.0, 0.2]},
+    ], "connections": [{"a": "pipe_1", "b": "plate_1", "kind": "weld", "quality": 0.9}]})
+    check(car.connections.size() == 1, "car receives the saved joint")
+    check(car.connection_strength_nm > 0.0, "car reports joint strength")
+    check(int(car.state().get("connections", 0)) == 1, "HUD state reports joints")
     car.free()
     GameState.blueprint = {}
 

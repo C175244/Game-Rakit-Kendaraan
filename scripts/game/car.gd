@@ -66,6 +66,11 @@ var livery_id := "none"
 var stickers: Array = []
 var decals: Array[Node3D] = []
 var suspension_geometry: Dictionary = {}
+var differential: Dictionary = DifferentialSystem.normalize({})
+var suspension_type := ""
+var axle_count := 2
+var connections: Array = []
+var connection_strength_nm := 0.0
 var fresh_water_l := 0.0
 var water_level := 1.0
 var cabin_c := 25.0
@@ -167,6 +172,7 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
     blueprint = p_blueprint.duplicate(true) if not p_blueprint.is_empty() else GameState.blueprint.duplicate(true)
+    differential = DifferentialSystem.normalize(blueprint.get("differential", {}))
     var finish := LiverySystem.normalize(blueprint)
     livery_id = String(finish["livery"])
     stickers = Array(finish["stickers"]).duplicate(true)
@@ -204,6 +210,10 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     _build_body()
     _build_decals()
     _build_blueprint_parts()
+    connections = ConnectionSystem.normalize(Array(blueprint.get("connections", [])),
+        Array(blueprint.get("parts", [])))
+    for connection in connections:
+        connection_strength_nm += float(connection.get("strength_nm", 0.0))
     if not blueprint.get("parts", []).is_empty() \
             and livery_id == "none" and stickers.is_empty():
         _body_mesh.visible = false
@@ -825,7 +835,8 @@ func _build_wheels(wheels: Dictionary) -> void:
         suspension.get("arb_n_m_deg", 0.0))))
     var rest_length := clampf(float(override.get("ride_height_m", travel)), 0.08, 0.5)
     var driven_type := String(wheels.get("driven", "rwd"))
-    var susp_preset := PartDB.suspension_preset(String(override.get("preset", "")))
+    suspension_type = String(override.get("preset", "macpherson"))
+    var susp_preset := PartDB.suspension_preset(suspension_type)
     suspension_geometry = SuspensionGeometry.analyze(
         SuspensionGeometry.config(blueprint, susp_preset))
 
@@ -837,13 +848,17 @@ func _build_wheels(wheels: Dictionary) -> void:
         positions.append(Vector3(track * 0.5, 0.0, z_front))
         positions.append(Vector3(-track * 0.5, 0.0, z_rear))
         positions.append(Vector3(track * 0.5, 0.0, z_rear))
-        if count == 6:
-            positions.append(Vector3(-track * 0.5, 0.0, z_rear + wheelbase * 0.45))
-            positions.append(Vector3(track * 0.5, 0.0, z_rear + wheelbase * 0.45))
+        var extra_axles := maxi(0, count / 2 - 2)
+        var axle_spacing := float(wheels.get("rear_axle_spacing_m", wheelbase * 0.45))
+        for axle in extra_axles:
+            var z_extra := z_rear + axle_spacing * float(axle + 1)
+            positions.append(Vector3(-track * 0.5, 0.0, z_extra))
+            positions.append(Vector3(track * 0.5, 0.0, z_extra))
     else:
         positions.append(Vector3(0.0, 0.0, -wheelbase * 0.5))
         positions.append(Vector3(0.0, 0.0, wheelbase * 0.5))
 
+    axle_count = 2 if count < 4 else maxi(1, positions.size() / 2)
     for i in positions.size():
         var wheel := VehicleWheel3D.new()
         wheel.position = positions[i]
@@ -851,7 +866,8 @@ func _build_wheels(wheels: Dictionary) -> void:
         _base_grip = float(wheels.get("grip", 1.0))
         wheel.wheel_friction_slip = _base_grip * 2.0 * VehiclePerf.tire_grip_factor(
             tire_pressure_kpa, tire_target_kpa) * _tire_factor() \
-            * float(suspension_geometry.get("grip", 1.0))
+            * float(suspension_geometry.get("grip", 1.0)) \
+            * DifferentialSystem.corner_factor(String(differential.get("type", "open")))
         wheel.suspension_stiffness = stiffness
         wheel.damping_compression = damping
         wheel.damping_relaxation = damping * 1.4
@@ -1176,7 +1192,14 @@ func _apply_wheel_forces() -> void:
         return
     var radius := wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.32
     var oil_factor := lerpf(1.0, 0.85, 1.0 - oil_life) * lerpf(1.0, 0.6, engine_damage)
-    var total_force := _wheel_torque * absf(drivetrain.total_ratio()) * drivetrain.efficiency / radius * oil_factor
+    var rpms: Array = []
+    for wheel in driven_wheels:
+        rpms.append(wheel.get_rpm())
+    var diff_eff := DifferentialSystem.traction_efficiency(
+        String(differential.get("type", "open")), rpms)
+    var diff_grip := DifferentialSystem.grip_factor(String(differential.get("type", "open")))
+    var total_force := _wheel_torque * absf(drivetrain.total_ratio()) \
+        * drivetrain.efficiency / radius * oil_factor * diff_eff * diff_grip
     var per_wheel := total_force / float(driven_wheels.size())
     for wheel in driven_wheels:
         # Godot drives +Z with a positive force; the vehicle model points -Z.
@@ -1423,6 +1446,11 @@ func state() -> Dictionary:
         "power_kw": engine.brake_power_kw(engine_rpm, throttle) if engine != null else 0.0,
         "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
         "lights": lights_on,
+        "differential_type": String(differential.get("type", "open")),
+        "suspension_type": suspension_type,
+        "axle_count": axle_count,
+        "connections": connections.size(),
+        "connection_strength_nm": connection_strength_nm,
         "signal_left": signal_left,
         "signal_right": signal_right,
         "hazards": hazards,
