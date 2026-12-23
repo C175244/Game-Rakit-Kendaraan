@@ -6,7 +6,8 @@
 - Kopling punya slip/keausan, tetapi belum ada panas kopling atau bau gosong.
 - Transfer case hanya dua posisi (high/low); belum ada 4WD/AWD split per roda.
 - Pompa bahan bakar, filter, selang, dan jalur bahan bakar belum dimodelkan.
-- Listrik (aki, alternator, starter, sekring, kabel) belum ada.
+- Listrik dasar ada (aki, alternator, starter, sekring), tetapi kabel, relay,
+  jatuh tegangan, dan panas kabel belum dimodelkan.
 - Rem angin dan pelek belum ada.
 
 ## Tahap 4

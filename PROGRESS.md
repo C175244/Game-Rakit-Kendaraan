@@ -5,8 +5,8 @@ Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
 ## Ringkasan
 
 Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 sudah jalan untuk
-drivetrain, kopling, ban, dan bahan bakar. Dari 240 item CHECKLIST, 89 SELESAI,
-48 SEBAGIAN, 103 BELUM.
+drivetrain, kopling, ban, bahan bakar, dan listrik dasar. Dari 240 item
+CHECKLIST, 93 SELESAI, 49 SEBAGIAN, 98 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -41,10 +41,10 @@ drivetrain, kopling, ban, dan bahan bakar. Dari 240 item CHECKLIST, 89 SELESAI,
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **445 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **466 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
-  bahan bakar, kopling, tekanan ban, transfer case, 4000 part, dan integrasi
-  rakit -> kemudikan -> simpan -> muat.
+  bahan bakar, kopling, tekanan ban, transfer case, listrik, 4000 part, dan
+  integrasi rakit -> kemudikan -> simpan -> muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
   bisa dibuka tanpa error.
@@ -146,12 +146,14 @@ Belum (tercatat di KNOWN_ISSUES):
 - Ban: tekanan angin per kendaraan memengaruhi grip roda, tombol Ban + / Ban -,
   nilai kPa di HUD.
 - Screenshot HUD diperbarui: bahan bakar, jarak, tekanan ban, keausan kopling.
-- Tes: 445 lulus.
+- Listrik: aki per kendaraan, alternator mengisi saat mesin hidup, starter
+  menarik arus, sekring putus jika beban melebihi rating, lampu dan starter mati
+  saat aki habis. Tombol Mesin menyalakan/mematikan mesin.
+- Tes: 466 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Listrik dasar: aki 12 V, alternator, starter, sekring, relay, kabel, jatuh
-   tegangan, panas kabel; lampu mati jika aki habis.
+1. Kabel, relay, jatuh tegangan, dan panas kabel; sekring per sirkuit.
 2. Rem angin untuk bus/truk dan pelek.
 3. Fluida: jalur bahan bakar/oli/coolant dengan pompa dan filter, bocor jika
    jalur salah.

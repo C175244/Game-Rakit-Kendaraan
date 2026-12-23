@@ -73,7 +73,7 @@ func _ready() -> void:
 
     var top2 := HBoxContainer.new()
     top2.add_theme_constant_override("separation", 8)
-    _place(top2, Vector2(view.x - 460.0 * _scale, 76.0), Vector2(440.0, 54.0) * _scale)
+    _place(top2, Vector2(view.x - 560.0 * _scale, 76.0), Vector2(540.0, 54.0) * _scale)
     root.add_child(top2)
     _make_button(top2, "4L", Vector2(95.0, 50.0) * _scale,
         func(): if car != null: car.toggle_low_range(), func(): pass)
@@ -81,8 +81,10 @@ func _ready() -> void:
         func(): if car != null: car.apply_command({"inflate_tires": true}), func(): pass)
     _make_button(top2, GameState.t("deflate"), Vector2(100.0, 50.0) * _scale,
         func(): if car != null: car.apply_command({"deflate_tires": true}), func(): pass)
-    _make_button(top2, GameState.t("refuel"), Vector2(110.0, 50.0) * _scale,
+    _make_button(top2, GameState.t("refuel"), Vector2(100.0, 50.0) * _scale,
         func(): if car != null: car.refuel(), func(): pass)
+    _make_button(top2, GameState.t("engine"), Vector2(100.0, 50.0) * _scale,
+        func(): if car != null: car.toggle_engine(), func(): pass)
 
 
 func _place(c: Control, pos: Vector2, size: Vector2) -> void:

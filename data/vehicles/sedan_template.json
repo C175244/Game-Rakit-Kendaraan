@@ -52,5 +52,11 @@
     "wheelbase": 2.6,
     "track": 1.52
   },
-  "notes": "Mobil template yang bisa langsung dikemudikan."
+  "notes": "Mobil template yang bisa langsung dikemudikan.",
+  "battery": {
+    "ah": 60,
+    "alternator_a": 90,
+    "fuse_a": 120,
+    "starter_a": 160
+  }
 }

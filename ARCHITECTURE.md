@@ -48,6 +48,7 @@ Karena semuanya `RefCounted`, tes bisa memanggilnya tanpa membuka jendela.
 - `scripts/sim/part_physics.gd` - volume, massa, kekuatan, pusat massa, dan
   pemetaan suspensi. Fungsi murni, dipakai BuildMode dan Car.
 - `scripts/sim/fuel_system.gd` - kapasitas tangki, konsumsi liter, jarak tempuh.
+- `scripts/sim/electrical.gd` - aki, alternator, starter, sekring, tegangan.
 - `Drivetrain` - rasio, kopling (kapasitas/slip/keausan), transfer case low range.
 - `VehiclePerf.tire_grip_factor` - faktor grip dari tekanan angin.
 

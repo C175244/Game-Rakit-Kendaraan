@@ -111,3 +111,13 @@ bawah 0,5). Kopling memakai kapasitas torsi, slip, dan keausan linear.
 Alasan: cukup untuk menunjukkan sebab-akibat tanpa solver ban penuh. Batas:
 tidak ada rolling resistance dari tekanan, tidak ada panas kopling, dan tidak
 ada kurva ban Pacejka.
+
+## 22. Listrik 12 V dengan model charge sederhana
+
+Keputusan: satu sistem listrik per kendaraan (aki Ah, alternator A, sekring A,
+starter A). Tegangan = 12,6 V x charge saat mesin mati, 14,1 V saat alternator
+bekerja. Sekring putus jika arus di atas rating.
+
+Alasan: cukup untuk menunjukkan lampu mati, starter gagal, dan sekring putus
+tanpa simulasi rangkaian penuh. Batas: belum ada jatuh tegangan per kabel,
+panas kabel, relay, dan sekring per sirkuit.

@@ -26,6 +26,7 @@ func _ready() -> void:
     _test_save_load()
     _test_build_physics()
     _test_fuel_clutch_tires()
+    _test_electrical()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -327,6 +328,20 @@ func _test_integration_drive() -> void:
     check_near(arena.car.tire_pressure_kpa, 130.0, 0.01, "deflate button lowers pressure")
     arena.car.apply_command({"inflate_tires": true})
     check_near(arena.car.tire_pressure_kpa, 150.0, 0.01, "inflate button raises pressure")
+    var electric_state := arena.car.state()
+    check(bool(electric_state["engine_running"]), "engine runs by default")
+    check(float(electric_state["battery_pct"]) > 50.0, "battery reports charge")
+    check(float(electric_state["volts"]) > 8.0, "battery reports voltage")
+    arena.car.apply_command({"toggle_engine": true})
+    check(not arena.car.engine_running, "engine button stops the engine")
+    var speed_before_stop := arena.car.linear_velocity.length()
+    for i in range(60):
+        arena.car.set_inputs(1.0, 0.0, 0.0, false, 0.0)
+        await get_tree().physics_frame
+    check(arena.car.linear_velocity.length() <= speed_before_stop + 0.6,
+        "stopped engine gives no drive torque")
+    arena.car.apply_command({"toggle_engine": true})
+    check(arena.car.engine_running, "charged battery restarts the engine")
     arena.queue_free()
     await get_tree().process_frame
 
@@ -484,6 +499,35 @@ func _test_fuel_clutch_tires() -> void:
             "vehicle %s has a fuel tank" % vehicle_id)
         check(vehicle.get("tires", {}).has("pressure_kpa"),
             "vehicle %s has tire pressure" % vehicle_id)
+
+
+func _test_electrical() -> void:
+    print("-- electrical: battery, alternator, starter, fuse")
+    var battery := ElectricalSystem.new()
+    battery.setup({"ah": 60.0, "alternator_a": 90.0, "fuse_a": 120.0, "starter_a": 160.0})
+    check_near(battery.charge, 1.0, 0.001, "battery starts full")
+    check_near(battery.voltage, 12.6, 0.01, "resting voltage is 12.6 V")
+    battery.step(3600.0, 3000.0, false, 60.0)
+    check_near(battery.charge, 0.0, 0.001, "60 A for one hour empties a 60 Ah battery")
+    check(not battery.powered(), "empty battery has no power")
+    check(not battery.try_start(), "empty battery cannot start the engine")
+    battery.setup({"ah": 60.0, "alternator_a": 90.0, "fuse_a": 120.0, "starter_a": 160.0})
+    battery.step(60.0, 3000.0, true, 0.0)
+    check(battery.voltage > 13.5, "alternator raises voltage")
+    check_near(battery.charge, 1.0, 0.001, "alternator keeps a full battery full")
+    battery.step(3600.0, 3000.0, true, 30.0)
+    check_near(battery.charge, 1.0, 0.001, "alternator covers a 30 A load")
+    battery.step(3600.0, 3000.0, false, 30.0)
+    check_near(battery.charge, 0.5, 0.002, "30 A load for an hour uses half the battery")
+    check(battery.voltage < 14.8 and battery.voltage >= 8.0, "voltage stays in a safe range")
+    battery.setup({"fuse_a": 15.0})
+    battery.step(1.0, 3000.0, false, 30.0)
+    check(battery.fuse_blown, "current above the fuse rating blows it")
+    check(not battery.powered(), "blown fuse cuts power")
+    check(not battery.try_start(), "blown fuse blocks the starter")
+    battery.setup({"ah": 60.0, "starter_a": 160.0})
+    check(battery.try_start(), "charged battery starts the engine")
+    check(battery.charge < 1.0, "starter draws charge from the battery")
 
 
 func _test_build_integration() -> void:

@@ -52,5 +52,11 @@
     "wheelbase": 3.4,
     "track": 1.7
   },
-  "notes": "Campervan dengan interior (tahap 8)."
+  "notes": "Campervan dengan interior (tahap 8).",
+  "battery": {
+    "ah": 100,
+    "alternator_a": 120,
+    "fuse_a": 150,
+    "starter_a": 200
+  }
 }

@@ -51,5 +51,11 @@
     "wheelbase": 1.33,
     "track": 0.7
   },
-  "notes": "Motor roda dua."
+  "notes": "Motor roda dua.",
+  "battery": {
+    "ah": 8,
+    "alternator_a": 20,
+    "fuse_a": 15,
+    "starter_a": 45
+  }
 }

@@ -28,6 +28,8 @@ var horn_on := false
 var auto_gearbox := true
 var ambient_c := 25.0
 var fuel: FuelSystem
+var electrical: ElectricalSystem
+var engine_running := true
 var tire_pressure_kpa := 220.0
 var tire_target_kpa := 220.0
 var tire_min_kpa := 120.0
@@ -77,6 +79,8 @@ func apply_command(command: Dictionary) -> void:
         set_horn(bool(command["horn"]))
     if command.get("refuel", false):
         refuel()
+    if command.get("toggle_engine", false):
+        toggle_engine()
     if command.get("toggle_low_range", false):
         toggle_low_range()
     if command.has("tire_pressure"):
@@ -100,6 +104,8 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     tire_pressure_kpa = tire_target_kpa
     fuel = FuelSystem.new()
     fuel.setup(_fuel_capacity())
+    electrical = ElectricalSystem.new()
+    electrical.setup(vehicle.get("battery", {}))
     var base_mass := VehiclePerf.mass_kg(vehicle, engine)
     mass = maxf(60.0, base_mass + _blueprint_extra_mass())
     _build_body()
@@ -123,6 +129,14 @@ func _fuel_capacity() -> float:
         var entry := PartDB.part_entry(String(part.get("type", "")))
         capacity += float(entry.get("capacity_l", 0.0))
     return clampf(capacity, 5.0, 600.0)
+
+
+func toggle_engine() -> bool:
+    if engine_running:
+        engine_running = false
+    elif electrical != null and electrical.try_start():
+        engine_running = true
+    return engine_running
 
 
 func refuel() -> void:
@@ -384,8 +398,9 @@ func shift_down() -> void:
 
 func toggle_lights() -> void:
     lights_on = not lights_on
+    var power := electrical.powered() if electrical != null else true
     for light in _headlights:
-        light.light_energy = 3.0 if lights_on else 0.0
+        light.light_energy = 3.0 if lights_on and power else 0.0
 
 
 func toggle_wipers() -> void:
@@ -438,6 +453,11 @@ func _update_engine(dt: float) -> void:
         if drivetrain.auto_shift(engine_rpm, throttle, engine.redline_rpm()):
             engine_rpm = maxf(engine.idle_rpm(), engine_rpm * 0.7)
 
+    if not engine_running:
+        engine_rpm = maxf(0.0, engine_rpm - 900.0 * dt)
+        _wheel_torque = 0.0
+        return
+
     if engine_rpm > engine.redline_rpm():
         engine_rpm = engine.redline_rpm()
         _engine_force_scale = 0.0
@@ -483,8 +503,11 @@ func _update_thermal(dt: float) -> void:
     var heat := engine.heat_to_coolant_w(engine_rpm, throttle)
     thermal.ambient_c = ambient_c
     thermal.step(dt, heat, linear_velocity.length())
-    if fuel != null:
+    if fuel != null and engine_running:
         fuel.step(dt, engine.fuel_flow_kg_s(engine_rpm, throttle))
+    if electrical != null:
+        var load := (8.0 if lights_on else 0.0) + (10.0 if wipers_on else 0.0)
+        electrical.step(dt, engine_rpm, engine_running, load)
 
 
 func _process(dt: float) -> void:
@@ -525,6 +548,8 @@ func state() -> Dictionary:
             warnings.append("knock")
     if thermal != null and thermal.is_overheating():
         warnings.append("overheat")
+    if electrical != null and electrical.fuse_blown:
+        warnings.append("fuse")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -543,6 +568,10 @@ func state() -> Dictionary:
         "has_transfer": drivetrain.has_transfer,
         "clutch_wear": drivetrain.clutch_wear,
         "clutch_slip": drivetrain.clutch_slip,
+        "engine_running": engine_running,
+        "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
+        "volts": electrical.voltage if electrical != null else 0.0,
+        "fuse_blown": electrical.fuse_blown if electrical != null else false,
         "throttle": throttle,
         "brake": brake_input,
         "distance_m": distance_m,

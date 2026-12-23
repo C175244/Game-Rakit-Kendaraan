@@ -194,10 +194,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S64 | Aki | BELUM | Belum ada |
-| S65 | Alternator | BELUM | Belum ada |
-| S66 | Starter | BELUM | Mesin langsung hidup |
-| S67 | Sekring | BELUM | Belum ada |
+| S64 | Aki | SELESAI | Ah baterai per kendaraan, charge 0-100% (tes) |
+| S65 | Alternator | SELESAI | Output alternator dari rpm, tegangan 14,1 V (tes) |
+| S66 | Starter | SELESAI | Starter menarik arus, gagal jika aki lemah (tes + tombol Mesin) |
+| S67 | Sekring | SELESAI | Sekring putus jika arus > rating (tes) |
 | S68 | Relay | BELUM | Belum ada |
 | S69 | Kabel | BELUM | Belum ada |
 | S70 | Semua lampu | SEBAGIAN | Flag lampu, belum ada cahaya |
@@ -293,7 +293,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | F17 | Model ban Pacejka | BELUM | Grip Godot sederhana |
 | F18 | Suspensi | SEBAGIAN | Pegas-damper Godot |
 | F19 | Drag dan downforce | SEBAGIAN | Drag ada; downforce belum |
-| F20 | Listrik: tegangan, arus, jatuh tegangan, panas kabel, kapasitas baterai | BELUM | Belum ada |
+| F20 | Listrik: tegangan, arus, jatuh tegangan, panas kabel, kapasitas baterai | SEBAGIAN | Tegangan, arus, kapasitas, sekring ada; jatuh tegangan kabel dan panas kabel belum |
 | F21 | Contoh wajib: bore naik menaikkan beban piston, rod, head, baut | SELESAI | test_example_bore_loads |
 | F22 | Contoh wajib: rpm tinggi + pegas lemah = valve float/tabrakan piston | SELESAI | test_example_valve_float |
 | F23 | Contoh wajib: CC besar + pendinginan kurang = overheat, radiator besar mengatasi | SELESAI | test_example_cooling |
@@ -350,7 +350,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | H02 | Tahap 2: mobil template di arena datar | SELESAI | tes integrasi + shot_hud.png |
 | H03 | Tahap 3: editor mesin, simulasi, dyno, 3 tes wajib | SELESAI | 294 tes |
 | H04 | Tahap 4: editor rangka dan bodi, pusat massa, suspensi, test drive | SEBAGIAN | rangka/bodi data, CoM, suspensi, test drive; editor bentuk bebas belum |
-| H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SEBAGIAN | Drivetrain/rem/ban/pendinginan ada |
+| H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SEBAGIAN | Drivetrain/kopling/ban/bahan bakar/listrik dasar ada; fluida/rem angin/pelek belum |
 | H06 | Tahap 6: merakit manual, baut, las | BELUM | Belum ada |
 | H07 | Tahap 7: kerusakan dan servis | BELUM | Belum ada |
 | H08 | Tahap 8: motor, truk, bus, van, campervan, interior | BELUM | Data ada, tampilan/interior belum |
