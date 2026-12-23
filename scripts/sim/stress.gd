@@ -14,8 +14,7 @@ static func piston_area_m2(engine: EngineModel) -> float:
 
 
 static func piston_mass_kg(engine: EngineModel) -> float:
-    var ref_bore := 0.086
-    return 0.45 * pow(engine.bore() / ref_bore, 3.0)
+    return engine.piston_mass_kg()
 
 
 static func peak_gas_force_n(engine: EngineModel, rpm: float, throttle: float = 1.0) -> float:
@@ -27,7 +26,8 @@ static func inertia_force_n(engine: EngineModel, rpm: float) -> float:
     var omega := rpm * TAU / 60.0
     var crank_radius := engine.stroke() / 2.0
     var rod_ratio := 1.6
-    return piston_mass_kg(engine) * omega * omega * crank_radius * (1.0 + 1.0 / rod_ratio)
+    var reciprocating_mass := piston_mass_kg(engine) * (1.0 + 0.5 * 0.55 * engine.rod_mass_factor())
+    return reciprocating_mass * omega * omega * crank_radius * (1.0 + 1.0 / rod_ratio)
 
 
 static func rod_force_n(engine: EngineModel, rpm: float, throttle: float = 1.0) -> float:
@@ -40,7 +40,7 @@ static func head_bolt_load_n(engine: EngineModel, rpm: float, throttle: float = 
 
 static func rod_safety_factor(engine: EngineModel, rpm: float, throttle: float = 1.0) -> float:
     var area := PI / 4.0 * pow(engine.bore() * 0.22, 2.0)
-    return (ROD_YIELD_MPA * 1e6 * area) / maxf(1.0, rod_force_n(engine, rpm, throttle))
+    return (engine.rod_yield_mpa() * 1e6 * area) / maxf(1.0, rod_force_n(engine, rpm, throttle))
 
 
 static func bolt_safety_factor(engine: EngineModel, rpm: float, throttle: float = 1.0) -> float:

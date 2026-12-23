@@ -33,6 +33,7 @@ func _ready() -> void:
     _test_maintenance()
     await _test_help()
     _test_electrical_paint_accessories()
+    _test_engine_build_options()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1002,6 +1003,104 @@ func _test_electrical_paint_accessories() -> void:
         "accessories survive the blueprint")
     build.free()
     accessory_build.free()
+
+
+func _test_engine_build_options() -> void:
+    print("-- engine cycles, materials, head, cam, exhaust, turbo")
+    var base: Dictionary = PartDB.engines.get("tpl_i4_2000_sport", {}).duplicate(true)
+    check(not base.is_empty(), "sport engine template exists")
+    var four := EngineModel.new(base)
+    var two_spec := base.duplicate(true)
+    two_spec["cycle"] = "two_stroke"
+    var two := EngineModel.new(two_spec)
+    check(two.is_two_stroke() and two.flow_divisor() == 60.0, "two-stroke breathes every turn")
+    check(two.brake_power_kw(6000.0) > four.brake_power_kw(6000.0) * 1.2,
+        "two-stroke makes more power at the same size")
+    var rotary_spec := base.duplicate(true)
+    rotary_spec["cycle"] = "rotary"
+    rotary_spec["displacement_cc"] = 1308.0
+    var rotary := EngineModel.new(rotary_spec)
+    check(rotary.is_rotary() and rotary.flow_divisor() == 60.0, "rotary breathes every turn")
+    check(rotary.brake_power_kw(5000.0) > 10.0, "rotary makes usable power")
+
+    var cast_spec := base.duplicate(true)
+    cast_spec["piston_material"] = "cast"
+    var forged_spec := base.duplicate(true)
+    forged_spec["piston_material"] = "forged"
+    var cast_engine := EngineModel.new(cast_spec)
+    var forged_engine := EngineModel.new(forged_spec)
+    check(forged_engine.piston_mass_kg() < cast_engine.piston_mass_kg(),
+        "forged piston is lighter")
+    check(EngineStress.inertia_force_n(forged_engine, 7000.0) <
+        EngineStress.inertia_force_n(cast_engine, 7000.0),
+        "lighter piston lowers inertia force")
+
+    var cast_rod_spec := base.duplicate(true)
+    cast_rod_spec["rod_material"] = "cast_steel"
+    var ti_rod_spec := base.duplicate(true)
+    ti_rod_spec["rod_material"] = "titanium"
+    var cast_rod := EngineModel.new(cast_rod_spec)
+    var ti_rod := EngineModel.new(ti_rod_spec)
+    check(ti_rod.rod_yield_mpa() > cast_rod.rod_yield_mpa(), "titanium rod is stronger")
+    check(EngineStress.rod_safety_factor(ti_rod, 7000.0) >
+        EngineStress.rod_safety_factor(cast_rod, 7000.0),
+        "stronger rod raises safety factor")
+
+    var two_valve_spec := base.duplicate(true)
+    two_valve_spec["valves_per_cylinder"] = 2
+    two_valve_spec["valve_diameter_mm"] = 32.0
+    var four_valve_spec := base.duplicate(true)
+    four_valve_spec["valves_per_cylinder"] = 4
+    four_valve_spec["valve_diameter_mm"] = 32.0
+    var two_valve := EngineModel.new(two_valve_spec)
+    var four_valve := EngineModel.new(four_valve_spec)
+    check(four_valve.valve_count() == 4, "valve count is configurable")
+    check(four_valve.brake_power_kw(6500.0) > two_valve.brake_power_kw(6500.0),
+        "more valve area increases high-rpm power")
+
+    var economy_spec := base.duplicate(true)
+    economy_spec["cam_profile"] = "economy"
+    var race_spec := base.duplicate(true)
+    race_spec["cam_profile"] = "race"
+    var economy_cam := EngineModel.new(economy_spec)
+    var race_cam := EngineModel.new(race_spec)
+    check(race_cam.peak_power()["kw"] > economy_cam.peak_power()["kw"],
+        "race cam raises peak power")
+
+    var small_port_spec := base.duplicate(true)
+    small_port_spec["head_port_cfm"] = 110.0
+    var big_port_spec := base.duplicate(true)
+    big_port_spec["head_port_cfm"] = 350.0
+    var small_port := EngineModel.new(small_port_spec)
+    var big_port := EngineModel.new(big_port_spec)
+    check(big_port.brake_power_kw(6500.0) > small_port.brake_power_kw(6500.0),
+        "bigger head port flows more air")
+
+    var small_exhaust_spec := base.duplicate(true)
+    small_exhaust_spec["exhaust_diameter_mm"] = 30.0
+    var big_exhaust_spec := base.duplicate(true)
+    big_exhaust_spec["exhaust_diameter_mm"] = 70.0
+    var small_exhaust := EngineModel.new(small_exhaust_spec)
+    var big_exhaust := EngineModel.new(big_exhaust_spec)
+    check(big_exhaust.exhaust_backpressure_bar(7000.0) <
+        small_exhaust.exhaust_backpressure_bar(7000.0),
+        "bigger exhaust lowers backpressure")
+    check(big_exhaust.brake_power_kw(7000.0) > small_exhaust.brake_power_kw(7000.0),
+        "free-flowing exhaust makes more power")
+
+    var turbo_base: Dictionary = PartDB.engines.get("tpl_i4_turbo_20", {}).duplicate(true)
+    var small_turbo_spec := turbo_base.duplicate(true)
+    small_turbo_spec["turbo_size"] = "small"
+    var large_turbo_spec := turbo_base.duplicate(true)
+    large_turbo_spec["turbo_size"] = "large"
+    var small_turbo := EngineModel.new(small_turbo_spec)
+    var large_turbo := EngineModel.new(large_turbo_spec)
+    check(large_turbo.boost_at(4000.0) > small_turbo.boost_at(4000.0),
+        "large turbo makes more boost")
+    check(large_turbo.peak_power()["kw"] > small_turbo.peak_power()["kw"],
+        "large turbo raises peak power")
+    check(PartDB.engines.has("tpl_2t_125"), "two-stroke template is loaded")
+    check(PartDB.engines.has("tpl_rotary_13b"), "rotary template is loaded")
 
 
 func _test_help() -> void:

@@ -10,6 +10,10 @@ langkah waktu tetap 1/60 s. Rumus di bawah ini adalah sumber kebenaran; kode di
 - Volume langkah satu silinder: `Vd1 = pi/4 * bore^2 * stroke`
 - Volume langkah total: `Vd = Vd1 * jumlah_silinder`
 - Rasio kompresi `CR` dipakai langsung dari data part.
+- Rotary boleh memakai `displacement_cc` langsung, karena bore/stroke rotor
+  tidak sama dengan mesin torak.
+- Siklus: 4 langkah memakai pembagi 120, 2 langkah dan rotary memakai 60.
+  Faktor pembilasan 0,72 (2 langkah) dan 0,85 (rotary) mengurangi VE.
 
 ## 2. Aliran udara dan efisiensi volumetrik
 
@@ -20,7 +24,16 @@ dan durasi cam:
 - `lebar = 0.55 * rpm_puncak + 2800 + 12 * (durasi - 200)`
 - `bentuk = max(0.25, 1 - ((rpm - rpm_puncak)/lebar)^2)`
 - `VE_maks = 0.9321 + 0.005*(lift - 8) + 0.00172*(durasi - 200)`
-- `VE = clamp(VE_maks * bentuk * skala_ve, 0.30, 1.30)`
+- Koreksi aliran:
+  `skala_klep = sqrt((jumlah_klep * d_klep^2) / (2 * (0.45*bore)^2))`,
+  `skala_port = sqrt(port_cfm / 200)`, `skala_cam` 0,94/1,00/1,10 untuk
+  economy/street/race, dan `skala_buang = exp(-backpressure * 0.15)`
+- `VE = clamp(VE_maks * bentuk * skala_ve * pembilasan * skala_klep *
+  skala_port * skala_cam * skala_buang, 0.25, 1.40)`
+- Backpressure knalpot (bar): `0.06 + 0.03*(45/d)^2*aliran*panjang/0.8`,
+  dinormalisasi ke ukuran bawaan 45 mm dan dibatasi -0,08 sampai 2,0 bar.
+- Turbo: `boost = boost_kurva(rpm) * skala_ukuran` (small 0,72, medium 1,0,
+  large 1,35).
 
 Massa jenis udara masuk:
 
@@ -54,7 +67,8 @@ Efisiensi indikasi:
 - Tekanan gesek rata-rata (FMEP, bar):
   `FMEP = 0.35 + 0.05*Sp + 0.001*Sp^2`, diesel dikali 1.15,
   dengan kecepatan piston rata-rata `Sp = 2*stroke*rpm/60` (m/s)
-- Tekanan pompa (PMEP, bar): bensin `0.10 + 0.0042*(rpm/1000)^2`, diesel `0.10`
+- Tekanan pompa (PMEP, bar): bensin `0.10 + 0.0042*(rpm/1000)^2`, diesel `0.10`,
+  ditambah backpressure knalpot.
 - `P_gesek = FMEP * Vd * rpm/120`, `P_pompa = PMEP * Vd * rpm/120`
 - `P_indikasi = mdot_bb * LHV * eta_indikasi`
 - `P_rem = P_indikasi - P_gesek - P_pompa`
@@ -69,7 +83,12 @@ Batas putaran memotong bahan bakar (rev limiter) di `redline_rpm`.
 - `p_max = p_kompresi * faktor_pembakaran * (0.55 + 0.45*gas)`
   dengan faktor 2.20 (bensin) atau 1.55 (diesel)
 - Gaya gas piston: `F_gas = p_max * 1e5 * pi/4 * bore^2`
-- Gaya inersia: `F_inersia = m_piston * omega^2 * (stroke/2) * (1 + 1/1.6)`
+- Gaya inersia: `F_inersia = m_timbal_balik * omega^2 * (stroke/2) * (1 + 1/1.6)`
+  dengan `m_timbal_balik = m_piston * (1 + 0.5*0.55*faktor_massa_batang)`.
+- Massa piston: `0.45*(bore/86mm)^3 * faktor_material`; cast 1,0,
+  hypereutectic 0,94, forged 0,82. Batas putaran piston memakai faktor 0,92 /
+  1,02 / 1,14.
+- Kekuatan batang: cast 450 MPa, forged 620 MPa, titanium 900 MPa.
 - Gaya batang torak: `F_rod = 1.08*F_gas + 0.35*F_inersia`
 - Beban baut kepala silinder: `F_baut = 1.25*F_gas / 4`
 - Faktor keamanan: `SF = tegangan_luluh * luas / beban`

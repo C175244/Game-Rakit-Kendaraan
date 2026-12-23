@@ -17,6 +17,7 @@ var _stress: Label
 var _template_select: OptionButton
 var _vehicle_select: OptionButton
 var _sliders: Dictionary = {}
+var _options: Dictionary = {}
 var _vehicle_id := "sedan_template"
 
 
@@ -37,6 +38,7 @@ func _ready() -> void:
     add_child(root)
 
     var left_scroll := ScrollContainer.new()
+    left_scroll.name = "OptionsScroll"
     left_scroll.custom_minimum_size = Vector2(420.0, 0.0)
     left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     root.add_child(left_scroll)
@@ -80,6 +82,23 @@ func _ready() -> void:
     _add_slider(left, "spring", 5.0, 90.0, 1.0, "spring_rate_n_mm")
     _add_slider(left, "spring_force", 80.0, 700.0, 5.0, "installed_force_n")
     _add_slider(left, "radiator", 200.0, 3000.0, 10.0, "radiator_ua_w_per_k")
+    _add_slider(left, "valves", 2.0, 5.0, 1.0, "valves_per_cylinder")
+    _add_slider(left, "valve_dia", 20.0, 55.0, 0.5, "valve_diameter_mm")
+    _add_slider(left, "port", 100.0, 400.0, 5.0, "head_port_cfm")
+    _add_slider(left, "chamber", 30.0, 100.0, 1.0, "chamber_cc")
+    _add_slider(left, "exhaust_d", 25.0, 80.0, 1.0, "exhaust_diameter_mm")
+    _add_slider(left, "exhaust_l", 0.2, 2.0, 0.05, "exhaust_length_m")
+
+    _add_option(left, "cycle", ["4-tak", "2-tak", "Rotary"],
+        ["four_stroke", "two_stroke", "rotary"], "cycle")
+    _add_option(left, "piston_material", ["Cast", "Hypereutectic", "Forged"],
+        ["cast", "hypereutectic", "forged"], "piston_material")
+    _add_option(left, "rod_material", ["Cast steel", "Forged steel", "Titanium"],
+        ["cast_steel", "forged_steel", "titanium"], "rod_material")
+    _add_option(left, "cam_profile", ["Economy", "Street", "Race"],
+        ["economy", "street", "race"], "cam_profile")
+    _add_option(left, "turbo_size", ["Small", "Medium", "Large"],
+        ["small", "medium", "large"], "turbo_size")
 
     var buttons := HBoxContainer.new()
     buttons.add_theme_constant_override("separation", 8)
@@ -135,6 +154,19 @@ func _row(parent: Node, text: String, control: Control) -> void:
     row.add_child(label)
     row.add_child(control)
     parent.add_child(row)
+
+
+func _add_option(parent: Node, key: String, labels: Array, values: Array,
+        spec_key: String) -> void:
+    var option := OptionButton.new()
+    for i in labels.size():
+        option.add_item(String(labels[i]))
+        option.set_item_metadata(i, String(values[i]))
+    option.item_selected.connect(func(index: int):
+        _spec[spec_key] = String(option.get_item_metadata(index))
+        _rebuild())
+    _row(parent, GameState.t(key), option)
+    _options[spec_key] = {"option": option, "values": values}
 
 
 func _add_slider(parent: Node, key: String, min_value: float, max_value: float,
@@ -214,6 +246,12 @@ func _sync_sliders() -> void:
             value = float(_spec.get(spec_key, 0.0))
         entry["slider"].set_value_no_signal(value)
         entry["label"].text = "%.2f" % value
+    for spec_key in _options.keys():
+        var option: OptionButton = _options[spec_key]["option"]
+        var current := String(_spec.get(spec_key, _options[spec_key]["values"][0]))
+        for i in option.item_count:
+            if String(option.get_item_metadata(i)) == current:
+                option.select(i)
 
 
 func _rebuild() -> void:
@@ -245,6 +283,10 @@ func _rebuild() -> void:
             GameState.t("valve_float"), vt["float_rpm"], vt["redline_rpm"]])
     if vt["collision_risk"]:
         warnings.append(GameState.t("collision"))
+    var piston_limit := _engine.redline_rpm() * _engine.piston_rpm_factor()
+    if float(_engine.peak_power()["rpm"]) > piston_limit:
+        warnings.append("%s (%.0f < %.0f rpm)" % [
+            GameState.t("piston_limit"), piston_limit, float(_engine.peak_power()["rpm"])])
     if _engine.knock_index(_engine.peak_torque()["rpm"], 1.0) > 0.0:
         warnings.append(GameState.t("knock"))
     var thermal := ThermalModel.new(_engine)

@@ -1,0 +1,39 @@
+{
+  "id": "tpl_rotary_13b",
+  "name": "Rotary 13B 2-Rotor",
+  "layout": "rotary",
+  "fuel": "petrol",
+  "cycle": "rotary",
+  "bore_mm": 80,
+  "stroke_mm": 65,
+  "cylinders": 2,
+  "displacement_cc": 1308,
+  "compression_ratio": 9.4,
+  "cam_duration_deg": 210,
+  "valve_lift_mm": 0.0,
+  "intake_runner_m": 0.22,
+  "redline_rpm": 8000,
+  "idle_rpm": 900,
+  "valves_per_cylinder": 2,
+  "valve_diameter_mm": 32,
+  "head_port_cfm": 240,
+  "chamber_cc": 40,
+  "exhaust_diameter_mm": 50,
+  "exhaust_length_m": 0.7,
+  "piston_material": "forged",
+  "rod_material": "forged_steel",
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 34.0,
+    "installed_force_n": 280.0,
+    "moving_mass_g": 70.0,
+    "piston_to_valve_clearance_mm": 2.0
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 900.0,
+    "coolant_mass_kg": 5.0
+  },
+  "mass_kg": 160.0,
+  "reference": {},
+  "notes": "Template rotary 2-rotor; aliran udara dihitung per putaran."
+}

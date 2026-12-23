@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-122 SELESAI, 55 SEBAGIAN, 63 BELUM.
+131 SELESAI, 52 SEBAGIAN, 57 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -79,7 +79,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **776 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **815 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -241,12 +241,15 @@ Belum (tercatat di KNOWN_ISSUES):
   kabel panas dan relay mati muncul di HUD.
 - Cat bodi 6 warna dipilih di Build Mode dan tersimpan di blueprint. Bemper,
   spion, dan roof rack bisa dipasang dan ikut ke mobil uji.
-- Tes: 776 lulus.
+- Mesin: siklus 2-tak dan rotary, material piston dan batang, jumlah/ukuran
+  klep, profil cam, port head dan ruang bakar, knalpot, serta ukuran turbo.
+  Template 2-Tak 125 dan Rotary 13B ikut dimuat.
+- Tes: 815 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: sistem kustom (50 dari 104 selesai); lanjut ke mesin 2-tak,
-   piston/rod, head, exhaust, injeksi, dan pengapian.
+1. Bagian S: sistem kustom (59 dari 104 selesai); lanjut ke karburator/injeksi,
+   pengapian, ECU, pelumasan, dan intake.
 2. Fluida: pompa, filter, selang bahan bakar, jalur oli/rem/udara, AC, dan
    akibat jalur salah.
 3. EV/hybrid: sel baterai, BMS, inverter, pengisian, dan regenerative braking.

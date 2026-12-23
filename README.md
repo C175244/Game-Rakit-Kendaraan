@@ -29,6 +29,13 @@ potong, bor, tekuk pipa, dan jepit. Part baru memakai stok material; sisa
 potongan dan geram kembali ke stok. Jepit part sebelum mengelas agar mutu las
 maksimal.
 
+## Lab mesin
+
+Lab mesin sekarang bisa memilih siklus 4-tak, 2-tak, dan rotary; material
+piston dan batang piston; jumlah serta diameter klep; profil cam; aliran port
+head dan volume ruang bakar; diameter serta panjang knalpot; dan ukuran turbo.
+Setiap pilihan langsung mengubah kurva dyno, tenaga puncak, dan peringatan.
+
 ## Kelistrikan dan cat
 
 Di Build Mode, panel Properti berisi bagian Kelistrikan: pilih sirkuit

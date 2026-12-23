@@ -1,0 +1,39 @@
+{
+  "id": "tpl_2t_125",
+  "name": "2-Tak 125",
+  "layout": "single",
+  "fuel": "petrol",
+  "cycle": "two_stroke",
+  "bore_mm": 54,
+  "stroke_mm": 54.5,
+  "cylinders": 1,
+  "compression_ratio": 8.5,
+  "cam_duration_deg": 190,
+  "valve_lift_mm": 0.0,
+  "intake_runner_m": 0.12,
+  "redline_rpm": 11000,
+  "idle_rpm": 1300,
+  "valves_per_cylinder": 2,
+  "valve_diameter_mm": 24,
+  "head_port_cfm": 210,
+  "chamber_cc": 18,
+  "exhaust_diameter_mm": 36,
+  "exhaust_length_m": 0.5,
+  "piston_material": "cast",
+  "rod_material": "forged_steel",
+  "cam_profile": "street",
+  "boost_curve": [],
+  "valve_train": {
+    "spring_rate_n_mm": 24.0,
+    "installed_force_n": 180.0,
+    "moving_mass_g": 34.0,
+    "piston_to_valve_clearance_mm": 1.2
+  },
+  "cooling": {
+    "radiator_ua_w_per_k": 260.0,
+    "coolant_mass_kg": 0.9
+  },
+  "mass_kg": 22.0,
+  "reference": {},
+  "notes": "Template mesin 2-tak kecil; setiap putaran menghasilkan langkah kerja."
+}

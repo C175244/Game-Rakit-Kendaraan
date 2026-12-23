@@ -131,27 +131,27 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| S16 | Mesin 2-tak | BELUM | Belum ada model |
+| S16 | Mesin 2-tak | SELESAI | Siklus 2-tak: aliran tiap putaran, template 2-Tak 125, tes daya lebih besar |
 | S17 | Mesin 4-tak | SELESAI | EngineModel 4 langkah |
 | S18 | Layout inline | SELESAI | Semua data inline |
 | S19 | Layout V | SEBAGIAN | Data V ada; sudut V tidak mengubah fisika |
 | S20 | Layout boxer | SEBAGIAN | Data boxer ada; fisika sama |
-| S21 | Mesin rotary | BELUM | Belum ada |
+| S21 | Mesin rotary | SELESAI | Siklus rotary: aliran tiap putaran, template 13B 2-rotor, tes daya (tes) |
 | S22 | Bensin | SELESAI | LHV/AFR/oktan |
 | S23 | Diesel | SELESAI | Siklus diesel, AFR, cetane belum |
 | S24 | Bore | SELESAI | Slider + tes contoh wajib |
 | S25 | Stroke | SELESAI | Slider |
 | S26 | Jumlah silinder | SELESAI | Slider |
 | S27 | Rasio kompresi | SELESAI | Slider + detonasi |
-| S28 | Material piston | BELUM | Massa piston dari bore saja |
-| S29 | Material connecting rod | BELUM | Kekuatan batang tetap |
-| S30 | Klep (jumlah/ukuran) | SEBAGIAN | Model klep ada, jumlah/ukuran belum bisa diubah |
+| S28 | Material piston | SELESAI | Material piston cast/hypereutectic/forged mengubah massa piston, gaya inersia, batas putaran (tes) |
+| S29 | Material connecting rod | SELESAI | Material batang cast/forged/titanium mengubah massa dan kekuatan, safety factor (tes) |
+| S30 | Klep (jumlah/ukuran) | SELESAI | Jumlah klep 2-5 dan diameter klep bisa diatur; area klep menambah aliran (tes) |
 | S31 | Pegas klep | SELESAI | Slider rate + gaya terpasang, tes float |
-| S32 | Camshaft | SEBAGIAN | Durasi dan lift; profil cam belum |
-| S33 | Head (port/combustion chamber) | BELUM | Belum ada |
+| S32 | Camshaft | SELESAI | Profil cam economy/street/race mengubah puncak VE dan aliran (tes) |
+| S33 | Head (port/combustion chamber) | SELESAI | Aliran port head (cfm) dan volume ruang bakar mengubah tenaga dan risiko knock (tes) |
 | S34 | Intake | SEBAGIAN | Panjang runner |
-| S35 | Exhaust | BELUM | Belum ada |
-| S36 | Turbo | SEBAGIAN | Kurva boost data; ukuran turbo belum |
+| S35 | Exhaust | SELESAI | Diameter dan panjang knalpot mengubah backpressure dan tenaga (tes) |
+| S36 | Turbo | SELESAI | Ukuran turbo small/medium/large mengubah boost dan tenaga (tes) |
 | S37 | Supercharger | BELUM | Belum ada |
 | S38 | Karburator | BELUM | Belum ada |
 | S39 | Injeksi | SEBAGIAN | AFR implisit injeksi, belum bisa dipilih |

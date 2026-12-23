@@ -12,6 +12,22 @@ const A_SOUND := 343.0
 const LHV := {"petrol": 43.5e6, "diesel": 42.7e6, "e85": 29.2e6, "electric": 0.0}
 const AFR_STOICH := {"petrol": 14.7, "diesel": 14.5, "e85": 9.8, "electric": 1.0}
 const AFR_POWER := {"petrol": 12.8, "diesel": 25.0, "e85": 8.5, "electric": 1.0}
+const PISTON_MATERIALS := {
+    "cast": {"mass_factor": 1.0, "rpm_factor": 0.92},
+    "hypereutectic": {"mass_factor": 0.94, "rpm_factor": 1.02},
+    "forged": {"mass_factor": 0.82, "rpm_factor": 1.14},
+}
+const ROD_MATERIALS := {
+    "cast_steel": {"yield_mpa": 450.0, "mass_factor": 1.0},
+    "forged_steel": {"yield_mpa": 620.0, "mass_factor": 0.88},
+    "titanium": {"yield_mpa": 900.0, "mass_factor": 0.62},
+}
+const CAM_PROFILES := {
+    "economy": {"flow": 0.94, "peak": 0.90},
+    "street": {"flow": 1.0, "peak": 1.0},
+    "race": {"flow": 1.10, "peak": 1.14},
+}
+const TURBO_SIZES := {"small": 0.72, "medium": 1.0, "large": 1.35}
 
 # Calibrated on five reference engines and validated on five held-out engines
 # (tools/calibrate_engine_model.py, worst held-out error 11.3 %).
@@ -70,7 +86,129 @@ func compression_ratio() -> float:
 func displacement() -> float:
     if is_electric():
         return 0.0
+    if spec.has("displacement_cc"):
+        return clampf(float(spec["displacement_cc"]), 10.0, 20000.0) * 1e-6
     return PI / 4.0 * bore() * bore() * stroke() * float(cylinders())
+
+
+func cycle() -> String:
+    return String(spec.get("cycle", "four_stroke"))
+
+
+func is_two_stroke() -> bool:
+    return cycle() == "two_stroke"
+
+
+func is_rotary() -> bool:
+    return cycle() == "rotary"
+
+
+func flow_divisor() -> float:
+    return 60.0 if is_two_stroke() or is_rotary() else 120.0
+
+
+func scavenge_factor() -> float:
+    if is_two_stroke():
+        return 0.72
+    if is_rotary():
+        return 0.85
+    return 1.0
+
+
+func piston_material() -> String:
+    var id := String(spec.get("piston_material", "cast"))
+    return id if PISTON_MATERIALS.has(id) else "cast"
+
+
+func rod_material() -> String:
+    var id := String(spec.get("rod_material", "forged_steel"))
+    return id if ROD_MATERIALS.has(id) else "forged_steel"
+
+
+func piston_mass_kg() -> float:
+    var factor := float(PISTON_MATERIALS[piston_material()]["mass_factor"])
+    var ref_bore := 0.086
+    return 0.45 * pow(bore() / ref_bore, 3.0) * factor
+
+
+func piston_rpm_factor() -> float:
+    return float(PISTON_MATERIALS[piston_material()]["rpm_factor"])
+
+
+func rod_yield_mpa() -> float:
+    return float(ROD_MATERIALS[rod_material()]["yield_mpa"])
+
+
+func rod_mass_factor() -> float:
+    return float(ROD_MATERIALS[rod_material()]["mass_factor"])
+
+
+func cam_profile() -> String:
+    var id := String(spec.get("cam_profile", "street"))
+    return id if CAM_PROFILES.has(id) else "street"
+
+
+func cam_flow_scale() -> float:
+    return float(CAM_PROFILES[cam_profile()]["flow"])
+
+
+func cam_peak_scale() -> float:
+    return float(CAM_PROFILES[cam_profile()]["peak"])
+
+
+func valve_count() -> int:
+    return clampi(int(spec.get("valves_per_cylinder", 2)), 2, 5)
+
+
+func valve_diameter_mm() -> float:
+    var fallback := bore() * 1000.0 * 0.45
+    return clampf(_num("valve_diameter_mm", fallback), 10.0, 70.0)
+
+
+func valve_area_scale() -> float:
+    if is_two_stroke() or is_rotary():
+        return 1.0
+    var ref_diameter := maxf(10.0, bore() * 1000.0 * 0.45)
+    var ref_area := 2.0 * PI / 4.0 * ref_diameter * ref_diameter
+    var area := float(valve_count()) * PI / 4.0 * pow(valve_diameter_mm(), 2.0)
+    return clampf(sqrt(area / maxf(1.0, ref_area)), 0.70, 1.35)
+
+
+func head_port_cfm() -> float:
+    return clampf(_num("head_port_cfm", 200.0), 50.0, 600.0)
+
+
+func chamber_cc() -> float:
+    return clampf(_num("chamber_cc", 55.0), 20.0, 150.0)
+
+
+func head_flow_scale() -> float:
+    return clampf(sqrt(head_port_cfm() / 200.0), 0.70, 1.35)
+
+
+func exhaust_diameter_mm() -> float:
+    return clampf(_num("exhaust_diameter_mm", 45.0), 20.0, 100.0)
+
+
+func exhaust_length_m() -> float:
+    return clampf(_num("exhaust_length_m", 0.8), 0.1, 3.0)
+
+
+func turbo_size() -> String:
+    var id := String(spec.get("turbo_size", "medium"))
+    return id if TURBO_SIZES.has(id) else "medium"
+
+
+func turbo_scale() -> float:
+    return float(TURBO_SIZES[turbo_size()])
+
+
+func exhaust_backpressure_bar(rpm: float, throttle: float = 1.0) -> float:
+    var flow := maxf(0.0, rpm) / 1000.0 * (1.0 + maxf(0.0, boost_at(rpm))) * (0.35 + 0.65 * clampf(throttle, 0.0, 1.0))
+    var area_ratio := pow(45.0 / exhaust_diameter_mm(), 2.0)
+    var at_size := 0.06 + 0.03 * area_ratio * flow * exhaust_length_m() / 0.8
+    var baseline := 0.06 + 0.03 * flow
+    return clampf(at_size - baseline, -0.08, 2.0)
 
 
 func duration_deg() -> float:
@@ -98,7 +236,7 @@ func ve_scale() -> float:
 
 
 func ve_peak_rpm() -> float:
-    return maxf(1200.0, 5.3 * A_SOUND / runner_m() * (duration_deg() / 230.0))
+    return maxf(1200.0, 5.3 * A_SOUND / runner_m() * (duration_deg() / 230.0) * cam_peak_scale())
 
 
 func volumetric_efficiency(rpm: float) -> float:
@@ -109,10 +247,17 @@ func volumetric_efficiency(rpm: float) -> float:
     var x := (rpm - peak) / maxf(1.0, width)
     var shape := maxf(0.25, 1.0 - x * x)
     var vmax := VE_BASE + VE_LIFT_K * (lift_mm() - 8.0) + VE_DUR_K * (duration_deg() - 200.0)
-    return clampf(vmax * shape * ve_scale(), 0.30, 1.30)
+    vmax *= scavenge_factor() * cam_flow_scale() * valve_area_scale()
+    vmax *= head_flow_scale()
+    vmax *= exp(-exhaust_backpressure_bar(rpm) * 0.15)
+    return clampf(vmax * shape * ve_scale(), 0.25, 1.40)
 
 
 func boost_at(rpm: float) -> float:
+    return boost_at_raw(rpm) * turbo_scale()
+
+
+func boost_at_raw(rpm: float) -> float:
     var pts: Array = spec.get("boost_curve", [])
     if pts.is_empty():
         return 0.0
@@ -169,7 +314,8 @@ func cycle_efficiency() -> float:
 func indicated_efficiency() -> float:
     if is_electric():
         return cycle_efficiency()
-    return cycle_efficiency() * (0.98 if is_diesel() else 0.96) * ETA_HT
+    var breathing := 0.86 if is_two_stroke() else (0.92 if is_rotary() else 1.0)
+    return cycle_efficiency() * (0.98 if is_diesel() else 0.96) * ETA_HT * breathing
 
 
 func friction_mean_pressure_pa(rpm: float) -> float:
@@ -184,7 +330,8 @@ func pumping_mean_pressure_pa(rpm: float) -> float:
     if is_diesel():
         return PMEP_0 * 1e5
     var krpm := rpm / 1000.0
-    return (PMEP_0 + PMEP_1 * krpm * krpm) * 1e5
+    var exhaust := exhaust_backpressure_bar(rpm) * 1e5
+    return (PMEP_0 + PMEP_1 * krpm * krpm) * 1e5 + exhaust
 
 
 func indicated_power_kw(rpm: float, throttle: float = 1.0,
@@ -198,7 +345,7 @@ func indicated_power_kw(rpm: float, throttle: float = 1.0,
     var p_man := lerpf(ambient_p * 0.10, p_wot, t)
     var t_man := manifold_temperature(rpm, ambient_t)
     var rho := p_man / (R_AIR * t_man)
-    var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / 120.0
+    var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / flow_divisor()
     var afr := lerpf(float(AFR_STOICH[fuel()]), float(AFR_POWER[fuel()]), t)
     var mdot_f := mdot_a / afr
     return mdot_f * float(LHV[fuel()]) * indicated_efficiency() / 1000.0
@@ -235,7 +382,7 @@ func fuel_flow_kg_s(rpm: float, throttle: float = 1.0,
     var t := clampf(throttle, 0.0, 1.0)
     var p_man := lerpf(ambient_p * 0.10, manifold_pressure(rpm, ambient_p), t)
     var rho := p_man / (R_AIR * manifold_temperature(rpm, ambient_t))
-    var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / 120.0
+    var mdot_a := volumetric_efficiency(rpm) * rho * displacement() * rpm / flow_divisor()
     var afr := lerpf(float(AFR_STOICH[fuel()]), float(AFR_POWER[fuel()]), t)
     return mdot_a / afr
 
@@ -330,7 +477,8 @@ func knock_index(rpm: float, throttle: float = 1.0, octane_ron: float = 95.0) ->
     var cr_limit := 11.0 + (octane_ron - 90.0) * 0.45
     var temp_penalty := maxf(0.0, (t_man - 320.0) / 60.0) * 0.35
     var boost_penalty := boost_at(rpm) * 0.45
-    return maxf(0.0, (cr + temp_penalty + boost_penalty) / cr_limit - 1.0)
+    var chamber_penalty := clampf((50.0 - chamber_cc()) / 200.0, -0.05, 0.20)
+    return maxf(0.0, (cr + temp_penalty + boost_penalty + chamber_penalty) / cr_limit - 1.0)
 
 
 func _electric_power_kw(rpm: float, throttle: float) -> float:

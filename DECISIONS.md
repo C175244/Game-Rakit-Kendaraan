@@ -284,3 +284,15 @@ palet bisa berubah tanpa memigrasi save.
 
 Alasan: kesalahan kelistrikan harus punya gejala yang bisa dilihat (lampu
 redup, wiper lambat, peringatan HUD), bukan hanya angka di panel.
+
+## 39. Siklus mesin dan material memakai pengali, bukan model baru
+
+Keputusan: 2-tak dan rotary memakai model 0D yang sama dengan pembagi aliran
+60 (bukan 120) dan faktor pembilasan. Material piston dan batang mengubah
+massa, kekuatan luluh, dan batas putaran. Klep, port head, cam, knalpot, dan
+turbo menjadi pengali VE atau backpressure. Semua nilai material dan siklus
+disimpan di data mesin, jadi template baru tidak perlu kode baru.
+
+Alasan: model 0D sudah dikalibrasi pada 10 mesin. Menambah model baru berisiko
+merusak kalibrasi; pengali menjaga mesin lama tetap sama (uji kalibrasi 815
+masih lulus) sambil memberi pilihan yang terasa berbeda di lab mesin.
