@@ -383,3 +383,12 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
   menskalakan nilai lama agar tidak menumpuk.
 - Fog dan warna langit/tanah mengikuti profil. Pemilihan peta dan cuaca ada
   di Pengaturan.
+
+## 24. Emisi dan Uji KIR
+- CO2 = konsumsi L/100 km x 23,10 g/km (bensin) atau 26,80 (diesel).
+- CO/HC naik saat mesin rusak atau katalis dingin/rusak; NOx naik dengan beban,
+  diesel, dan ketinggian; PM hanya diesel dan mesin aus.
+- Standar Euro 3/4/5 punya batas CO/HC/NOx/PM sendiri; default Euro 4.
+- Uji KIR memeriksa emisi, 2 lampu depan + lampu belakang, kampas rem, ban
+  (tekanan, aus, bocor), kaca, bodi, dan rangka. Hasil bisa diabaikan lewat
+  `Tetap jalan`; flag disimpan di save.

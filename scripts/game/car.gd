@@ -1311,6 +1311,17 @@ func _consumption() -> float:
     return measured if measured > 0.5 else base
 
 
+func emissions() -> Dictionary:
+    if engine == null:
+        return EmissionsSystem.estimate("petrol", float(vehicle_data.get("fuel_l_100km", 8.0)))
+    var fuel_type := String(engine.spec.get("fuel", "petrol"))
+    var rev_limit := maxf(engine.rev_limit_rpm(), 1.0)
+    var load := clampf(throttle * 0.75 + engine_rpm / rev_limit * 0.25, 0.0, 1.0)
+    var catalyst := clampf(1.0 - engine_damage * 0.8, 0.2, 1.0)
+    return EmissionsSystem.estimate(fuel_type, _consumption(), load,
+        clampf(1.0 - engine_damage, 0.0, 1.0), catalyst, altitude_m)
+
+
 func _range_km() -> float:
     if fuel == null:
         return 0.0
@@ -1474,6 +1485,7 @@ func state() -> Dictionary:
         "engine_name": String(engine.spec.get("name", "")) if engine != null else "",
         "power_kw": engine.brake_power_kw(engine_rpm, throttle) if engine != null else 0.0,
         "torque_nm": engine.brake_torque_nm(engine_rpm, throttle) if engine != null else 0.0,
+        "co2_g_km": emissions().get("co2_g_km", 0.0),
         "weather": weather_id,
         "ambient_c": ambient_c,
         "altitude_m": altitude_m,

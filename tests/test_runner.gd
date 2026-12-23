@@ -44,6 +44,7 @@ func _ready() -> void:
     _test_differential_multi_axle_suspension()
     _test_connections()
     _test_weather()
+    _test_emissions_and_legal()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1884,6 +1885,62 @@ func _test_weather() -> void:
     check(arena.car.weather_id == "rain", "arena applies weather to the spawned car")
     check(arena.car.ambient_c < 20.0, "arena car gets rain temperature")
     arena.free()
+
+
+func _test_emissions_and_legal() -> void:
+    print("-- emissions and roadworthiness")
+    var petrol := EmissionsSystem.estimate("petrol", 8.0, 0.4, 1.0, 1.0, 0.0)
+    var diesel := EmissionsSystem.estimate("diesel", 12.0, 0.4, 1.0, 1.0, 0.0)
+    var electric := EmissionsSystem.estimate("electric", 0.0)
+    check_near(float(petrol["co2_g_km"]), 184.8, 0.1, "petrol CO2 follows fuel consumption")
+    check_near(float(diesel["co2_g_km"]), 321.6, 0.1, "diesel CO2 follows fuel consumption")
+    check_near(float(electric["co2_g_km"]), 0.0, 0.001, "electric car has zero tailpipe CO2")
+    check(float(diesel["nox_g_km"]) > float(petrol["nox_g_km"]),
+        "diesel emits more NOx than petrol")
+    var broken := EmissionsSystem.estimate("petrol", 8.0, 0.4, 0.2, 0.1, 0.0)
+    check(float(broken["co_g_km"]) > float(petrol["co_g_km"]),
+        "damaged engine and dead catalyst raise CO")
+    var altitude := EmissionsSystem.estimate("petrol", 8.0, 0.4, 1.0, 1.0, 2500.0)
+    check(float(altitude["nox_g_km"]) > float(petrol["nox_g_km"]),
+        "altitude raises NOx")
+    check(EmissionsSystem.passes(petrol, "euro4"), "clean petrol passes Euro 4")
+    check(not EmissionsSystem.passes(broken, "euro4"), "damaged engine fails Euro 4")
+    check(EmissionsSystem.standard("nope") == "euro4", "unknown standard falls back to Euro 4")
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    get_tree().root.add_child(car)
+    car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    car.apply_weather("clear")
+    var clean := LegalSystem.inspect(car)
+    check(bool(clean["passed"]), "clean car passes the roadworthiness test")
+    check(Array(clean["checks"]).size() == 7, "roadworthiness reports seven checks")
+    check(float(car.emissions()["co2_g_km"]) > 0.0, "car reports CO2")
+    car.body_damage = 0.9
+    car.glass_damage = 0.9
+    car.brake_wear = 0.9
+    car.punctured = true
+    var failed := LegalSystem.inspect(car)
+    check(not bool(failed["passed"]), "damaged car fails the roadworthiness test")
+    var failed_ids: Array[String] = []
+    for check in failed["checks"]:
+        if not bool(check["ok"]):
+            failed_ids.append(String(check["id"]))
+    check(failed_ids.has("bodi") and failed_ids.has("ban"), "failed checks identify body and tires")
+    car.free()
+
+    GameState.progress["legal_ignored"] = false
+    LegalSystem.ignore(true)
+    check(bool(GameState.progress.get("legal_ignored", false)), "roadworthiness can be ignored")
+    LegalSystem.ignore(false)
+    check(not bool(GameState.progress.get("legal_ignored", true)), "ignore flag can be cleared")
+    var panel := LegalPanel.new()
+    get_tree().root.add_child(panel)
+    check(panel._status.text.length() > 0, "roadworthiness panel shows a status")
+    check(panel._rows.get_child_count() == 7, "roadworthiness panel lists all checks")
+    panel.free()
+    GameState.blueprint = {}
 
 
 func _test_help() -> void:

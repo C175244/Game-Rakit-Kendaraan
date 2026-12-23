@@ -21,13 +21,13 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
-| F. Fisika dan kimia | 25 | 13 | 6 | 6 |
+| F. Fisika dan kimia | 25 | 14 | 6 | 5 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
-| W. Dunia, mode, pengujian | 16 | 4 | 4 | 8 |
+| W. Dunia, mode, pengujian | 16 | 5 | 4 | 7 |
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **178** | **39** | **23** |
+| **Total** | **240** | **180** | **39** | **21** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -281,7 +281,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | F05 | Rasio udara-bahan bakar | SELESAI | AFR per bahan bakar |
 | F06 | Oktan dan cetane | SEBAGIAN | Oktan untuk detonasi; cetane belum |
 | F07 | Detonasi | SEBAGIAN | Indeks peringatan, bukan model waktu-nyata |
-| F08 | Emisi | BELUM | Belum ada |
+| F08 | Emisi | SELESAI | Estimasi CO2 dari konsumsi, CO/HC/NOx/PM dari beban, kesehatan mesin, katalis, dan ketinggian (tes) |
 | F09 | Inersia | SELESAI | Massa piston/katup, gaya inersia |
 | F10 | Tegangan dan faktor keamanan | SELESAI | EngineStress + tes |
 | F11 | Kelelahan material | BELUM | Belum ada akumulasi siklus |
@@ -339,7 +339,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | W12 | Alat uji: tanjakan, beban, jarak pengereman, grafik | SEBAGIAN | Jarak pengereman dihitung; tanjakan/beban/grafik belum |
 | W13 | Sandbox semua part gratis | SELESAI | Rakit dari menu gratis; biaya hanya di "Rakit & beli" dari Karier |
 | W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | SELESAI | 6 kontrak, upah, reputasi, level bengkel, beli part di Rakit & beli, upgrade bengkel |
-| W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | BELUM | Belum ada |
+| W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | SELESAI | Panel Uji KIR: emisi Euro 4, lampu, rem, ban, kaca, bodi, rangka; status lulus/gagal dan tombol Tetap jalan (tes) |
 | W16 | Mulai dari mesin, rangka, atau kendaraan template | SEBAGIAN | Template kendaraan bisa; mulai dari mesin/rangka belum |
 
 ## H. Tahap pengerjaan (SPEC bagian 11)
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1076 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1094 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

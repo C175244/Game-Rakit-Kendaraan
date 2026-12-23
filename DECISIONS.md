@@ -376,3 +376,10 @@ Keputusan: cuaca mengubah ambient, grip, cooling, dan densitas udara secara
 global untuk seluruh arena. Alasan: satu arena hanya punya satu kondisi dan
 model sederhana ini teruji tanpa grid cuaca. Batas: belum ada genangan lokal,
 angin, hujan yang mengubah suhu ban per roda, atau salju yang menumpuk.
+
+## 51. Emisi dihitung dari konsumsi dan faktor kondisi
+Keputusan: emisi memakai CO2 per liter bahan bakar, lalu CO/HC/NOx/PM dari
+beban, kesehatan mesin, katalis, jenis bahan bakar, dan ketinggian. Alasan:
+tidak ada sensor gas atau siklus WLTP; model faktor ini cukup untuk Uji KIR
+dan memberi umpan balik servis. Batas: bukan model pembakaran per siklus atau
+sertifikasi emisi nyata.

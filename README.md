@@ -83,6 +83,13 @@ kecil membuat lampu redup atau wiper berhenti; kabel panas dan relay mati
 muncul sebagai peringatan di HUD. Pilihan cat 6 warna ikut tersimpan di
 blueprint.
 
+## Emisi dan Uji KIR
+
+Menu Uji KIR menghitung CO2, CO, HC, NOx, dan PM dari konsumsi, beban, kondisi
+mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
+kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
+ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
+
 ## Cuaca dan peta
 
 Pengaturan menyediakan lima cuaca: cerah, hujan, salju, kabut, dan gurun.

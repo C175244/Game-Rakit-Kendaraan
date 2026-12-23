@@ -60,6 +60,11 @@ func _ready() -> void:
     await _settle()
     _save("res://build/shot_service_bottom.png")
     service.queue_free()
+    var legal := LegalPanel.new()
+    get_tree().root.add_child(legal)
+    await _settle()
+    _save("res://build/shot_legal.png")
+    legal.queue_free()
     GameState.progress["maintenance"] = {"oil_life": 1.0, "brake_wear": 0.0,
         "tire_wear": 0.0, "distance_km": 0.0, "body_damage": 0.0,
         "glass_damage": 0.0, "chassis_damage": 0.0, "crashes": 0}

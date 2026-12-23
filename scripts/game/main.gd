@@ -43,6 +43,7 @@ func show_menu() -> void:
     menu.drive_requested.connect(show_drive)
     menu.career_requested.connect(show_career)
     menu.service_requested.connect(show_service)
+    menu.legal_requested.connect(show_legal)
     menu.engine_lab_requested.connect(show_engine_lab)
     menu.build_requested.connect(show_build)
     menu.settings_requested.connect(show_settings)
@@ -93,6 +94,14 @@ func show_career() -> void:
 func show_service() -> void:
     _clear()
     var panel := ServicePanel.new()
+    panel.closed.connect(show_menu)
+    add_child(panel)
+    current_screen = panel
+
+
+func show_legal() -> void:
+    _clear()
+    var panel := LegalPanel.new()
     panel.closed.connect(show_menu)
     add_child(panel)
     current_screen = panel
