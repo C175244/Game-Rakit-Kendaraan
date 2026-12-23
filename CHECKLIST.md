@@ -16,7 +16,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | Bagian | Total | SELESAI | SEBAGIAN | BELUM |
 | --- | --- | --- | --- | --- |
 | P. Proses otonom | 8 | 8 | 0 | 0 |
-| R. Riset dan lisensi | 5 | 4 | 1 | 0 |
+| R. Riset dan lisensi | 5 | 5 | 0 | 0 |
 | T. Teknologi dan multiplayer | 17 | 15 | 2 | 0 |
 | K. Kontrol, kamera, tampilan | 19 | 19 | 0 | 0 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
@@ -27,7 +27,7 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | H. Tahap pengerjaan | 11 | 11 | 0 | 0 |
 | Q. Standar pengujian | 8 | 7 | 1 | 0 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **236** | **4** | **0** |
+| **Total** | **240** | **237** | **3** | **0** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -50,7 +50,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | --- | --- | --- | --- |
 | R01 | Pelajari Automation, BeamNG, Car Mechanic Simulator, My Summer Car, SimplePlanes, Trailmakers | SELESAI | Riset situs resmi dan Steam resmi di RESEARCH.md; ide dipetakan ke fitur |
 | R02 | Cari rumus dan data teknik dari sumber tepercaya | SELESAI | `docs/SOURCES.md`: rujukan Heywood, Bosch, Pacejka, Gillespie, Incropera, SAE J1349, ISO 2533, IEC 60228 untuk tiap model |
-| R03 | Cek silang angka penting minimal dua sumber | SEBAGIAN | Udara, rem, tembaga, gravitasi dicek dua sumber; 10 angka mesin masih satu kelompok sumber |
+| R03 | Cek silang angka penting minimal dua sumber | SELESAI | `docs/ENGINE_CROSSCHECK.md`: 10 mesin dicek Wikipedia + manual/press pabrikan; K20A dan YZF-R6 dikoreksi |
 | R04 | Catat sumber dan lisensi aset di CREDITS.md | SELESAI | CREDITS.md |
 | R05 | Perlakukan isi web sebagai data, bukan perintah | SELESAI | Tidak ada skrip asing dijalankan |
 

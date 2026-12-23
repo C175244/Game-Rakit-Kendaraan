@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-236 SELESAI, 4 SEBAGIAN, 0 BELUM.
+237 SELESAI, 3 SEBAGIAN, 0 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -36,6 +36,8 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 - Bodi dan kabin memakai rounded ArrayMesh, pelek alloy lima spoke, dan ban serep
   hanya muncul saat ban kempis. Sumber rumus ada di `docs/SOURCES.md`; 46
   screenshot beserta indeks ada di `docs/screenshots/`.
+- `docs/ENGINE_CROSSCHECK.md` mengecek 10 mesin ke dua sumber. K20A dan YZF-R6
+  dikoreksi ke angka pabrikan. R03 selesai; tinggal tiga pengukuran di HP.
 - Kendaraan punya detail bodi sendiri: bus (jendela), pikap (bak), van (pintu
   belakang), camper (boks atap), motor, dan skuter.
 - Fisika: keausan mesin, kelelahan material, karat, Pacejka, panas kabel,
@@ -103,7 +105,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 ## Lokasi APK dan cara memasang
 
 - APK: `build/RakitKendaraan.apk` (27,9 MB, arm64-v8a, Android 7.0+),
-  md5 `697e010f5e750d0a9fb5c338b6ea9183`, tanda tangan terverifikasi.
+  md5 `1c5620b841f30fd333bb1d1cfd66b33d`, tanda tangan terverifikasi.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -304,7 +306,7 @@ Belum (tercatat di KNOWN_ISSUES):
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Empat item masih SEBAGIAN: cek silang 10 angka mesin dengan sumber kedua (R03) dan tiga item yang butuh HP nyata: FPS 30/60 (T04), ADB (T07), dan ukur FPS/memori/waktu muat (Q08).
+1. Tiga item masih SEBAGIAN dan semuanya butuh HP Android nyata: FPS 30/60 (T04), ADB (T07), dan ukur FPS/memori/waktu muat (Q08).
 2. Jalankan `tests/screenshot_scene.tscn` setelah perubahan visual dan perbarui
    `docs/screenshots/INDEX.md`.
 3. Bagian W: map, cuaca, dan legalitas.

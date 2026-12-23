@@ -25,10 +25,10 @@
   },
   "mass_kg": 59.0,
   "reference": {
-    "peak_power_kw": 87,
+    "peak_power_kw": 94.7,
     "peak_power_rpm": 14500,
     "peak_torque_nm": 65.7,
     "peak_torque_rpm": 10500
   },
-  "notes": "Reference engine. Short runners, very high rpm."
+  "notes": "2006+ YZF-R6: 94.7 kW at 14500 rpm, 65.7 Nm at 10500 rpm, 16500 rpm redline."
 }

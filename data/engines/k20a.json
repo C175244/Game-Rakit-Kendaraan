@@ -25,10 +25,10 @@
   },
   "mass_kg": 148.0,
   "reference": {
-    "peak_power_kw": 147,
-    "peak_power_rpm": 7800,
-    "peak_torque_nm": 193,
-    "peak_torque_rpm": 6100
+    "peak_power_kw": 158,
+    "peak_power_rpm": 8000,
+    "peak_torque_nm": 202,
+    "peak_torque_rpm": 7000
   },
-  "notes": "Reference engine. Tuned intake, high lift cams."
+  "notes": "K20A high-performance JDM variant (Civic Type R EP3): 158 kW at 8000 rpm, 202 Nm at 7000 rpm."
 }

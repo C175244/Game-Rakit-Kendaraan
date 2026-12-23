@@ -55,3 +55,8 @@ diambil dari data pabrikan dan halaman mesin Wikipedia sebagai pembanding:
 Pembanding kedua adalah manual servis/press kit pabrikan untuk tipe yang sama.
 Bila dua sumber berbeda, data JSON memakai angka manual servis dan perbedaan
 dicatat di `notes` mesin.
+
+## Cek silang mesin
+
+Perbandingan sepuluh mesin dengan dua sumber ada di
+[`ENGINE_CROSSCHECK.md`](ENGINE_CROSSCHECK.md).
