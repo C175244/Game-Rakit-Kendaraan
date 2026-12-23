@@ -38,6 +38,7 @@ func _ready() -> void:
     _test_fluids()
     _test_ev_hybrid()
     _test_interior_camper()
+    _test_livery_stickers()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1459,6 +1460,61 @@ func _test_interior_camper() -> void:
     solar_car._update_interior(3600.0)
     check(solar_car.ev.soc > 0.5, "solar panels charge the traction battery")
     solar_car.free()
+
+
+func _test_livery_stickers() -> void:
+    print("-- livery, paint finish, stickers, and car decals")
+    check(LiverySystem.livery_ids().has("rally"), "rally livery is available")
+    check(LiverySystem.sticker_ids().has("nomor"), "number sticker is available")
+    var bad := LiverySystem.normalize({"livery": "unknown", "stickers": [
+        {"id": "nomor"}, {"id": "bad"}, {"id": "api", "z": 4.0}]})
+    check(String(bad["livery"]) == "none", "unknown livery falls back to plain")
+    check(Array(bad["stickers"]).size() == 2, "invalid sticker is dropped")
+    check_near(float(Array(bad["stickers"])[1]["z"]), 1.0, 0.001,
+        "sticker position is clamped")
+    var many: Array = []
+    for i in range(LiverySystem.MAX_STICKERS + 4):
+        many = LiverySystem.add_sticker(many, "pita")
+    check(many.size() == LiverySystem.MAX_STICKERS, "sticker count is capped")
+
+    GameState.blueprint = {}
+    var build := BuildMode.new()
+    get_tree().root.add_child(build)
+    build.livery_id = "rally"
+    build._add_sticker()
+    build._add_sticker()
+    build._sticker_option.select(1)
+    build._add_sticker()
+    var bp := build.blueprint()
+    check(String(bp.get("livery", "")) == "rally", "blueprint stores livery")
+    check(Array(bp.get("stickers", [])).size() == 3, "blueprint stores stickers")
+    check(Array(bp.get("stickers", [])).all(func(s): return s.has("id")),
+        "stickers keep their ids")
+    build.free()
+
+    GameState.blueprint = bp
+    var loaded := BuildMode.new()
+    get_tree().root.add_child(loaded)
+    loaded._load_existing()
+    check(String(loaded.livery_id) == "rally", "build mode loads livery")
+    check(loaded.stickers.size() == 3, "build mode loads stickers")
+    loaded._remove_sticker()
+    check(loaded.stickers.size() == 2, "build mode removes a sticker")
+    loaded.free()
+    GameState.blueprint = {}
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    get_tree().root.add_child(car)
+    car.setup(vehicle, engine_data, bp)
+    check(String(car.livery_id) == "rally", "car receives livery")
+    check(car.stickers.size() == 3, "car receives stickers")
+    check(car.decals.size() >= 7, "car builds livery and sticker decals")
+    check(car._body_mesh.get_child_count() >= 7, "decals are attached to the body")
+    check(car._body_mesh.visible, "livery keeps the painted body visible")
+    check(car._body_mesh.material_override != null, "paint material still exists")
+    car.free()
 
 
 func _test_help() -> void:

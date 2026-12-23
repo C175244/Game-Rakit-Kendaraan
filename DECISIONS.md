@@ -332,3 +332,9 @@ yang ditempatkan bebas. InteriorSystem hanya membaca blueprint dan menghitung
 fungsi (air, daya, camper siap). Tombol Tata camper menambah part yang belum ada.
 Alasan: denah bebas dan fungsi tetap satu sumber data; pemain bisa memindahkan
 atau menghapus part tanpa sistem interior terpisah.
+
+## 44. Decal livery berupa plat tipis, bukan tekstur
+Keputusan: livery dan stiker dibuat dari plat BoxMesh tipis yang menempel di bodi,
+bukan tekstur UV. Alasan: bodi masih primitif dan belum punya UV; plat memberi
+hasil yang terlihat tanpa pipeline tekstur. Batas: decal belum mengikuti lengkung
+bodi dan bisa menonjol pada bodi rakitan yang tidak rata.

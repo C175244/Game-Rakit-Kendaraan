@@ -57,6 +57,9 @@ var oil_life := 1.0
 var fluids: FluidSystem
 var ev: EVSystem
 var interior: Dictionary = {}
+var livery_id := "none"
+var stickers: Array = []
+var decals: Array[Node3D] = []
 var fresh_water_l := 0.0
 var water_level := 1.0
 var cabin_c := 25.0
@@ -147,6 +150,9 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
     blueprint = p_blueprint.duplicate(true) if not p_blueprint.is_empty() else GameState.blueprint.duplicate(true)
+    var finish := LiverySystem.normalize(blueprint)
+    livery_id = String(finish["livery"])
+    stickers = Array(finish["stickers"]).duplicate(true)
     var tires: Dictionary = vehicle.get("tires", {})
     tire_target_kpa = float(tires.get("pressure_kpa", 220.0))
     tire_min_kpa = float(tires.get("min_kpa", 120.0))
@@ -179,8 +185,10 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
         base_mass += ev.pack_mass_kg()
     mass = maxf(60.0, base_mass + _blueprint_extra_mass() + load_kg)
     _build_body()
+    _build_decals()
     _build_blueprint_parts()
-    if not blueprint.get("parts", []).is_empty():
+    if not blueprint.get("parts", []).is_empty() \
+            and livery_id == "none" and stickers.is_empty():
         _body_mesh.visible = false
         _cabin_mesh.visible = false
     _build_wheels(vehicle.get("wheels", {}))
@@ -665,6 +673,100 @@ func _build_fire_visual() -> void:
     _fire_mesh.position = Vector3(0.0, 1.5, -0.9)
     _fire_mesh.visible = on_fire
     add_child(_fire_mesh)
+
+
+func _decal_material(color: Color) -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.metallic = 0.15
+    mat.roughness = 0.45
+    return mat
+
+
+func _decal_plate(parent: Node3D, pos: Vector3, plate_size: Vector3,
+        color: Color) -> MeshInstance3D:
+    var node := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = plate_size
+    node.mesh = mesh
+    node.material_override = _decal_material(color)
+    node.position = pos
+    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    parent.add_child(node)
+    decals.append(node)
+    return node
+
+
+func _side_decal(color: Color, y_frac: float, height_frac: float,
+        length_frac: float, width: float, height: float, length: float) -> void:
+    for side in [-1.0, 1.0]:
+        _decal_plate(_body_mesh,
+            Vector3(side * (width * 0.5 + 0.006), height * y_frac, 0.0),
+            Vector3(0.012, height * height_frac, length * length_frac), color)
+
+
+func _build_decals() -> void:
+    if _body_mesh == null:
+        return
+    var mesh := _body_mesh.mesh as BoxMesh
+    if mesh == null:
+        return
+    var width := mesh.size.x
+    var height := mesh.size.y
+    var length := mesh.size.z
+    var accent := LiverySystem.accent_color(livery_id)
+    var secondary := LiverySystem.secondary_color(livery_id)
+    match livery_id:
+        "stripes":
+            _side_decal(accent, -0.02, 0.10, 0.82, width, height, length)
+            _side_decal(secondary, -0.22, 0.04, 0.70, width, height, length)
+        "rally":
+            _side_decal(accent, 0.05, 0.16, 0.86, width, height, length)
+            _side_decal(secondary, -0.20, 0.05, 0.80, width, height, length)
+            _decal_plate(_body_mesh, Vector3(0.0, height * 0.5 + 0.007, 0.0),
+                Vector3(width * 0.18, 0.014, length * 0.78), accent)
+            _decal_plate(_body_mesh, Vector3(0.0, height * 0.5 + 0.009, length * 0.10),
+                Vector3(width * 0.62, 0.012, length * 0.24), secondary)
+        "flames":
+            _side_decal(accent, -0.02, 0.09, 0.55, width, height, length)
+            for i in 3:
+                var w := width * (0.30 - float(i) * 0.06)
+                var z := -length * 0.22 + float(i) * length * 0.14
+                _decal_plate(_body_mesh, Vector3(0.0, height * 0.5 + 0.008, z),
+                    Vector3(w, 0.012, length * 0.17),
+                    accent if i % 2 == 0 else secondary)
+        "camper":
+            _side_decal(accent, 0.10, 0.11, 0.80, width, height, length)
+            _side_decal(secondary, -0.12, 0.04, 0.76, width, height, length)
+            _decal_plate(_body_mesh, Vector3(0.0, height * 0.5 + 0.008, 0.0),
+                Vector3(width * 0.55, 0.012, length * 0.34), accent)
+        "two_tone":
+            _decal_plate(_body_mesh, Vector3(0.0, height * 0.5 + 0.008, 0.0),
+                Vector3(width * 0.96, 0.014, length * 0.94), accent)
+            _side_decal(accent, 0.30, 0.20, 0.9, width, height, length)
+    var font := ThemeDB.fallback_font
+    for index in range(mini(stickers.size(), LiverySystem.MAX_STICKERS)):
+        var sticker: Dictionary = stickers[index]
+        var color := LiverySystem.sticker_color(String(sticker.get("id", "nomor")))
+        var y := float(sticker.get("y", 0.0)) * height * 0.30
+        var z := float(sticker.get("z", 0.0)) * length * 0.38
+        for side in [-1.0, 1.0]:
+            _decal_plate(_body_mesh,
+                Vector3(side * (width * 0.5 + 0.014), y, z),
+                Vector3(0.014, minf(0.24, height * 0.20),
+                    minf(0.42, length * 0.10)), color)
+            if String(sticker.get("id", "")) == "nomor":
+                var label := Label3D.new()
+                label.text = "7"
+                label.font = font
+                label.font_size = 64
+                label.pixel_size = 0.0024
+                label.modulate = Color(0.08, 0.09, 0.11)
+                label.position = Vector3(side * (width * 0.5 + 0.025), y, z)
+                label.rotation.y = PI * 0.5 * side
+                label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+                _body_mesh.add_child(label)
+                decals.append(label)
 
 
 func _build_wheels(wheels: Dictionary) -> void:

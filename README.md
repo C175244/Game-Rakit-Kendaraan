@@ -40,6 +40,11 @@ pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
 dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
 berbeda.
 
+## Livery dan stiker
+Pilih 6 livery (polos, garis, rally, api, camper, dua warna) dan tambahkan sampai
+10 stiker (nomor, pita, api, bintang, logo). Livery dan stiker tersimpan di
+blueprint dan tampil di bodi mobil.
+
 ## Interior dan camper
 Part interior dan camper bisa ditempatkan bebas: jok, dashboard, kaca, tempat
 tidur, tangki air 80 L, pompa, wastafel, toilet, kompor, kulkas, AC camper,

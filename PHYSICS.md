@@ -317,3 +317,11 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Panel surya mengisi baterai traksi EV/hybrid atau aki 12 V saat berjalan.
 - Camper siap bila ada tempat tidur, tangki+pompa+wastafel, toilet, kompor,
   dan kulkas.
+
+## 17. Livery dan stiker
+- Livery hanya mengubah tampilan: polos, garis, rally, api, camper, dua warna.
+- Stiker maksimal 10, posisi y/z disimpan ternormalisasi -1..1 lalu diskalakan ke
+  ukuran bodi. Stiker nomor memakai Label3D "7".
+- Decal adalah plat tipis di permukaan bodi; tidak menambah massa atau gaya.
+- Bila livery/stiker dipakai pada mobil rakitan, bodi berwarna tetap tampil agar
+  decal punya permukaan.

@@ -43,10 +43,15 @@ var _mass_label: Label
 var _strength_label: Label
 var _material_option: OptionButton
 var paint_id := "merah"
+var livery_id := "none"
+var stickers: Array = []
 var electrical_circuits: Dictionary = ElectricalSystem.default_wires()
 var fluid_circuits: Dictionary = FluidSystem.default_circuits()
 var ev_config: Dictionary = EVSystem.default_config()
 var _paint_option: OptionButton
+var _livery_option: OptionButton
+var _sticker_option: OptionButton
+var _sticker_label: Label
 var _circuit_option: OptionButton
 var _wire_gauge_option: OptionButton
 var _wire_length_slider: HSlider
@@ -294,6 +299,34 @@ func _build_ui() -> void:
     _paint_option.item_selected.connect(_on_paint_selected)
     _props.add_child(_label(GameState.t("paint")))
     _props.add_child(_paint_option)
+
+    _livery_option = OptionButton.new()
+    for id in LiverySystem.livery_ids():
+        _livery_option.add_item(GameState.t("livery_" + String(id)))
+        _livery_option.set_item_metadata(_livery_option.item_count - 1, id)
+    _livery_option.item_selected.connect(_on_livery_selected)
+    _props.add_child(_label(GameState.t("livery")))
+    _props.add_child(_livery_option)
+
+    _sticker_option = OptionButton.new()
+    for id in LiverySystem.sticker_ids():
+        _sticker_option.add_item(GameState.t("sticker_" + String(id)))
+        _sticker_option.set_item_metadata(_sticker_option.item_count - 1, id)
+    _props.add_child(_label(GameState.t("sticker")))
+    var sticker_row := HBoxContainer.new()
+    sticker_row.add_theme_constant_override("separation", 6)
+    sticker_row.add_child(_sticker_option)
+    var add_sticker := Button.new()
+    add_sticker.text = GameState.t("add_sticker")
+    add_sticker.pressed.connect(_add_sticker)
+    sticker_row.add_child(add_sticker)
+    var remove_sticker := Button.new()
+    remove_sticker.text = GameState.t("remove_sticker")
+    remove_sticker.pressed.connect(_remove_sticker)
+    sticker_row.add_child(remove_sticker)
+    _props.add_child(sticker_row)
+    _sticker_label = _label("")
+    _props.add_child(_sticker_label)
 
     _dim_sliders["length"] = _dim_slider(_props, "length", GameState.t("length_m"), 0.1, 5.0, 0.01)
     _dim_sliders["width"] = _dim_slider(_props, "width", GameState.t("width_m"), 0.02, 2.5, 0.01)
@@ -648,6 +681,9 @@ func _load_existing() -> void:
         return
     if data.has("paint"):
         paint_id = String(data.get("paint", "merah"))
+    var finish := LiverySystem.normalize(data)
+    livery_id = String(finish["livery"])
+    stickers = Array(finish["stickers"]).duplicate(true)
     var saved_circuits: Dictionary = data.get("electrical", {}).get("circuits", {})
     for circuit in saved_circuits:
         var wire: Dictionary = saved_circuits[circuit]
@@ -727,6 +763,12 @@ func _sync_controls() -> void:
     for i in _rim_option.item_count:
         if is_equal_approx(float(_rim_option.get_item_metadata(i)), rim_inch):
             _rim_option.select(i)
+    for i in _paint_option.item_count:
+        if String(_paint_option.get_item_metadata(i)) == paint_id:
+            _paint_option.select(i)
+    for i in _livery_option.item_count:
+        if String(_livery_option.get_item_metadata(i)) == livery_id:
+            _livery_option.select(i)
 
 
 func _row_control(parent: Node, text: String, control: Control) -> void:
@@ -873,6 +915,44 @@ func _update_bolt_label(part: Dictionary) -> void:
 func _on_paint_selected(index: int) -> void:
     paint_id = String(_paint_option.get_item_metadata(index))
     _refresh()
+
+
+func _on_livery_selected(index: int) -> void:
+    livery_id = String(_livery_option.get_item_metadata(index))
+    _sync_livery_ui()
+
+
+func _add_sticker() -> void:
+    if _sticker_option.selected < 0 or stickers.size() >= LiverySystem.MAX_STICKERS:
+        return
+    var id := String(_sticker_option.get_item_metadata(_sticker_option.selected))
+    stickers = LiverySystem.add_sticker(stickers, id)
+    _sync_livery_ui()
+
+
+func _remove_sticker() -> void:
+    if not stickers.is_empty():
+        stickers.pop_back()
+    _sync_livery_ui()
+
+
+func _sync_livery_ui() -> void:
+    if _sticker_label == null:
+        return
+    if _livery_option != null:
+        for i in _livery_option.item_count:
+            if String(_livery_option.get_item_metadata(i)) == livery_id:
+                _livery_option.select(i)
+    var names: Array[String] = []
+    for item in stickers:
+        names.append(GameState.t("sticker_" + String(item.get("id", ""))))
+    var text := "%s: %s" % [GameState.t("livery"),
+        GameState.t("livery_" + livery_id)]
+    if names.is_empty():
+        text += " | " + GameState.t("no_stickers")
+    else:
+        text += " | %d: %s" % [names.size(), ", ".join(names)]
+    _sticker_label.text = text
 
 
 func _current_circuit() -> String:
@@ -1265,6 +1345,7 @@ func _refresh() -> void:
     _sync_fluid_ui()
     _sync_ev_ui()
     _sync_interior_ui()
+    _sync_livery_ui()
 
 
 func _update_com_line() -> void:
@@ -1756,6 +1837,8 @@ func blueprint() -> Dictionary:
         },
         "wheels": {"rim_inch": rim_inch} if rim_inch > 0.0 else {},
         "paint": paint_id,
+        "livery": livery_id,
+        "stickers": stickers.duplicate(true),
         "electrical": {"circuits": electrical_circuits.duplicate(true)},
         "fluids": {"circuits": FluidSystem.new(fluid_circuits).circuits},
         "ev": EVSystem.new(ev_config).config(),

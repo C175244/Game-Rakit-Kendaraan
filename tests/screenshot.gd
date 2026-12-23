@@ -131,6 +131,16 @@ func _ready() -> void:
         await _settle()
         _save("res://build/shot_build_electrical.png")
         props_scroll.scroll_vertical = 0
+    build.livery_id = "rally"
+    build._sticker_option.select(0)
+    build._add_sticker()
+    build._sticker_option.select(1)
+    build._add_sticker()
+    build._sync_livery_ui()
+    if props_scroll != null:
+        props_scroll.scroll_vertical = 0
+    await _settle()
+    _save("res://build/shot_livery_panel.png")
     build.select_part(6)
     build._open_fabrication()
     await _settle()
@@ -161,6 +171,14 @@ func _ready() -> void:
     await _settle()
     built_car.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
     built_car.camera_rig.mode = 2
+    built_car.camera_rig.drone_yaw = 2.5
+    built_car.camera_rig.drone_pitch = 0.35
+    built_car.camera_rig.drone_distance = 9.0
+    built_car.camera_rig.drone_yaw = 2.2
+    built_car.camera_rig.drone_pitch = 0.25
+    built_car.camera_rig.drone_distance = 7.0
+    await _settle()
+    _save("res://build/shot_livery.png")
     built_car.camera_rig.drone_yaw = 2.5
     built_car.camera_rig.drone_pitch = 0.35
     built_car.camera_rig.drone_distance = 9.0

@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-166 SELESAI, 44 SEBAGIAN, 30 BELUM.
+168 SELESAI, 44 SEBAGIAN, 28 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -79,7 +79,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **958 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **976 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -256,16 +256,19 @@ Belum (tercatat di KNOWN_ISSUES):
 - EV/hybrid: paket baterai seri/paralel, BMS, pendinginan baterai, inverter,
   pengisian, regenerative braking, dan motor bantu hybrid. HUD menampilkan SOC,
   suhu baterai, dan suhu kabin untuk kendaraan listrik.
+- Livery dan stiker: 6 livery dan 5 stiker, tambah/hapus stiker (maksimal 10),
+  tersimpan di blueprint, dan tampil sebagai decal di bodi mobil.
 - Interior/camper: jok, dashboard, kaca, tempat tidur, tangki air 80 L, pompa,
   wastafel, toilet, kompor, kulkas, AC camper, panel surya, dan inverter.
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 958 lulus.
+- Tes: 976 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 
-1. Bagian S: sistem kustom (93 dari 104 selesai); lanjut ke stiker dan livery.
+1. Bagian S: sistem kustom (95 dari 104 selesai); sisa geometri suspensi dan
+   editor bentuk bebas (vertex, ekstrusi, lengkung).
 2. Bagian D yang masih SEBAGIAN: getaran, keausan ban, dan diagnosis.
 3. Bagian W: map, cuaca, dan legalitas.
 4. Update CHECKLIST/PROGRESS, tes, screenshot, APK tiap tahap.
