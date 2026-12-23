@@ -615,6 +615,23 @@ func knock_index(rpm: float, throttle: float = 1.0, octane_ron: float = 95.0) ->
     return maxf(0.0, (cr + temp_penalty + boost_penalty + advance_penalty + chamber_penalty) / cr_limit - 1.0)
 
 
+func cetane_index(rpm: float, throttle: float = 1.0, cetane_number: float = 51.0,
+        ambient_c: float = 20.0) -> float:
+    if not is_diesel():
+        return 0.0
+    var cold := clampf((20.0 - ambient_c) / 40.0, 0.0, 0.8)
+    var low_quality := clampf((51.0 - cetane_number) / 20.0, -0.2, 0.8)
+    var load := clampf(throttle, 0.0, 1.0) * 0.15
+    return maxf(0.0, cold + low_quality + load - clampf(rpm / 3000.0, 0.0, 0.35))
+
+
+func ignition_delay_ms(rpm: float, throttle: float = 1.0, cetane_number: float = 51.0,
+        ambient_c: float = 20.0) -> float:
+    if not is_diesel():
+        return 0.0
+    return 1.4 + cetane_index(rpm, throttle, cetane_number, ambient_c) * 5.0
+
+
 func _electric_power_kw(rpm: float, throttle: float) -> float:
     var base_torque := _num("motor_torque_nm", 240.0)
     var base_rpm := _num("motor_base_rpm", 4500.0)

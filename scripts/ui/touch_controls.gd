@@ -17,11 +17,15 @@ var _clutch_pressed := false
 var _buttons: Array[Button] = []
 var _scale := 1.0
 var _drag_active := false
+var _steer_box: HBoxContainer
+var _pedal_box: HBoxContainer
+var control_side := "right"
 
 
 func _ready() -> void:
     layer = 5
     _scale = float(GameState.settings.get("button_scale", 1.0))
+    control_side = String(GameState.settings.get("control_side", "right"))
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -30,14 +34,18 @@ func _ready() -> void:
 
     var steer_box := HBoxContainer.new()
     steer_box.add_theme_constant_override("separation", 12)
-    _place(steer_box, Vector2(20.0, view.y - 210.0 * _scale), Vector2(300.0, 150.0) * _scale)
+    _steer_box = steer_box
+    var steer_x := 20.0 if control_side != "left" else view.x - 320.0 * _scale
+    _place(steer_box, Vector2(steer_x, view.y - 210.0 * _scale), Vector2(300.0, 150.0) * _scale)
     root.add_child(steer_box)
     _make_button(steer_box, "<", Vector2(140.0, 120.0) * _scale, _on_left_down, _on_left_up)
     _make_button(steer_box, ">", Vector2(140.0, 120.0) * _scale, _on_right_down, _on_right_up)
 
     var pedal_box := HBoxContainer.new()
     pedal_box.add_theme_constant_override("separation", 12)
-    _place(pedal_box, Vector2(view.x - 470.0 * _scale, view.y - 230.0 * _scale),
+    _pedal_box = pedal_box
+    var pedal_x := view.x - 470.0 * _scale if control_side != "left" else 20.0
+    _place(pedal_box, Vector2(pedal_x, view.y - 230.0 * _scale),
         Vector2(450.0, 180.0) * _scale)
     root.add_child(pedal_box)
     _make_button(pedal_box, GameState.t("clutch"), Vector2(120.0, 90.0) * _scale,
@@ -92,11 +100,11 @@ func _ready() -> void:
     top3.add_theme_constant_override("separation", 8)
     _place(top3, Vector2(18.0, 300.0 * _scale), Vector2(410.0, 50.0) * _scale)
     root.add_child(top3)
-    _make_button(top3, GameState.t("signal_left"), Vector2(120.0, 46.0) * _scale,
+    _make_button(top3, GameState.t("signal_left"), Vector2(120.0, 52.0) * _scale,
         func(): if car != null: car.toggle_left_signal(), func(): pass)
-    _make_button(top3, GameState.t("signal_right"), Vector2(120.0, 46.0) * _scale,
+    _make_button(top3, GameState.t("signal_right"), Vector2(120.0, 52.0) * _scale,
         func(): if car != null: car.toggle_right_signal(), func(): pass)
-    _make_button(top3, GameState.t("hazards"), Vector2(120.0, 46.0) * _scale,
+    _make_button(top3, GameState.t("hazards"), Vector2(120.0, 52.0) * _scale,
         func(): if car != null: car.toggle_hazards(), func(): pass)
 
 

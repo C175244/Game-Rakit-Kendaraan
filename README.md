@@ -91,7 +91,8 @@ kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
 ## Blueprint dan jaringan
-Di Pengaturan ada Ekspor/Impor blueprint JSON lewat FileDialog. Fondasi
+Di Pengaturan ada Ekspor/Impor blueprint JSON lewat FileDialog, posisi
+kontrol Kanan/Kiri, dan kualitas adaptif. Fondasi
 multiplayer (TCP, otoritas server, sanitasi input, snapshot) dijelaskan di
 `NETWORK.md`.
 

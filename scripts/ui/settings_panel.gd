@@ -12,6 +12,7 @@ var _vehicle: OptionButton
 var _weather: OptionButton
 var _map: OptionButton
 var _blueprint_status: Label
+var _control_side: OptionButton
 
 
 func _export_blueprint() -> void:
@@ -91,6 +92,13 @@ func _ready() -> void:
         String(GameState.settings.get("quality", "medium")), 1)
     _quality.item_selected.connect(_on_quality)
     _row(box, GameState.t("quality"), _quality)
+
+    _control_side = OptionButton.new()
+    _control_side.add_item(GameState.t("right_handed"), 0)
+    _control_side.add_item(GameState.t("left_handed"), 1)
+    _control_side.selected = 0 if String(GameState.settings.get("control_side", "right")) == "right" else 1
+    _control_side.item_selected.connect(_on_control_side)
+    _row(box, GameState.t("control_side"), _control_side)
 
     _sim_depth = OptionButton.new()
     _sim_depth.add_item(GameState.t("sim_basic"), 0)
@@ -209,6 +217,11 @@ func _on_language(index: int) -> void:
 func _on_quality(index: int) -> void:
     GameState.settings["quality"] = ["low", "medium", "high"][index]
     _apply_quality()
+    GameState.save_game()
+
+
+func _on_control_side(index: int) -> void:
+    GameState.settings["control_side"] = "right" if index == 0 else "left"
     GameState.save_game()
 
 

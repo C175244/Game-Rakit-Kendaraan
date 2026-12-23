@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-211 SELESAI, 29 SEBAGIAN, 0 BELUM.
+221 SELESAI, 19 SEBAGIAN, 0 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -25,8 +25,10 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   angkat klep, panjang intake, batas putaran, pegas klep, gaya pegas, dan
   radiator. Grafik tenaga/torsi, peringatan valve float, tabrakan klep-piston,
   detonasi, dan overheat muncul langsung.
-- Pengaturan: ekspor/impor blueprint JSON, panel perangkat, dan kualitas
-  adaptif yang menurunkan resolusi 3D saat FPS rendah.
+- Pengaturan: ekspor/impor blueprint JSON, panel perangkat, kualitas
+  adaptif, dan posisi kontrol Kanan/Kiri.
+- Mesin diesel punya angka cetane dan ignition delay dingin; bensin memakai
+  oktan untuk detonasi.
 - Fisika: keausan mesin, kelelahan material, karat, Pacejka, panas kabel,
   oli bertekanan/film, transfer beban memanjang-melintang, dan
   downforce memengaruhi gaya mesin/rem.
@@ -92,7 +94,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 ## Lokasi APK dan cara memasang
 
 - APK: `build/RakitKendaraan.apk` (27,9 MB, arm64-v8a, Android 7.0+),
-  md5 `cf1436e1dbf45fee34429af05f8c13a1`, tanda tangan terverifikasi.
+  md5 `59d086257fc6dadc52f92b55b5b13898`, tanda tangan terverifikasi.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -100,7 +102,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1276 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1287 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -289,7 +291,7 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1276 lulus.
+- Tes: 1287 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

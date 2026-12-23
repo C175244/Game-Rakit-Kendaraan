@@ -56,6 +56,7 @@ func _ready() -> void:
     _test_tire_pacejka_schedule()
     await _test_network()
     _test_performance_guard()
+    _test_touch_targets()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1601,6 +1602,11 @@ func _test_suspension_geometry() -> void:
     var saved: Dictionary = bp.get("suspension", {})
     check_near(float(saved.get("camber_deg", 0.0)), -2.2, 0.001, "blueprint saves camber")
     check_near(float(saved.get("ackermann_pct", 0.0)), 0.9, 0.001, "blueprint saves Ackermann")
+    var before_pinch: float = build._distance
+    var pinch := InputEventMagnifyGesture.new()
+    pinch.factor = 1.8
+    build._unhandled_input(pinch)
+    check(build._distance < before_pinch, "pinch gesture zooms the build camera in")
     build.free()
 
     var vehicle := PartDB.vehicle("sedan_template")
@@ -1699,6 +1705,11 @@ func _test_freeform_shapes() -> void:
     var bp := build.blueprint()
     check(Array(bp.get("parts", [])).size() == 1, "freeform part is in the blueprint")
     check(bp.get("parts", [])[0].has("shape"), "blueprint saves the shape")
+    var before_pinch: float = build._distance
+    var pinch := InputEventMagnifyGesture.new()
+    pinch.factor = 1.8
+    build._unhandled_input(pinch)
+    check(build._distance < before_pinch, "pinch gesture zooms the build camera in")
     build.free()
 
     var vehicle := PartDB.vehicle("sedan_template")
@@ -1835,6 +1846,11 @@ func _test_connections() -> void:
     check(Array(bp.get("connections", [])).size() == 1, "blueprint saves the joint")
     build.remove_connections_for("plate_1")
     check(build.connections.is_empty(), "removing a part can clear its joints")
+    var before_pinch: float = build._distance
+    var pinch := InputEventMagnifyGesture.new()
+    pinch.factor = 1.8
+    build._unhandled_input(pinch)
+    check(build._distance < before_pinch, "pinch gesture zooms the build camera in")
     build.free()
 
     var vehicle := PartDB.vehicle("sedan_template")
@@ -2291,6 +2307,17 @@ func _test_wire_heat_connections() -> void:
         check(device.has(key), "device diagnostics include " + key)
     check(String(device["screen"]).contains("x"), "device diagnostics report screen size")
     check(not DeviceInfo.summary().is_empty(), "device summary is readable")
+    var diesel := _engine("2kd_ftv")
+    check(diesel.is_diesel(), "2KD engine runs on diesel")
+    check(diesel.cetane_index(200.0, 1.0, 51.0, 20.0) <= diesel.cetane_index(200.0, 1.0, 45.0, -5.0),
+        "cold weather and low cetane increase diesel knock")
+    check(diesel.ignition_delay_ms(200.0, 1.0, 60.0, 20.0) < diesel.ignition_delay_ms(200.0, 1.0, 45.0, -5.0),
+        "high cetane shortens diesel ignition delay")
+    check_near(_engine("k20a").ignition_delay_ms(900.0), 0.0, 0.001,
+        "petrol engines do not use cetane delay")
+    var diesel_fuel := FuelSystem.new()
+    diesel_fuel.set_cetane(80.0)
+    check_near(diesel_fuel.cetane, 70.0, 0.001, "cetane is clamped to its range")
     var bp := {"version": 2, "paint": "biru", "parts": [{"type": "body_panel", "pos": [0.0, 0.0, 0.0]}]}
     var bp_path := "user://test_blueprint_export.json"
     check(GameState.save_blueprint(bp_path, bp), "blueprint file can be exported")
@@ -2405,6 +2432,28 @@ func _test_performance_guard() -> void:
     check_near(dropped, 0.85, 0.001, "steady high FPS restores the base scale")
     guard.update(0.0, 1.0)
     check_near(guard.scale, 0.85, 0.001, "missing FPS samples do not change scale")
+
+
+func _test_touch_targets() -> void:
+    print("-- touch target sizes")
+    var controls := TouchControls.new()
+    add_child(controls)
+    check(controls._buttons.size() >= 15,
+        "touch driving controls expose all buttons (%d)" % controls._buttons.size())
+    var too_small := 0
+    for button in controls._buttons:
+        if button.custom_minimum_size.x < 48.0 or button.custom_minimum_size.y < 48.0:
+            too_small += 1
+    check(too_small == 0, "all touch targets are at least 48 px")
+    controls.queue_free()
+
+    GameState.settings["control_side"] = "left"
+    var left := TouchControls.new()
+    add_child(left)
+    check(left._steer_box.position.x > left._pedal_box.position.x,
+        "left-handed layout swaps steering and pedals")
+    left.queue_free()
+    GameState.settings["control_side"] = "right"
 
 
 func _test_help() -> void:
