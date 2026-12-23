@@ -196,3 +196,12 @@ jalan, grip, dan ukuran dunia tidak berbeda. Kontrak memilih map lewat field
 Alasan: memberi variasi visual dan konteks kontrak tanpa sistem streaming atau
 jaringan jalan. Batas: belum ada lalu lintas, pencatatan lap, atau permukaan
 khusus per map.
+
+## 31. Kerusakan tabrakan memakai selisih kecepatan
+
+Keputusan: benturan dihitung dari penurunan kecepatan per frame minimal 5 m/s
+(18 km/j), dengan jeda 1 detik. Bodi penyok >18 km/j, kaca retak >35 km/j,
+rangka retak >55 km/j. Semua disimpan di `maintenance`.
+
+Alasan: tidak perlu mendeteksi kontak per panel, tetap terasa saat menabrak.
+Batas: belum ada deformasi visual, pecahan kaca, part lepas, atau kebocoran.

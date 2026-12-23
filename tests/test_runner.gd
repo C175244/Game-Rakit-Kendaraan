@@ -668,6 +668,9 @@ func _test_maintenance() -> void:
     check(MaintenanceSystem.repair_cost("oil") == 350, "oil service price")
     check(MaintenanceSystem.repair_cost("brakes") == 1200, "brake service price")
     check(MaintenanceSystem.repair_cost("tires") == 1800, "tire service price")
+    check(MaintenanceSystem.repair_cost("body") == 2500, "body repair price")
+    check(MaintenanceSystem.repair_cost("glass") == 1200, "glass repair price")
+    check(MaintenanceSystem.repair_cost("chassis") == 4000, "chassis repair price")
     check(MaintenanceSystem.repair(prog, "oil"), "oil can be changed")
     check_near(MaintenanceSystem.condition(state, "oil"), 1.0, 0.001, "oil is refilled")
     check(int(prog["money"]) == 4650, "oil change deducts money")
@@ -676,6 +679,18 @@ func _test_maintenance() -> void:
     check(MaintenanceSystem.service_all(prog), "service all repairs everything")
     check(int(prog["money"]) == 1650, "service all deducts the total")
     check(MaintenanceSystem.service_cost(prog) == 0, "nothing left to service")
+    state["body_damage"] = 0.4
+    state["glass_damage"] = 0.8
+    state["chassis_damage"] = 0.2
+    check(MaintenanceSystem.status_for(state, "body") == "worn", "dented body is worn")
+    check(MaintenanceSystem.status_for(state, "glass") == "critical", "cracked glass is critical")
+    check(MaintenanceSystem.service_cost(prog) == 7700, "damage adds to service cost")
+    prog["money"] = 20000
+    check(MaintenanceSystem.repair(prog, "body"), "body can be repaired")
+    check_near(MaintenanceSystem.condition(state, "body"), 1.0, 0.001, "body is straight again")
+    check(MaintenanceSystem.repair(prog, "glass"), "glass can be replaced")
+    check(MaintenanceSystem.repair(prog, "chassis"), "chassis can be repaired")
+    check_near(MaintenanceSystem.condition(state, "chassis"), 1.0, 0.001, "chassis is sound again")
     state["oil_life"] = 0.5
     prog["money"] = 100
     check(not MaintenanceSystem.repair(prog, "oil"), "service needs money")
@@ -706,10 +721,25 @@ func _test_maintenance() -> void:
     check(Array(worn_state["warnings"]).has("brake_worn"), "HUD warns about worn brakes")
     car.wear_for_distance(400.0, 0.0)
     check(Array(car.state()["warnings"]).has("tire_worn"), "HUD warns about worn tires")
+    check_near(car.register_speed_drop(2.0), 0.0, 0.001, "small bumps do not damage")
+    check_near(car.register_speed_drop(6.0), 21.6, 0.01, "hard impact returns its speed")
+    check(car.body_damage > 0.0, "hard impact dents the body")
+    check_near(car.glass_damage, 0.0, 0.001, "mild impact keeps the glass")
+    check_near(car.chassis_damage, 0.0, 0.001, "mild impact keeps the chassis")
+    check(int(car.crashes) == 1, "impact counts as a crash")
+    car.register_speed_drop(30.0)
+    check(car.glass_damage > 0.0, "severe impact cracks the glass")
+    check(car.chassis_damage > 0.0, "severe impact cracks the chassis")
+    var crash_state := car.state()
+    check(Array(crash_state["warnings"]).has("body_dent"), "HUD warns about dents")
+    check(Array(crash_state["warnings"]).has("glass_crack"), "HUD warns about cracked glass")
+    check(Array(crash_state["warnings"]).has("chassis_crack"), "HUD warns about a cracked chassis")
     car.distance_m = 2500.0
     car.save_maintenance()
     var saved := MaintenanceSystem.ensure(GameState.progress)
     check_near(float(saved["distance_km"]), 12.5, 0.01, "maintenance saves total distance")
+    check(float(saved["body_damage"]) > 0.0, "maintenance saves body damage")
+    check(int(saved["crashes"]) == 2, "maintenance saves the crash count")
     car.free()
     GameState.progress["maintenance"] = saved_maint if saved_maint != null else null
     if saved_maint == null:

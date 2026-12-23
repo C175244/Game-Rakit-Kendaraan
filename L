@@ -22,12 +22,12 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | S. Sistem yang bisa dikustom | 104 | 43 | 19 | 42 |
 | A. Merakit manual | 9 | 3 | 0 | 6 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
-| D. Kerusakan, servis, bantuan | 16 | 0 | 5 | 11 |
+| D. Kerusakan, servis, bantuan | 16 | 0 | 8 | 8 |
 | W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **104** | **51** | **85** |
+| **Total** | **240** | **104** | **54** | **82** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -304,10 +304,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| D01 | Penyok | BELUM | Belum ada |
-| D02 | Retak | BELUM | Belum ada |
+| D01 | Penyok | SEBAGIAN | Bodi penyok dari tabrakan >18 km/j; belum ada deformasi mesh per panel |
+| D02 | Retak | SEBAGIAN | Rangka retak dari tabrakan >55 km/j; belum ada retak visual |
 | D03 | Patah | BELUM | Belum ada |
-| D04 | Kaca pecah | BELUM | Belum ada |
+| D04 | Kaca pecah | SEBAGIAN | Kaca retak dari tabrakan >35 km/j; belum ada pecahan/visual |
 | D05 | Ban bocor | BELUM | Belum ada |
 | D06 | Kebocoran fluida | BELUM | Belum ada |
 | D07 | Korsleting | BELUM | Belum ada |

@@ -1,6 +1,14 @@
 # KNOWN_ISSUES.md
 
-## Map (terbaru)
+## Kerusakan (terbaru)
+
+- Bodi/kaca/rangka rusak dari selisih kecepatan; belum ada deformasi mesh,
+  pecahan kaca, atau panel yang lepas karena tabrakan.
+- Kerusakan tidak memengaruhi handling atau aerodinamika; baru peringatan dan
+  biaya perbaikan.
+- Belum ada ban bocor, kebocoran fluida, korsleting, kebakaran, atau mesin jebol.
+
+## Map
 
 - Sirkuit dan kota hanya dekorasi; grip, permukaan, dan fisika sama dengan arena.
 - Belum ada lalu lintas, pejalan kaki, pencatatan lap, atau jalan bercabang.

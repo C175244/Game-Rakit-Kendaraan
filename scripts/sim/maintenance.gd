@@ -6,7 +6,10 @@ extends RefCounted
 const OIL_INTERVAL_KM := 500.0
 const BRAKE_INTERVAL_KM := 1200.0
 const TIRE_INTERVAL_KM := 900.0
-const REPAIR_COST := {"oil": 350, "brakes": 1200, "tires": 1800}
+const REPAIR_COST := {
+    "oil": 350, "brakes": 1200, "tires": 1800,
+    "body": 2500, "glass": 1200, "chassis": 4000,
+}
 
 
 static func default_state() -> Dictionary:
@@ -15,6 +18,10 @@ static func default_state() -> Dictionary:
         "brake_wear": 0.0,
         "tire_wear": 0.0,
         "distance_km": 0.0,
+        "body_damage": 0.0,
+        "glass_damage": 0.0,
+        "chassis_damage": 0.0,
+        "crashes": 0,
     }
 
 
@@ -36,6 +43,12 @@ static func condition(state: Dictionary, kind: String) -> float:
             return 1.0 - float(state.get("brake_wear", 0.0))
         "tires":
             return 1.0 - float(state.get("tire_wear", 0.0))
+        "body":
+            return 1.0 - float(state.get("body_damage", 0.0))
+        "glass":
+            return 1.0 - float(state.get("glass_damage", 0.0))
+        "chassis":
+            return 1.0 - float(state.get("chassis_damage", 0.0))
     return 1.0
 
 
@@ -74,6 +87,12 @@ static func repair(progress: Dictionary, kind: String) -> bool:
             state["brake_wear"] = 0.0
         "tires":
             state["tire_wear"] = 0.0
+        "body":
+            state["body_damage"] = 0.0
+        "glass":
+            state["glass_damage"] = 0.0
+        "chassis":
+            state["chassis_damage"] = 0.0
     return true
 
 
@@ -95,6 +114,9 @@ static func service_all(progress: Dictionary) -> bool:
     state["oil_life"] = 1.0
     state["brake_wear"] = 0.0
     state["tire_wear"] = 0.0
+    state["body_damage"] = 0.0
+    state["glass_damage"] = 0.0
+    state["chassis_damage"] = 0.0
     return true
 
 

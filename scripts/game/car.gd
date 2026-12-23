@@ -50,7 +50,14 @@ var distance_m := 0.0
 var oil_life := 1.0
 var brake_wear := 0.0
 var tire_wear := 0.0
+var body_damage := 0.0
+var glass_damage := 0.0
+var chassis_damage := 0.0
+var crashes := 0
 var _base_distance_km := 0.0
+var _prev_speed := 0.0
+var _impact_cooldown := 0.0
+const IMPACT_MIN_DROP := 5.0
 
 var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
@@ -216,6 +223,10 @@ func _load_maintenance() -> void:
     oil_life = clampf(float(d["oil_life"]), 0.0, 1.0)
     brake_wear = clampf(float(d["brake_wear"]), 0.0, 1.0)
     tire_wear = clampf(float(d["tire_wear"]), 0.0, 1.0)
+    body_damage = clampf(float(d.get("body_damage", 0.0)), 0.0, 1.0)
+    glass_damage = clampf(float(d.get("glass_damage", 0.0)), 0.0, 1.0)
+    chassis_damage = clampf(float(d.get("chassis_damage", 0.0)), 0.0, 1.0)
+    crashes = int(d.get("crashes", 0))
     _base_distance_km = float(d["distance_km"])
 
 
@@ -229,12 +240,36 @@ func wear_for_distance(km: float, brake_usage: float = 0.0) -> void:
     _apply_wear_grip()
 
 
+func apply_impact(kmh: float) -> void:
+    if kmh < 18.0:
+        return
+    crashes += 1
+    body_damage = clampf(body_damage + (kmh - 18.0) / 120.0, 0.0, 1.0)
+    if kmh > 35.0:
+        glass_damage = clampf(glass_damage + (kmh - 35.0) / 150.0, 0.0, 1.0)
+    if kmh > 55.0:
+        chassis_damage = clampf(chassis_damage + (kmh - 55.0) / 200.0, 0.0, 1.0)
+    vibration = maxf(vibration, clampf(kmh / 60.0, 0.0, 1.0))
+
+
+func register_speed_drop(drop_mps: float) -> float:
+    if drop_mps < IMPACT_MIN_DROP:
+        return 0.0
+    var kmh := drop_mps * 3.6
+    apply_impact(kmh)
+    return kmh
+
+
 func save_maintenance() -> void:
     var d := MaintenanceSystem.ensure(GameState.progress)
     d["oil_life"] = oil_life
     d["brake_wear"] = brake_wear
     d["tire_wear"] = tire_wear
     d["distance_km"] = _base_distance_km + distance_m / 1000.0
+    d["body_damage"] = body_damage
+    d["glass_damage"] = glass_damage
+    d["chassis_damage"] = chassis_damage
+    d["crashes"] = crashes
 
 
 func toggle_low_range() -> bool:
@@ -544,6 +579,13 @@ func _physics_process(dt: float) -> void:
     distance_m += moved
     _last_pos = global_position
     wear_for_distance(moved / 1000.0, brake_input)
+    _impact_cooldown = maxf(0.0, _impact_cooldown - dt)
+    var speed_now := linear_velocity.length()
+    if _impact_cooldown <= 0.0:
+        var hit := register_speed_drop(_prev_speed - speed_now)
+        if hit > 0.0:
+            _impact_cooldown = 1.0
+    _prev_speed = speed_now
     _state_timer += dt
     if _state_timer >= 0.1:
         _state_timer = 0.0
@@ -696,6 +738,12 @@ func state() -> Dictionary:
         warnings.append("brake_worn")
     if tire_wear > 0.8:
         warnings.append("tire_worn")
+    if body_damage > 0.1:
+        warnings.append("body_dent")
+    if glass_damage > 0.1:
+        warnings.append("glass_crack")
+    if chassis_damage > 0.1:
+        warnings.append("chassis_crack")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -716,6 +764,10 @@ func state() -> Dictionary:
         "oil_life": oil_life,
         "brake_wear": brake_wear,
         "tire_wear": tire_wear,
+        "body_damage": body_damage,
+        "glass_damage": glass_damage,
+        "chassis_damage": chassis_damage,
+        "crashes": crashes,
         "next_service_km": MaintenanceSystem.next_oil_service_km(
             {"oil_life": oil_life}),
         "clutch_slip": drivetrain.clutch_slip,

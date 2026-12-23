@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-104 SELESAI, 51 SEBAGIAN, 85 BELUM.
+104 SELESAI, 54 SEBAGIAN, 82 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -44,6 +44,9 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 - Map: arena datar, sirkuit oval (garis tepi + garis start), dan kota (jalan,
   marka, gedung). Kontrak bus memakai kota; kontrak sirkuit memakai sirkuit;
   kontrak lain memakai arena.
+- Kerusakan tabrakan: benturan >18 km/j menyokong bodi, >35 km/j meretakkan
+  kaca, >55 km/j meretakkan rangka. Jumlah kecelakaan dicatat; HUD memberi
+  peringatan. Perbaikan bodi Rp 2.500, kaca Rp 1.200, rangka Rp 4.000.
 - Servis: oli mesin, kampas rem, dan ban punya kondisi 0-100%. Oli habis dalam
   500 km, rem 1.200 km, ban 900 km; rem lebih cepat aus kalau sering diinjak.
   Oli low mengurangi tenaga 15%, rem aus mengurangi daya rem 45%, ban aus
@@ -69,12 +72,12 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **635 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **659 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
   part, muatan karier, keausan/servis, dan integrasi rakit -> kemudikan ->
-  simpan -> muat, plus map sirkuit dan kota.
+  simpan -> muat, plus map sirkuit/kota dan kerusakan tabrakan.
 - `godot --headless --path . tests/smoke_main.tscn` -> **10/10 lulus**: menu
   utama, arena, HUD, tombol sentuh, Lab Mesin, Rakit, Karier, Servis, Pengaturan,
   dan kembali ke menu bisa dibuka tanpa error.
@@ -207,7 +210,9 @@ Belum (tercatat di KNOWN_ISSUES):
   memengaruhi tenaga, rem, serta cengkeraman.
 - Map: sirkuit dan kota bisa dimuat tanpa error; kontrak memilih map yang
   sesuai.
-- Tes: 635 lulus.
+- Kerusakan: benturan ringan/berat diuji; kondisi bodi, kaca, dan rangka
+  tersimpan dan bisa diperbaiki.
+- Tes: 659 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

@@ -84,7 +84,7 @@ func refresh() -> void:
         MaintenanceSystem.next_oil_service_km(state)]
     for child in _rows.get_children():
         child.queue_free()
-    for kind in ["oil", "brakes", "tires"]:
+    for kind in ["oil", "brakes", "tires", "body", "glass", "chassis"]:
         _rows.add_child(_row(state, kind))
     var cost := MaintenanceSystem.service_cost(GameState.progress)
     _all_button.text = "%s (Rp %d)" % [GameState.t("service_all"), cost]
