@@ -66,6 +66,14 @@ var _weld_speed: HSlider
 var _weld_label: Label
 var _weld_button: Button
 var _test_button: Button
+var _fabrication: FabricationPanel
+var marks: Array[Dictionary] = []
+var material_stock := {
+    "steel_mild": 600.0, "steel_chromoly": 120.0, "aluminium": 300.0,
+    "carbon_fiber": 30.0, "fiberglass": 80.0, "plastic_abs": 100.0,
+    "foam": 300.0, "glass": 100.0, "wood_ply": 100.0,
+}
+var _mark_nodes: Array[Node3D] = []
 
 
 func _ready() -> void:
@@ -366,6 +374,7 @@ func _build_ui() -> void:
     _action_button(actions, GameState.t("undo"), _undo_last)
     _action_button(actions, GameState.t("redo"), _redo_last)
     _action_button(actions, GameState.t("measure"), _toggle_measure)
+    _action_button(actions, GameState.t("fabrication"), _open_fabrication)
     _action_button(actions, GameState.t("snap"), _toggle_snap)
     _action_button(actions, GameState.t("save"), _save)
     _action_button(actions, GameState.t("tighten_all"), _tighten_all)
@@ -483,6 +492,7 @@ func _migrate_part(raw: Variant) -> Dictionary:
         "thickness_m": float(part.get("thickness_m", entry.get("thickness_m", 0.002))),
         "pos": part.get("pos", [0.0, 0.0, 0.0]),
         "rot_y": float(part.get("rot_y", 0.0)),
+        "fabrication": part.get("fabrication", {}),
     }
 
 
@@ -521,8 +531,12 @@ func set_weld(index: int, method: String, current_a: float, speed_mm_s: float,
     var part: Dictionary = parts[index]
     var thickness_mm := float(part.get("thickness_m", 0.002)) * 1000.0
     var quality := PartPhysics.weld_quality(method, current_a, speed_mm_s, position, thickness_mm)
+    var clamped := bool(part.get("fabrication", {}).get("clamped", false))
+    if not clamped:
+        quality *= 0.8
     part["weld"] = {"method": method, "current_a": current_a,
-        "speed_mm_s": speed_mm_s, "position": position, "quality": quality}
+        "speed_mm_s": speed_mm_s, "position": position, "quality": quality,
+        "clamped": clamped}
     if index == _selected:
         _update_weld_label(part)
 
@@ -740,6 +754,9 @@ func _refresh_part(index: int) -> void:
     var color := Color(String(resolved["color"]))
     if index == _selected:
         color = color.lightened(0.35)
+    var fab: Dictionary = part.get("fabrication", {})
+    if bool(fab.get("clamped", false)):
+        color = color.lerp(Color(0.55, 0.85, 0.6), 0.25)
     var mat := StandardMaterial3D.new()
     mat.albedo_color = color
     mat.metallic = 0.4
@@ -948,6 +965,13 @@ func add_part(type_id: String, pos: Vector3, rot_y: float = 0.0) -> int:
     if entry.is_empty():
         type_id = "body_panel"
         entry = PartDB.part_entry(type_id)
+    var material_id := String(entry.get("material", "steel_mild"))
+    var mass_kg := _mass_for(type_id, entry.get("dims", [1.0, 0.2, 0.2]),
+        material_id, String(entry.get("profile", "box")),
+        float(entry.get("thickness_m", 0.002)))
+    if not take_material(material_id, mass_kg):
+        _info.text = GameState.t("stock_empty")
+        return -1
     _add_part_node({
         "id": "part_%d_%d" % [Time.get_ticks_usec(), parts.size()],
         "type": type_id,
@@ -958,8 +982,194 @@ func add_part(type_id: String, pos: Vector3, rot_y: float = 0.0) -> int:
         "torque_nm": 0.0,
         "pos": [pos.x, 0.0, pos.z],
         "rot_y": rot_y,
+        "fabrication": {},
     })
     return parts.size() - 1
+
+
+func _mass_for(type_id: String, dims: Array, material: String, profile: String,
+        thickness: float) -> float:
+    var resolved := PartDB.resolve_part({"type": type_id, "dims": dims,
+        "material": material, "profile": profile, "thickness_m": thickness})
+    return maxf(0.0, float(resolved.get("mass_kg", 0.0)))
+
+
+func stock_of(material_id: String) -> float:
+    return float(material_stock.get(material_id, 0.0))
+
+
+func take_material(material_id: String, mass_kg: float) -> bool:
+    if mass_kg <= 0.0:
+        return true
+    if stock_of(material_id) + 0.001 < mass_kg:
+        return false
+    material_stock[material_id] = stock_of(material_id) - mass_kg
+    return true
+
+
+func add_material(material_id: String, mass_kg: float) -> void:
+    material_stock[material_id] = stock_of(material_id) + maxf(0.0, mass_kg)
+
+
+func restock_selected(mass_kg: float = 20.0) -> bool:
+    var part := _selected_part()
+    var material_id := String(part.get("material", "steel_mild"))
+    var data: Dictionary = PartDB.materials.get(material_id, {})
+    var cost := int(round(mass_kg * float(data.get("cost_per_kg", 2.0)) * 5.0))
+    if economy_mode and int(GameState.progress.get("money", 0)) < cost:
+        return false
+    if economy_mode:
+        GameState.progress["money"] = int(GameState.progress.get("money", 0)) - cost
+    add_material(material_id, mass_kg)
+    _refresh()
+    return true
+
+
+func cut_selected(length_cm: float) -> Dictionary:
+    var part := _selected_part()
+    if part.is_empty():
+        return {"ok": false, "reason": "no_part"}
+    var dims := PartPhysics.dims_of(part)
+    var new_length := clampf(length_cm / 100.0, 0.05, dims.x)
+    if dims.x - new_length < 0.005:
+        return {"ok": false, "reason": "too_short"}
+    var material_id := String(part.get("material", "steel_mild"))
+    var old_mass := _mass_for(String(part.get("type", "")), [dims.x, dims.y, dims.z], material_id,
+        String(part.get("profile", "box")), float(part.get("thickness_m", 0.002)))
+    var new_dims := [new_length, dims.y, dims.z]
+    var new_mass := _mass_for(String(part.get("type", "")), new_dims, material_id,
+        String(part.get("profile", "box")), float(part.get("thickness_m", 0.002)))
+    _push_undo()
+    part["dims"] = new_dims
+    var fab: Dictionary = part.get("fabrication", {})
+    fab["cut_length_m"] = new_length
+    part["fabrication"] = fab
+    add_material(material_id, maxf(0.0, old_mass - new_mass))
+    _refresh()
+    return {"ok": true, "length_m": new_length, "offcut_kg": maxf(0.0, old_mass - new_mass)}
+
+
+func drill_selected(diameter_mm: float, count: int) -> Dictionary:
+    var part := _selected_part()
+    if part.is_empty():
+        return {"ok": false, "reason": "no_part"}
+    var dims := PartPhysics.dims_of(part)
+    var limit_mm := minf(dims.y, dims.z) * 1000.0 * 0.6
+    if diameter_mm <= 0.0 or diameter_mm > limit_mm:
+        return {"ok": false, "reason": "too_big"}
+    var fab: Dictionary = part.get("fabrication", {})
+    var total := int(fab.get("holes", 0)) + count
+    if total > 8:
+        return {"ok": false, "reason": "too_many"}
+    var removed := PI * pow(diameter_mm / 2000.0, 2.0) * float(part.get("thickness_m", 0.002))         * 7850.0 * count
+    _push_undo()
+    fab["holes"] = total
+    fab["hole_mm"] = diameter_mm
+    fab["drill_quality"] = clampf(0.95 - maxf(0.0, diameter_mm - limit_mm * 0.7) / maxf(1.0, limit_mm), 0.2, 1.0)
+    part["fabrication"] = fab
+    add_material(String(part.get("material", "steel_mild")), maxf(0.0, removed))
+    _refresh()
+    return {"ok": true, "holes": total, "removed_kg": removed,
+        "quality": float(fab["drill_quality"])}
+
+
+func bend_selected(angle_deg: float) -> Dictionary:
+    var part := _selected_part()
+    if part.is_empty():
+        return {"ok": false, "reason": "no_part"}
+    var profile := String(part.get("profile", "box"))
+    if profile != "tube_round" and profile != "tube_square":
+        return {"ok": false, "reason": "not_tube"}
+    var angle := clampf(angle_deg, 0.0, 120.0)
+    if angle < 1.0:
+        return {"ok": false, "reason": "too_small"}
+    var quality := clampf(1.0 - maxf(0.0, angle - 45.0) / 150.0, 0.2, 1.0)
+    var fab: Dictionary = part.get("fabrication", {})
+    _push_undo()
+    fab["bend_deg"] = angle
+    fab["bend_quality"] = quality
+    fab["bend_cracked"] = angle > 90.0 and quality < 0.7
+    part["fabrication"] = fab
+    _refresh()
+    return {"ok": true, "angle_deg": angle, "quality": quality,
+        "cracked": bool(fab["bend_cracked"])}
+
+
+func toggle_clamp_selected() -> Dictionary:
+    var part := _selected_part()
+    if part.is_empty():
+        return {"ok": false, "reason": "no_part"}
+    var fab: Dictionary = part.get("fabrication", {})
+    fab["clamped"] = not bool(fab.get("clamped", false))
+    part["fabrication"] = fab
+    _refresh()
+    return {"ok": true, "clamped": bool(fab["clamped"])}
+
+
+func add_mark() -> Dictionary:
+    var part := _selected_part()
+    if part.is_empty():
+        return {"ok": false, "reason": "no_part"}
+    var pos: Array = part.get("pos", [0.0, 0.0, 0.0])
+    var dims := PartPhysics.dims_of(part)
+    var mark := {"pos": Vector3(float(pos[0]), 0.05, float(pos[2])),
+        "length_m": dims.x, "part_id": String(part.get("id", ""))}
+    marks.append(mark)
+    _spawn_mark(mark)
+    return {"ok": true, "marks": marks.size(), "length_m": dims.x}
+
+
+func _spawn_mark(mark: Dictionary) -> void:
+    var marker := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.04
+    sphere.height = 0.08
+    marker.mesh = sphere
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(1.0, 0.8, 0.2)
+    mat.emission_enabled = true
+    mat.emission = Color(1.0, 0.6, 0.1)
+    marker.material_override = mat
+    marker.position = mark["pos"]
+    add_child(marker)
+    _mark_nodes.append(marker)
+
+
+func clear_marks() -> void:
+    marks.clear()
+    for node in _mark_nodes:
+        if is_instance_valid(node):
+            node.queue_free()
+    _mark_nodes.clear()
+
+
+func selected_info() -> Dictionary:
+    var part := _selected_part()
+    if part.is_empty():
+        return {}
+    var dims := PartPhysics.dims_of(part)
+    var material_id := String(part.get("material", "steel_mild"))
+    return {
+        "name": PartDB.part_name(String(part.get("type", ""))),
+        "length_cm": dims.x * 100.0,
+        "width_mm": dims.y * 1000.0,
+        "clamped": bool(part.get("fabrication", {}).get("clamped", false)),
+        "stock_kg": stock_of(material_id),
+        "material": PartDB.material_name(material_id),
+        "material_id": material_id,
+    }
+
+
+func _open_fabrication() -> void:
+    if _selected_part().is_empty():
+        _info.text = GameState.t("no_part_selected")
+        return
+    if _fabrication != null:
+        return
+    _fabrication = FabricationPanel.new()
+    _fabrication.build = self
+    _fabrication.closed.connect(func(): _fabrication = null)
+    _layer.add_child(_fabrication)
 
 
 func move_part(index: int, pos: Vector3) -> void:
@@ -1007,6 +1217,7 @@ func _snapshot() -> Array:
     var copy: Array = []
     for part in parts:
         copy.append({
+            "fabrication": part.get("fabrication", {}),
             "id": part.get("id", "part_%d" % Time.get_ticks_usec()),
             "type": part.get("type"),
             "material": part.get("material"),

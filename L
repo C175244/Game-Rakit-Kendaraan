@@ -20,14 +20,14 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | T. Teknologi dan multiplayer | 17 | 10 | 3 | 4 |
 | K. Kontrol, kamera, tampilan | 19 | 14 | 4 | 1 |
 | S. Sistem yang bisa dikustom | 104 | 43 | 19 | 42 |
-| A. Merakit manual | 9 | 3 | 0 | 6 |
+| A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 13 | 6 | 6 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
 | W. Dunia, mode, pengujian | 16 | 3 | 4 | 9 |
 | H. Tahap pengerjaan | 11 | 3 | 4 | 4 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **109** | **57** | **74** |
+| **Total** | **240** | **115** | **57** | **68** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -260,12 +260,12 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| A01 | Alur ambil bahan | BELUM | Belum ada inventori bahan |
-| A02 | Ukur dan tandai | BELUM | Hanya alat ukur jarak |
-| A03 | Potong | BELUM | Belum ada |
-| A04 | Bor | BELUM | Belum ada |
-| A05 | Tekuk | BELUM | Belum ada |
-| A06 | Jepit | BELUM | Belum ada |
+| A01 | Alur ambil bahan | SELESAI | Stok bahan per material; part baru mengurangi stok; sisa potong/geram kembali; tambah 20 kg bahan (tes) |
+| A02 | Ukur dan tandai | SELESAI | Ukur jarak dua titik + tandai posisi part (marker) dan hapus semua tanda (tes) |
+| A03 | Potong | SELESAI | Potong part ke panjang cm; offcut kembali ke stok (tes) |
+| A04 | Bor | SELESAI | Bor diameter dan jumlah lubang; lubang terlalu besar/banyak ditolak; geram kembali (tes) |
+| A05 | Tekuk | SELESAI | Tekuk pipa 1-120 derajat; di atas 90 derajat berisiko retak (tes) |
+| A06 | Jepit | SELESAI | Jepit part; las tanpa jepitan hanya 80% mutu (tes) |
 | A07 | Las dengan metode, arus, kecepatan, posisi | SELESAI | Metode MIG/TIG/arc, arus, kecepatan, posisi; mutu las buruk -> peringatan + part bisa lepas (tes) |
 | A08 | Baut per buah: ukuran, grade, torsi; kurang/lebih kencang punya akibat | SELESAI | Baut per jenis: jumlah, ukuran, grade, torsi; longgar -> getar + lepas saat cepat, lebih -> peringatan (tes) |
 | A09 | Pasang manual atau otomatis, termasuk "kencangkan semua sesuai spesifikasi" | SELESAI | Slider torsi manual per part + tombol Kencangkan semua sesuai spesifikasi (tes) |

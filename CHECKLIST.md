@@ -260,12 +260,12 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| A01 | Alur ambil bahan | BELUM | Belum ada inventori bahan |
-| A02 | Ukur dan tandai | BELUM | Hanya alat ukur jarak |
-| A03 | Potong | BELUM | Belum ada |
-| A04 | Bor | BELUM | Belum ada |
-| A05 | Tekuk | BELUM | Belum ada |
-| A06 | Jepit | BELUM | Belum ada |
+| A01 | Alur ambil bahan | SELESAI | Stok bahan per material; part baru mengurangi stok; sisa potong/geram kembali; tambah 20 kg bahan (tes) |
+| A02 | Ukur dan tandai | SELESAI | Ukur jarak dua titik + tandai posisi part (marker) dan hapus semua tanda (tes) |
+| A03 | Potong | SELESAI | Potong part ke panjang cm; offcut kembali ke stok (tes) |
+| A04 | Bor | SELESAI | Bor diameter dan jumlah lubang; lubang terlalu besar/banyak ditolak; geram kembali (tes) |
+| A05 | Tekuk | SELESAI | Tekuk pipa 1-120 derajat; di atas 90 derajat berisiko retak (tes) |
+| A06 | Jepit | SELESAI | Jepit part; las tanpa jepitan hanya 80% mutu (tes) |
 | A07 | Las dengan metode, arus, kecepatan, posisi | SELESAI | Metode MIG/TIG/arc, arus, kecepatan, posisi; mutu las buruk -> peringatan + part bisa lepas (tes) |
 | A08 | Baut per buah: ukuran, grade, torsi; kurang/lebih kencang punya akibat | SELESAI | Baut per jenis: jumlah, ukuran, grade, torsi; longgar -> getar + lepas saat cepat, lebih -> peringatan (tes) |
 | A09 | Pasang manual atau otomatis, termasuk "kencangkan semua sesuai spesifikasi" | SELESAI | Slider torsi manual per part + tombol Kencangkan semua sesuai spesifikasi (tes) |

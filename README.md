@@ -22,6 +22,13 @@ fisika wajib. Lihat `PROGRESS.md` untuk status tiap tahap dan
 4. Pilih **Lab Mesin** untuk mengubah mesin dan melihat dyno.
 5. Pilih **Rakit** untuk menaruh part di grid.
 
+## Fabrikasi
+
+Tombol Fabrikasi di Build Mode membuka meja kerja: stok bahan, ukur dan tandai,
+potong, bor, tekuk pipa, dan jepit. Part baru memakai stok material; sisa
+potongan dan geram kembali ke stok. Jepit part sebelum mengelas agar mutu las
+maksimal.
+
 ## Kontrol
 
 | Tombol | Fungsi |

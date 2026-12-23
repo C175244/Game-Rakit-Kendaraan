@@ -35,6 +35,7 @@ func _ready() -> void:
     await _test_career()
     await _test_maps()
     await _test_build_integration()
+    await _test_fabrication()
     await _test_integration_drive()
     print("")
     print("=== %d passed, %d failed ===" % [passed, failed])
@@ -292,6 +293,62 @@ func _test_save_load() -> void:
     check(GameState.load_game("user://test_save.json"), "save game read")
     DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
     DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_save.json"))
+
+
+func _test_fabrication() -> void:
+    print("-- fabrication: stock, mark, cut, drill, bend, clamp")
+    GameState.blueprint = {}
+    var build := BuildMode.new()
+    get_tree().root.add_child.call_deferred(build)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    var stock_before := build.stock_of("aluminium")
+    var pipe := build.add_part("body_pipe", Vector3(0.0, 0.0, 0.0))
+    check(pipe == 0, "tube part is placed from stock")
+    check(build.stock_of("aluminium") < stock_before, "placing a part uses material stock")
+    build.select_part(pipe)
+    var length_before := PartPhysics.dims_of(build.parts[pipe]).x
+    var cut := build.cut_selected(100.0)
+    check(bool(cut.get("ok", false)), "tube can be cut")
+    check_near(PartPhysics.dims_of(build.parts[pipe]).x, 1.0, 0.01, "cut sets the new length")
+    check(float(cut.get("offcut_kg", 0.0)) > 0.0, "cut returns an offcut")
+    check(build.stock_of("aluminium") > stock_before - 1.0, "offcut goes back to stock")
+    check(PartPhysics.dims_of(build.parts[pipe]).x < length_before, "cut shortens the part")
+    var drill := build.drill_selected(6.0, 2)
+    check(bool(drill.get("ok", false)), "part can be drilled")
+    check(int(build.parts[pipe]["fabrication"]["holes"]) == 2, "drill stores the hole count")
+    check(not bool(build.drill_selected(200.0, 1).get("ok", true)), "oversized hole is rejected")
+    var bend := build.bend_selected(60.0)
+    check(bool(bend.get("ok", false)), "tube can be bent")
+    check_near(float(build.parts[pipe]["fabrication"]["bend_deg"]), 60.0, 0.01,
+        "bend stores the angle")
+    var hot_bend := build.bend_selected(120.0)
+    check(bool(hot_bend.get("ok", false)), "tube can be bent past 90 degrees")
+    check(bool(hot_bend.get("cracked", false)), "a sharp bend can crack the tube")
+    var clamp := build.toggle_clamp_selected()
+    check(bool(clamp.get("clamped", false)), "part can be clamped")
+    check(bool(build.selected_info()["clamped"]), "clamp state reaches the part info")
+    var second := build.add_part("body_pipe", Vector3(1.0, 0.0, 0.0))
+    build.set_weld(pipe, "mig", 180.0, 4.0, "flat")
+    build.set_weld(second, "mig", 180.0, 4.0, "flat")
+    check(build.weld_quality(pipe) > build.weld_quality(second),
+        "clamped weld is stronger than an unclamped weld")
+    var mark := build.add_mark()
+    check(bool(mark.get("ok", false)) and build.marks.size() == 1, "part can be marked")
+    var stock_restock := build.stock_of("aluminium")
+    check(build.restock_selected(20.0), "material can be restocked")
+    check(build.stock_of("aluminium") > stock_restock, "restock adds material")
+    build.material_stock["aluminium"] = 0.0
+    check(build.add_part("body_pipe", Vector3(2.0, 0.0, 0.0)) == -1,
+        "empty stock blocks a new part")
+    var panel := FabricationPanel.new()
+    panel.build = build
+    add_child(panel)
+    panel._select_mode("cut")
+    check(panel._controls.get_child_count() > 0, "fabrication panel builds tool controls")
+    panel.queue_free()
+    build.queue_free()
+    await get_tree().process_frame
 
 
 func _test_integration_drive() -> void:

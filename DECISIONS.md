@@ -259,3 +259,16 @@ memblokir start; risiko lunak menampilkan penjelasan dan saran dengan pilihan
 Alasan: peringatan harus mendidik, bukan sekadar menghentikan pemain. Undo
 posisi cepat dipakai saat tersangkut atau salah jalur tanpa membuka celah
 menghapus kerusakan akibat tabrakan.
+
+## 37. Fabrikasi manual memakai stok bahan
+
+Keputusan: setiap material punya stok kilogram di Build Mode. Menambah part
+mengurangi stok; memotong mengembalikan offcut; mengebor mengembalikan geram.
+Alat ukur menandai part di lantai, potong mengubah panjang part, bor menyimpan
+diameter dan jumlah lubang, tekuk hanya untuk pipa dan retak di atas 90 derajat,
+jepit menaikkan mutu las dari 80% menjadi 100%. Bahan bisa ditambah 20 kg per
+klik; di mode ekonomi biayanya memakai harga material.
+
+Alasan: alur ambil bahan dan alat harus terasa seperti bengkel nyata, bukan
+menu angka. Semua operasi mengubah data part yang sama sehingga massa, biaya,
+blueprint, dan mobil uji ikut berubah.

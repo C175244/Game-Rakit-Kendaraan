@@ -101,6 +101,12 @@ func _ready() -> void:
     build.select_part(2)
     await _settle()
     _save("res://build/shot_build.png")
+    build.select_part(6)
+    build._open_fabrication()
+    await _settle()
+    build._fabrication._select_mode("drill")
+    await _settle()
+    _save("res://build/shot_fabrication.png")
 
     var blueprint := build.blueprint()
     build.queue_free()
