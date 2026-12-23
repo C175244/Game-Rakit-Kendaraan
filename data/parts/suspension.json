@@ -6,7 +6,13 @@
     "travel_m": 0.22,
     "arb_n_m_deg": 0.0,
     "ride_height_m": 0.22,
-    "cost": 900
+    "cost": 900,
+    "arm_length_m": 0.35,
+    "camber_deg": -0.5,
+    "toe_deg": 0.05,
+    "caster_deg": 3.0,
+    "scrub_radius_m": 0.03,
+    "ackermann_pct": 0.6
   },
   "double_wishbone": {
     "name": "Double wishbone",
@@ -15,7 +21,13 @@
     "travel_m": 0.18,
     "arb_n_m_deg": 800.0,
     "ride_height_m": 0.2,
-    "cost": 1600
+    "cost": 1600,
+    "arm_length_m": 0.42,
+    "camber_deg": -1.0,
+    "toe_deg": 0.03,
+    "caster_deg": 5.0,
+    "scrub_radius_m": 0.02,
+    "ackermann_pct": 0.75
   },
   "offroad_long_travel": {
     "name": "Offroad long travel",
@@ -24,7 +36,13 @@
     "travel_m": 0.34,
     "arb_n_m_deg": 300.0,
     "ride_height_m": 0.3,
-    "cost": 2200
+    "cost": 2200,
+    "arm_length_m": 0.48,
+    "camber_deg": -0.2,
+    "toe_deg": 0.1,
+    "caster_deg": 4.0,
+    "scrub_radius_m": 0.04,
+    "ackermann_pct": 0.5
   },
   "leaf_axle": {
     "name": "Daun rigid axle",
@@ -33,7 +51,13 @@
     "travel_m": 0.16,
     "arb_n_m_deg": 0.0,
     "ride_height_m": 0.24,
-    "cost": 1200
+    "cost": 1200,
+    "arm_length_m": 0.55,
+    "camber_deg": 0.0,
+    "toe_deg": 0.08,
+    "caster_deg": 2.0,
+    "scrub_radius_m": 0.05,
+    "ackermann_pct": 0.35
   },
   "air_ride": {
     "name": "Air suspension",
@@ -42,6 +66,12 @@
     "travel_m": 0.25,
     "arb_n_m_deg": 500.0,
     "ride_height_m": 0.26,
-    "cost": 3500
+    "cost": 3500,
+    "arm_length_m": 0.45,
+    "camber_deg": -0.6,
+    "toe_deg": 0.04,
+    "caster_deg": 4.5,
+    "scrub_radius_m": 0.03,
+    "ackermann_pct": 0.65
   }
 }

@@ -338,3 +338,10 @@ Keputusan: livery dan stiker dibuat dari plat BoxMesh tipis yang menempel di bod
 bukan tekstur UV. Alasan: bodi masih primitif dan belum punya UV; plat memberi
 hasil yang terlihat tanpa pipeline tekstur. Batas: decal belum mengikuti lengkung
 bodi dan bisa menonjol pada bodi rakitan yang tidak rata.
+
+## 45. Geometri suspensi disederhanakan menjadi faktor perilaku
+Keputusan: camber, toe, caster, lengan, scrub radius, dan Ackermann dihitung
+sebagai faktor grip/kestabilan/self-centering, bukan simulasi kinematika titik
+pangsi penuh. Alasan: Godot VehicleWheel3D tidak punya geometri arm; faktor ini
+memberi perbedaan perilaku yang terasa dan teruji. Batas: belum ada bump steer
+per roda, perubahan camber saat roll, atau visual arm yang bergerak.

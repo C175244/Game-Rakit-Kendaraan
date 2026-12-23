@@ -325,3 +325,13 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Decal adalah plat tipis di permukaan bodi; tidak menambah massa atau gaya.
 - Bila livery/stiker dipakai pada mobil rakitan, bodi berwarna tetap tampil agar
   decal punya permukaan.
+
+## 18. Geometri suspensi
+- Setelan: panjang lengan (0,2-0,7 m), camber (-4..4°), toe (-0,6..0,6°),
+  caster (0..12°), scrub radius (0..0,12 m), dan Ackermann (0..100%).
+- Camber -1° memberi grip tertinggi di aspal; semakin jauh dari -1°, grip turun.
+- Lengan lebih pendek menambah camber gain dan cornering, tetapi bump steer naik.
+- Toe-in menambah kestabilan dan drag; toe-out mengurangi kestabilan.
+- Caster menambah self-centering dan feedback setir.
+- Ackermann 0% membuat roda depan paralel; 100% memakai sudut Ackermann penuh.
+- Scrub radius menambah feedback dan drag. Semua nilai disimpan di blueprint.

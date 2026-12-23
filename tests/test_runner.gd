@@ -39,6 +39,7 @@ func _ready() -> void:
     _test_ev_hybrid()
     _test_interior_camper()
     _test_livery_stickers()
+    _test_suspension_geometry()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -1514,6 +1515,79 @@ func _test_livery_stickers() -> void:
     check(car._body_mesh.get_child_count() >= 7, "decals are attached to the body")
     check(car._body_mesh.visible, "livery keeps the painted body visible")
     check(car._body_mesh.material_override != null, "paint material still exists")
+    car.free()
+
+
+func _test_suspension_geometry() -> void:
+    print("-- suspension geometry: camber, toe, caster, arm, Ackermann")
+    var preset: Dictionary = PartDB.suspension_preset("double_wishbone")
+    check(preset.has("camber_deg"), "preset has camber geometry")
+    var cfg := SuspensionGeometry.config({"suspension": {
+        "camber_deg": -9.0, "toe_deg": 4.0, "caster_deg": 40.0,
+        "arm_length_m": 0.01, "ackermann_pct": 3.0}}, preset)
+    check_near(float(cfg["camber_deg"]), -4.0, 0.001, "camber clamps")
+    check_near(float(cfg["toe_deg"]), 0.6, 0.001, "toe clamps")
+    check_near(float(cfg["caster_deg"]), 12.0, 0.001, "caster clamps")
+    check_near(float(cfg["arm_length_m"]), 0.2, 0.001, "arm clamps")
+    check_near(float(cfg["ackermann_pct"]), 1.0, 0.001, "Ackermann clamps")
+
+    var good := SuspensionGeometry.analyze(SuspensionGeometry.config({"suspension": {
+        "camber_deg": -1.0, "toe_deg": 0.05, "caster_deg": 5.0,
+        "arm_length_m": 0.35, "ackermann_pct": 0.8}}, preset))
+    var bad := SuspensionGeometry.analyze(SuspensionGeometry.config({"suspension": {
+        "camber_deg": 2.5, "toe_deg": 0.05, "caster_deg": 1.0,
+        "arm_length_m": 0.65, "ackermann_pct": 0.2}}, preset))
+    check(float(good["grip"]) > float(bad["grip"]), "sensible camber gives more grip")
+    check(float(good["cornering"]) > float(bad["cornering"]), "shorter arm corners harder")
+    check(float(good["self_center"]) > float(bad["self_center"]), "caster self-centers more")
+    var toe_in := SuspensionGeometry.analyze(SuspensionGeometry.config({"suspension": {
+        "toe_deg": 0.4}}, preset))
+    var toe_out := SuspensionGeometry.analyze(SuspensionGeometry.config({"suspension": {
+        "toe_deg": -0.4}}, preset))
+    check(float(toe_in["stability"]) > float(toe_out["stability"]), "toe-in is more stable")
+    check(float(toe_in["drag"]) > 0.0, "toe adds drag")
+
+    var build := BuildMode.new()
+    build.arm_length_m = 0.28
+    build.camber_deg = -2.2
+    build.toe_deg = 0.12
+    build.caster_deg = 6.5
+    build.scrub_radius_m = 0.05
+    build.ackermann_pct = 0.9
+    var bp := build.blueprint()
+    var saved: Dictionary = bp.get("suspension", {})
+    check_near(float(saved.get("camber_deg", 0.0)), -2.2, 0.001, "blueprint saves camber")
+    check_near(float(saved.get("ackermann_pct", 0.0)), 0.9, 0.001, "blueprint saves Ackermann")
+    build.free()
+
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    var car := Car.new()
+    get_tree().root.add_child(car)
+    car.setup(vehicle, engine_data, bp)
+    check_near(float(car.suspension_geometry.get("camber_deg", 0.0)), -2.2, 0.001,
+        "car uses saved camber")
+    check_near(float(car.suspension_geometry.get("ackermann_pct", 0.0)), 0.9, 0.001,
+        "car uses saved Ackermann")
+    check(float(car.state().get("suspension_grip", 0.0)) > 0.0,
+        "car state reports suspension grip")
+    car.steer_input = 0.5
+    car._apply_steering(1.0)
+    var inner: float = car.steer_wheels[0].steering
+    var outer: float = car.steer_wheels[1].steering
+    check(absf(inner - outer) > 0.001, "Ackermann gives different inner and outer angles")
+
+    var zero_bp := bp.duplicate(true)
+    zero_bp["suspension"]["ackermann_pct"] = 0.0
+    zero_bp["suspension"]["toe_deg"] = 0.0
+    var zero_car := Car.new()
+    get_tree().root.add_child(zero_car)
+    zero_car.setup(vehicle, engine_data, zero_bp)
+    zero_car.steer_input = 0.5
+    zero_car._apply_steering(1.0)
+    check(absf(zero_car.steer_wheels[0].steering - zero_car.steer_wheels[1].steering) < 0.001,
+        "zero Ackermann keeps wheels parallel")
+    zero_car.free()
     car.free()
 
 

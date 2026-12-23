@@ -40,6 +40,11 @@ pengapian, ECU stock/sport/race, throttle body dan filter udara, kekentalan
 dan tekanan oli, serta supercharger. Layout V dan boxer memberi getaran
 berbeda.
 
+## Geometri suspensi
+Atur panjang lengan, camber, toe, caster, scrub radius, dan Ackermann. Setelan
+yang buruk mengurangi grip atau kestabilan; setelan baik membuat mobil lebih
+lengket dan setir lebih stabil.
+
 ## Livery dan stiker
 Pilih 6 livery (polos, garis, rally, api, camper, dua warna) dan tambahkan sampai
 10 stiker (nomor, pita, api, bintang, logo). Livery dan stiker tersimpan di

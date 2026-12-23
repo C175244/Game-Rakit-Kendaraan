@@ -16,6 +16,12 @@ var suspension_id := "macpherson"
 var spring_rate_n_mm := 35.0
 var damper_ns_mm := 100.0
 var ride_height_m := 0.22
+var arm_length_m := 0.35
+var camber_deg := -0.5
+var toe_deg := 0.05
+var caster_deg := 3.0
+var scrub_radius_m := 0.03
+var ackermann_pct := 0.60
 var rim_inch := 0.0
 
 var _undo: Array = []
@@ -432,6 +438,18 @@ func _build_ui() -> void:
     _spring_slider.value_changed.connect(func(value: float): spring_rate_n_mm = value; _refresh())
     _damper_slider.value_changed.connect(func(value: float): damper_ns_mm = value; _refresh())
     _ride_slider.value_changed.connect(func(value: float): ride_height_m = value / 100.0; _refresh())
+    var arm_slider := _dim_slider(_props, "arm", GameState.t("arm_length"), 0.2, 0.7, 0.01)
+    var camber_slider := _dim_slider(_props, "camber", GameState.t("camber"), -4.0, 4.0, 0.1)
+    var toe_slider := _dim_slider(_props, "toe", GameState.t("toe"), -0.6, 0.6, 0.02)
+    var caster_slider := _dim_slider(_props, "caster", GameState.t("caster"), 0.0, 12.0, 0.1)
+    var scrub_slider := _dim_slider(_props, "scrub", GameState.t("scrub_radius"), 0.0, 0.12, 0.002)
+    var ackermann_slider := _dim_slider(_props, "ackermann", GameState.t("ackermann"), 0.0, 1.0, 0.05)
+    arm_slider.value_changed.connect(func(value: float): arm_length_m = value; _refresh())
+    camber_slider.value_changed.connect(func(value: float): camber_deg = value; _refresh())
+    toe_slider.value_changed.connect(func(value: float): toe_deg = value; _refresh())
+    caster_slider.value_changed.connect(func(value: float): caster_deg = value; _refresh())
+    scrub_slider.value_changed.connect(func(value: float): scrub_radius_m = value; _refresh())
+    ackermann_slider.value_changed.connect(func(value: float): ackermann_pct = value; _refresh())
     _susp_info = _label("")
     _props.add_child(_susp_info)
 
@@ -708,6 +726,12 @@ func _load_existing() -> void:
         spring_rate_n_mm = float(susp.get("spring_rate_n_mm", spring_rate_n_mm))
         damper_ns_mm = float(susp.get("damper_ns_mm", damper_ns_mm))
         ride_height_m = float(susp.get("ride_height_m", ride_height_m))
+        arm_length_m = float(susp.get("arm_length_m", arm_length_m))
+        camber_deg = float(susp.get("camber_deg", camber_deg))
+        toe_deg = float(susp.get("toe_deg", toe_deg))
+        caster_deg = float(susp.get("caster_deg", caster_deg))
+        scrub_radius_m = float(susp.get("scrub_radius_m", scrub_radius_m))
+        ackermann_pct = float(susp.get("ackermann_pct", ackermann_pct))
     if data.has("wheels"):
         rim_inch = float(data.get("wheels", {}).get("rim_inch", 0.0))
     if data.has("parts"):
@@ -759,6 +783,12 @@ func _sync_controls() -> void:
         _spring_slider.set_value_no_signal(spring_rate_n_mm)
         _damper_slider.set_value_no_signal(damper_ns_mm)
         _ride_slider.set_value_no_signal(ride_height_m * 100.0)
+        _dim_sliders_value("arm", arm_length_m)
+        _dim_sliders_value("camber", camber_deg)
+        _dim_sliders_value("toe", toe_deg)
+        _dim_sliders_value("caster", caster_deg)
+        _dim_sliders_value("scrub", scrub_radius_m)
+        _dim_sliders_value("ackermann", ackermann_pct)
     _sync_suspension_labels()
     for i in _rim_option.item_count:
         if is_equal_approx(float(_rim_option.get_item_metadata(i)), rim_inch):
@@ -1203,10 +1233,22 @@ func _on_rim_selected(index: int) -> void:
     _refresh()
 
 
+func _dim_sliders_value(key: String, value: float) -> void:
+    var slider := _dim_sliders.get(key) as HSlider
+    if slider != null:
+        slider.set_value_no_signal(value)
+
+
 func _sync_suspension_labels() -> void:
     _dim_labels["spring"].text = "%s: %.0f" % [GameState.t("spring_rate"), _spring_slider.value]
     _dim_labels["damper"].text = "%s: %.0f" % [GameState.t("damper"), _damper_slider.value]
     _dim_labels["ride"].text = "%s: %.0f" % [GameState.t("ride_height"), _ride_slider.value]
+    _dim_labels["arm"].text = "%s: %.2f" % [GameState.t("arm_length"), arm_length_m]
+    _dim_labels["camber"].text = "%s: %.1f" % [GameState.t("camber"), camber_deg]
+    _dim_labels["toe"].text = "%s: %.2f" % [GameState.t("toe"), toe_deg]
+    _dim_labels["caster"].text = "%s: %.1f" % [GameState.t("caster"), caster_deg]
+    _dim_labels["scrub"].text = "%s: %.3f" % [GameState.t("scrub_radius"), scrub_radius_m]
+    _dim_labels["ackermann"].text = "%s: %.0f%%" % [GameState.t("ackermann"), ackermann_pct * 100.0]
 
 
 func _on_chassis_selected(index: int) -> void:
@@ -1230,9 +1272,21 @@ func _on_suspension_selected(index: int) -> void:
     spring_rate_n_mm = float(preset.get("spring_rate_n_mm", 35.0))
     damper_ns_mm = float(preset.get("damper_ns_mm", 100.0))
     ride_height_m = float(preset.get("ride_height_m", 0.22))
+    arm_length_m = float(preset.get("arm_length_m", 0.4))
+    camber_deg = float(preset.get("camber_deg", -0.8))
+    toe_deg = float(preset.get("toe_deg", 0.05))
+    caster_deg = float(preset.get("caster_deg", 4.0))
+    scrub_radius_m = float(preset.get("scrub_radius_m", 0.03))
+    ackermann_pct = float(preset.get("ackermann_pct", 0.65))
     _spring_slider.set_value_no_signal(spring_rate_n_mm)
     _damper_slider.set_value_no_signal(damper_ns_mm)
     _ride_slider.set_value_no_signal(ride_height_m * 100.0)
+    _dim_sliders_value("arm", arm_length_m)
+    _dim_sliders_value("camber", camber_deg)
+    _dim_sliders_value("toe", toe_deg)
+    _dim_sliders_value("caster", caster_deg)
+    _dim_sliders_value("scrub", scrub_radius_m)
+    _dim_sliders_value("ackermann", ackermann_pct)
     _sync_suspension_labels()
     _refresh()
 
@@ -1340,6 +1394,8 @@ func _refresh() -> void:
         GameState.t("spring_rate"), spring_rate_n_mm,
         GameState.t("damper"), damper_ns_mm,
         GameState.t("ride_height"), ride_height_m * 1000.0]
+    _susp_info.text += "\n" + SuspensionGeometry.summary(SuspensionGeometry.analyze(
+        SuspensionGeometry.config(blueprint(), susp)))
     _sync_properties()
     _sync_electrical_ui()
     _sync_fluid_ui()
@@ -1834,6 +1890,12 @@ func blueprint() -> Dictionary:
             "travel_m": float(susp.get("travel_m", 0.22)),
             "ride_height_m": ride_height_m,
             "arb_n_m_deg": float(susp.get("arb_n_m_deg", 0.0)),
+            "arm_length_m": arm_length_m,
+            "camber_deg": camber_deg,
+            "toe_deg": toe_deg,
+            "caster_deg": caster_deg,
+            "scrub_radius_m": scrub_radius_m,
+            "ackermann_pct": ackermann_pct,
         },
         "wheels": {"rim_inch": rim_inch} if rim_inch > 0.0 else {},
         "paint": paint_id,

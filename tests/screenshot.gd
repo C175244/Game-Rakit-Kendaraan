@@ -141,6 +141,11 @@ func _ready() -> void:
         props_scroll.scroll_vertical = 0
     await _settle()
     _save("res://build/shot_livery_panel.png")
+    if props_scroll != null:
+        props_scroll.scroll_vertical = 760
+        await _settle()
+        _save("res://build/shot_suspension_geometry.png")
+        props_scroll.scroll_vertical = 0
     build.select_part(6)
     build._open_fabrication()
     await _settle()

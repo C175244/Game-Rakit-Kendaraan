@@ -60,6 +60,7 @@ var interior: Dictionary = {}
 var livery_id := "none"
 var stickers: Array = []
 var decals: Array[Node3D] = []
+var suspension_geometry: Dictionary = {}
 var fresh_water_l := 0.0
 var water_level := 1.0
 var cabin_c := 25.0
@@ -802,6 +803,9 @@ func _build_wheels(wheels: Dictionary) -> void:
         suspension.get("arb_n_m_deg", 0.0))))
     var rest_length := clampf(float(override.get("ride_height_m", travel)), 0.08, 0.5)
     var driven_type := String(wheels.get("driven", "rwd"))
+    var susp_preset := PartDB.suspension_preset(String(override.get("preset", "")))
+    suspension_geometry = SuspensionGeometry.analyze(
+        SuspensionGeometry.config(blueprint, susp_preset))
 
     var positions: Array[Vector3] = []
     if count >= 4:
@@ -824,7 +828,8 @@ func _build_wheels(wheels: Dictionary) -> void:
         wheel.wheel_radius = radius
         _base_grip = float(wheels.get("grip", 1.0))
         wheel.wheel_friction_slip = _base_grip * 2.0 * VehiclePerf.tire_grip_factor(
-            tire_pressure_kpa, tire_target_kpa) * _tire_factor()
+            tire_pressure_kpa, tire_target_kpa) * _tire_factor() \
+            * float(suspension_geometry.get("grip", 1.0))
         wheel.suspension_stiffness = stiffness
         wheel.damping_compression = damping
         wheel.damping_relaxation = damping * 1.4
@@ -1076,10 +1081,16 @@ func _apply_wheel_forces() -> void:
 
 func _apply_steering(dt: float) -> void:
     var angles := VehiclePerf.ackermann_angles(steer_input * 0.55, _wheelbase, _track)
+    var pct := float(suspension_geometry.get("ackermann_pct", 0.65))
+    var toe := float(suspension_geometry.get("toe_rad", 0.0))
+    var center := float(suspension_geometry.get("self_center", 1.0))
     for wheel in steer_wheels:
         var inner_side := (wheel.position.x < 0.0) if steer_input >= 0.0 else (wheel.position.x > 0.0)
-        var target_angle := float(angles["inner"] if inner_side else angles["outer"])
-        wheel.steering = lerpf(wheel.steering, target_angle, clampf(dt * 8.0, 0.0, 1.0))
+        var ack := float(angles["inner"] if inner_side else angles["outer"])
+        var target_angle := lerpf(steer_input * 0.55, ack, pct)
+        target_angle += toe * (1.0 if wheel.position.x < 0.0 else -1.0)
+        var rate := 8.0 * (center if absf(steer_input) < 0.01 else 1.0)
+        wheel.steering = lerpf(wheel.steering, target_angle, clampf(dt * rate, 0.0, 1.0))
 
 
 func _update_thermal(dt: float) -> void:
@@ -1267,6 +1278,12 @@ func state() -> Dictionary:
         "water_l": fresh_water_l * water_level,
         "water_pct": water_level * 100.0,
         "solar_kw": interior.get("solar_kw", 0.0),
+        "suspension_grip": suspension_geometry.get("grip", 1.0),
+        "suspension_stability": suspension_geometry.get("stability", 1.0),
+        "camber_deg": suspension_geometry.get("camber_deg", 0.0),
+        "toe_deg": suspension_geometry.get("config", {}).get("toe_deg", 0.0),
+        "caster_deg": suspension_geometry.get("caster_deg", 0.0),
+        "ackermann_pct": suspension_geometry.get("ackermann_pct", 0.0),
         "camper_ready": interior.get("camper_ready", false),
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
         "volts": electrical.voltage if electrical != null else 0.0,
