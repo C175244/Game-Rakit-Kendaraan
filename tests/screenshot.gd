@@ -67,6 +67,19 @@ func _ready() -> void:
     _save("res://build/shot_build_drive.png")
     built_car.queue_free()
     GameState.blueprint = {}
+    GameState.selected_vehicle = "bus_template"
+    var bus := Arena.new()
+    get_tree().root.add_child(bus)
+    await _settle()
+    bus.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+    var bus_hud := Hud.new()
+    bus_hud.setup(bus.car)
+    get_tree().root.add_child(bus_hud)
+    await _settle()
+    _save("res://build/shot_bus_hud.png")
+    bus.queue_free()
+    bus_hud.queue_free()
+    GameState.selected_vehicle = "sedan_template"
     get_tree().quit()
 
 

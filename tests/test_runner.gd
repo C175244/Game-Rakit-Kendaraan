@@ -27,6 +27,7 @@ func _ready() -> void:
     _test_build_physics()
     _test_fuel_clutch_tires()
     _test_electrical()
+    _test_handling_systems()
     await _test_build_integration()
     await _test_integration_drive()
     print("")
@@ -342,6 +343,13 @@ func _test_integration_drive() -> void:
         "stopped engine gives no drive torque")
     arena.car.apply_command({"toggle_engine": true})
     check(arena.car.engine_running, "charged battery restarts the engine")
+    arena.car.set_inputs(0.0, 0.0, 1.0, false, 0.0)
+    for i in range(40):
+        await get_tree().physics_frame
+    var front_left: VehicleWheel3D = arena.car.steer_wheels[0]
+    var front_right: VehicleWheel3D = arena.car.steer_wheels[1]
+    check(absf(front_left.steering - front_right.steering) > 0.005,
+        "front wheels use different Ackermann angles")
     arena.queue_free()
     await get_tree().process_frame
 
@@ -530,6 +538,72 @@ func _test_electrical() -> void:
     check(battery.charge < 1.0, "starter draws charge from the battery")
 
 
+func _test_handling_systems() -> void:
+    print("-- steering geometry, rims, anti-roll, air brakes, drive types")
+    var ack := VehiclePerf.ackermann_angles(0.5, 2.6, 1.52)
+    check(float(ack["inner"]) > float(ack["outer"]), "inner wheel steers more than outer")
+    check(float(ack["outer"]) > 0.0, "outer wheel still steers")
+    var straight := VehiclePerf.ackermann_angles(0.0, 2.6, 1.52)
+    check_near(float(straight["inner"]), 0.0, 0.001, "straight steering has no angle")
+    var left := VehiclePerf.ackermann_angles(-0.4, 2.6, 1.52)
+    check(float(left["inner"]) < 0.0 and float(left["outer"]) < 0.0,
+        "negative steer mirrors the angles")
+    check(float(ack["inner"]) < 0.9 and float(ack["outer"]) < 0.9,
+        "Ackermann angles stay bounded")
+
+    check_near(VehiclePerf.wheel_radius(16.0, 205.0, 55.0), 0.31595, 0.002,
+        "16 inch rim with 205/55 tire")
+    check_near(VehiclePerf.wheel_radius(22.5, 280.0, 76.5), 0.5, 0.01,
+        "22.5 inch bus wheel")
+    check(VehiclePerf.wheel_radius(19.0, 205.0, 55.0) >
+        VehiclePerf.wheel_radius(16.0, 205.0, 55.0), "bigger rim gives a bigger wheel")
+    check(is_finite(VehiclePerf.wheel_radius(-4.0, -100.0, -20.0)),
+        "invalid rim values stay finite")
+
+    check_near(PartPhysics.anti_roll_stiffness(0.0), 0.0, 0.001, "no ARB adds no stiffness")
+    check(PartPhysics.anti_roll_stiffness(20.0) > PartPhysics.anti_roll_stiffness(10.0),
+        "stiffer ARB adds more stiffness")
+    check(PartPhysics.anti_roll_stiffness(1.0e6) <= 40.0, "ARB stiffness is capped")
+
+    var air := AirBrakeSystem.new()
+    air.setup(120.0)
+    check(air.max_bar > 8.0, "big tank holds more pressure")
+    check_near(air.tank_bar, air.max_bar, 0.001, "tank starts full")
+    check_near(air.brake_factor(), 0.0, 0.001, "brakes do nothing before the pedal")
+    air.step(2.0, false, 1.0)
+    check(air.brake_factor() > 0.5, "air pressure builds after the pedal")
+    var tank_after_brake := air.tank_bar
+    check(tank_after_brake < air.max_bar, "braking uses air")
+    air.step(60.0, false, 1.0)
+    check(air.low_pressure(), "long braking drops air pressure")
+    check_near(air.brake_factor(), 0.0, 0.001, "empty tank means no brakes")
+    air.step(30.0, true, 0.0)
+    check(air.tank_bar > 1.5, "compressor refills the tank while the engine runs")
+    check(not air.low_pressure(), "refilled tank clears the warning")
+
+    var chain := Drivetrain.new({"ratios": [1.0], "final_drive_type": "chain"})
+    var belt := Drivetrain.new({"ratios": [1.0], "final_drive_type": "belt"})
+    var shaft := Drivetrain.new({"ratios": [1.0]})
+    check_near(chain.efficiency, 0.96, 0.001, "chain drive efficiency")
+    check_near(belt.efficiency, 0.94, 0.001, "belt drive efficiency")
+    check_near(shaft.efficiency, 0.92, 0.001, "shaft drive efficiency")
+    check(String(chain.drive_type) == "chain" and String(belt.drive_type) == "belt",
+        "drive types are reported")
+    var explicit := Drivetrain.new({"ratios": [1.0], "final_drive_type": "chain", "efficiency": 0.85})
+    check_near(explicit.efficiency, 0.85, 0.001, "explicit efficiency wins")
+
+    var motor: Dictionary = PartDB.vehicles.get("motor_template", {})
+    var scooter: Dictionary = PartDB.vehicles.get("scooter_template", {})
+    check(String(motor.get("gearbox", {}).get("final_drive_type", "")) == "chain",
+        "motorcycle uses a chain")
+    check(String(scooter.get("gearbox", {}).get("final_drive_type", "")) == "belt",
+        "scooter uses a belt")
+    check(PartDB.engines.has(String(scooter.get("engine_id", ""))), "scooter has a known engine")
+    var bus: Dictionary = PartDB.vehicles.get("bus_template", {})
+    check(String(bus.get("brakes", {}).get("type", "")) == "air", "bus uses air brakes")
+    check(float(bus.get("wheels", {}).get("rim_inch", 0.0)) > 20.0, "bus has 22.5 inch rims")
+
+
 func _test_build_integration() -> void:
     print("-- integration: assemble, centre of mass, suspension, test drive")
     GameState.blueprint = {}
@@ -545,6 +619,7 @@ func _test_build_integration() -> void:
         build.add_part("seat", Vector3(0.0, 0.0, 2.5))
     build.move_part(0, Vector3(0.5, 0.0, -0.5))
     check_near(float(build.parts[0]["pos"][0]), 0.5, 0.001, "parts can be moved after placing")
+    build.rim_inch = 19.0
     build.spring_rate_n_mm = 60.0
     build.damper_ns_mm = 150.0
     build.ride_height_m = 0.30
@@ -554,6 +629,8 @@ func _test_build_integration() -> void:
     check(blueprint.get("parts", []).size() == 22, "blueprint keeps every placed part")
     check_near(float(blueprint.get("suspension", {}).get("spring_rate_n_mm", 0.0)), 60.0, 0.01,
         "blueprint stores the spring rate")
+    check_near(float(blueprint.get("wheels", {}).get("rim_inch", 0.0)), 19.0, 0.01,
+        "blueprint stores the rim size")
 
     var expected_mass := build.total_mass()
     check(expected_mass > 1400.0, "assembled mass includes chassis and parts (%.0f kg)" % expected_mass)
@@ -574,6 +651,8 @@ func _test_build_integration() -> void:
             "ride height override reaches the wheels")
         check_near(arena.car.wheel_nodes[0].suspension_stiffness, 54.6, 0.1,
             "spring rate override reaches the wheels")
+        check_near(arena.car.wheel_nodes[0].wheel_radius, 0.354, 0.005,
+            "rim override reaches the wheels")
         var state := arena.car.state()
         check_near(float(state["mass_kg"]), expected_mass, 2.0, "car state reports the mass")
         for i in range(120):

@@ -11,6 +11,7 @@ var _temp: Label
 var _fuel: Label
 var _tires: Label
 var _battery: Label
+var _air: Label
 var _power: Label
 var _warnings: Label
 var _info: Label
@@ -57,6 +58,8 @@ func _ready() -> void:
     _fuel = _label(box, "", 15)
     _tires = _label(box, "", 15)
     _battery = _label(box, "", 15)
+    _air = _label(box, "", 15)
+    _air.visible = false
 
     _power = _label(root, "", 16)
     _power.position = Vector2(20.0, 266.0)
@@ -112,6 +115,11 @@ func _process(_dt: float) -> void:
     _tires.text = "%s %.0f kPa | %s %.0f%%%s" % [
         GameState.t("tire_pressure"), float(_state.get("tire_pressure_kpa", 0.0)),
         GameState.t("clutch"), float(_state.get("clutch_wear", 0.0)) * 100.0, low_text]
+    _air.visible = bool(_state.get("has_air_brakes", false))
+    if _air.visible:
+        _air.text = "%s %.1f bar%s" % [
+            GameState.t("air_brake"), float(_state.get("air_bar", 0.0)),
+            "  " + GameState.t("air_low") if bool(_state.get("air_warning", false)) else ""]
     _battery.text = "%s %.0f%% %.1f V | %s %s" % [
         GameState.t("battery"), float(_state.get("battery_pct", 0.0)),
         float(_state.get("volts", 0.0)), GameState.t("engine"),

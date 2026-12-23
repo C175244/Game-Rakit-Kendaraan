@@ -22,8 +22,8 @@
     ],
     "final_drive": 2.6,
     "reverse": 3.4,
-    "efficiency": 0.92,
-    "clutch_capacity_nm": 247.5
+    "clutch_capacity_nm": 247.5,
+    "final_drive_type": "chain"
   },
   "wheels": {
     "radius_m": 0.3,
@@ -35,7 +35,9 @@
       "stiffness": 30.0,
       "damping": 2.2,
       "travel_m": 0.16
-    }
+    },
+    "rim_inch": 17,
+    "tire_profile_pct": 76
   },
   "aero": {
     "cd": 0.55,

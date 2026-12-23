@@ -1,0 +1,59 @@
+{
+  "id": "scooter_template",
+  "name": "Skuter 150",
+  "type": "scooter",
+  "mass_kg": 110,
+  "chassis_mass_kg": 15,
+  "fuel_capacity_l": 8.0,
+  "fuel_l_100km": 2.4,
+  "tires": {
+    "pressure_kpa": 180,
+    "min_kpa": 120,
+    "max_kpa": 280
+  },
+  "engine_id": "tpl_single_150",
+  "gearbox": {
+    "ratios": [
+      2.4
+    ],
+    "final_drive": 3.9,
+    "reverse": 3.4,
+    "final_drive_type": "belt",
+    "clutch_capacity_nm": 90.0
+  },
+  "wheels": {
+    "count": 2,
+    "driven": "rwd",
+    "grip": 1.0,
+    "radius_m": 0.25,
+    "width_m": 0.12,
+    "rim_inch": 12,
+    "tire_profile_pct": 80,
+    "suspension": {
+      "stiffness": 26.0,
+      "damping": 2.0,
+      "travel_m": 0.12
+    }
+  },
+  "aero": {
+    "cd": 0.55,
+    "frontal_area_m2": 0.55
+  },
+  "brakes": {
+    "max_force_n": 4000
+  },
+  "dimensions": {
+    "length": 1.9,
+    "width": 0.7,
+    "height": 1.15,
+    "wheelbase": 1.35,
+    "track": 0.72
+  },
+  "notes": "Motor roda dua.",
+  "battery": {
+    "ah": 6,
+    "alternator_a": 15,
+    "fuse_a": 12,
+    "starter_a": 40
+  }
+}

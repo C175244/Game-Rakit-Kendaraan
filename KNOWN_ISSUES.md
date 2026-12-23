@@ -2,6 +2,12 @@
 
 ## Tahap 5 (terbaru)
 
+- ARB hanya menambah kekakuan; belum memindahkan beban saat body roll.
+- Rem angin belum punya kebocoran, panas, atau fade; rem parkir belum terpisah.
+- Massa pelek/ban belum masuk massa tak terdukung.
+- Skuter dan bus bisa dipilih di Pengaturan, tetapi tampilan bodi masih kotak.
+
+
 - Tekanan ban hanya mengubah grip; rolling resistance dan keausan ban belum.
 - Kopling punya slip/keausan, tetapi belum ada panas kopling atau bau gosong.
 - Transfer case hanya dua posisi (high/low); belum ada 4WD/AWD split per roda.

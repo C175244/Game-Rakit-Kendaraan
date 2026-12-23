@@ -21,6 +21,10 @@ func _ready() -> void:
     camera_rig = CameraRig.new()
     add_child(camera_rig)
     camera_rig.target = car
+    var length := float(car.vehicle_data.get("dimensions", {}).get("length", 4.4))
+    camera_rig.distance = clampf(length * 1.7, 4.5, 18.0)
+    camera_rig.height = clampf(length * 0.55, 1.6, 5.0)
+    camera_rig.drone_distance = clampf(length * 2.2, 6.0, 26.0)
 
 
 func _build_environment() -> void:

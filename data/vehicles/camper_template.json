@@ -36,7 +36,9 @@
       "stiffness": 40.0,
       "damping": 3.2,
       "travel_m": 0.25
-    }
+    },
+    "rim_inch": 16,
+    "tire_profile_pct": 70
   },
   "aero": {
     "cd": 0.45,

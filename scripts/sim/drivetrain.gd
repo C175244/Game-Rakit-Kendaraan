@@ -12,13 +12,20 @@ var low_range := false
 var clutch_capacity_nm := 250.0
 var clutch_wear := 0.0
 var clutch_slip := 0.0
+var drive_type := "shaft"
 
 
 func _init(gearbox: Dictionary = {}) -> void:
     ratios = gearbox.get("ratios", [3.2, 2.1, 1.5, 1.1, 0.9, 0.75])
     final_drive = float(gearbox.get("final_drive", 4.0))
     reverse_ratio = float(gearbox.get("reverse", 3.4))
-    efficiency = float(gearbox.get("efficiency", 0.92))
+    drive_type = String(gearbox.get("final_drive_type", "shaft"))
+    var default_efficiency := 0.92
+    if drive_type == "chain":
+        default_efficiency = 0.96
+    elif drive_type == "belt":
+        default_efficiency = 0.94
+    efficiency = float(gearbox.get("efficiency", default_efficiency))
     clutch_capacity_nm = float(gearbox.get("clutch_capacity_nm", 250.0))
     transfer_low = float(gearbox.get("transfer_low", 2.0))
     has_transfer = gearbox.has("transfer_low")

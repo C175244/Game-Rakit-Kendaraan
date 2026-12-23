@@ -36,14 +36,17 @@
       "stiffness": 60.0,
       "damping": 5.0,
       "travel_m": 0.2
-    }
+    },
+    "rim_inch": 22.5,
+    "tire_profile_pct": 76.5
   },
   "aero": {
     "cd": 0.62,
     "frontal_area_m2": 7.5
   },
   "brakes": {
-    "max_force_n": 30000
+    "type": "air",
+    "tank_l": 120.0
   },
   "dimensions": {
     "length": 11.0,

@@ -29,7 +29,10 @@ var auto_gearbox := true
 var ambient_c := 25.0
 var fuel: FuelSystem
 var electrical: ElectricalSystem
+var air_brakes: AirBrakeSystem
 var engine_running := true
+var _wheelbase := 2.6
+var _track := 1.52
 var tire_pressure_kpa := 220.0
 var tire_target_kpa := 220.0
 var tire_min_kpa := 120.0
@@ -106,6 +109,10 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     fuel.setup(_fuel_capacity())
     electrical = ElectricalSystem.new()
     electrical.setup(vehicle.get("battery", {}))
+    var brakes: Dictionary = vehicle.get("brakes", {})
+    if String(brakes.get("type", "hydraulic")) == "air":
+        air_brakes = AirBrakeSystem.new()
+        air_brakes.setup(float(brakes.get("tank_l", 80.0)))
     var base_mass := VehiclePerf.mass_kg(vehicle, engine)
     mass = maxf(60.0, base_mass + _blueprint_extra_mass())
     _build_body()
@@ -257,9 +264,20 @@ func _build_wheels(wheels: Dictionary) -> void:
     var count := int(wheels.get("count", 4))
     var radius := float(wheels.get("radius_m", 0.32))
     var width := float(wheels.get("width_m", 0.205))
+    var rim_inch := float(wheels.get("rim_inch", 0.0))
+    var tire_profile := float(wheels.get("tire_profile_pct", 60.0))
+    var bp_wheels: Dictionary = blueprint.get("wheels", {})
+    if bp_wheels.has("rim_inch"):
+        rim_inch = float(bp_wheels["rim_inch"])
+    if bp_wheels.has("tire_profile_pct"):
+        tire_profile = float(bp_wheels["tire_profile_pct"])
+    if rim_inch > 0.0:
+        radius = VehiclePerf.wheel_radius(rim_inch, width * 1000.0, tire_profile)
     var dims: Dictionary = vehicle_data.get("dimensions", {})
     var wheelbase := float(dims.get("wheelbase", 2.6))
     var track := float(dims.get("track", 1.52))
+    _wheelbase = wheelbase
+    _track = track
     var suspension: Dictionary = wheels.get("suspension", {})
     var stiffness := float(suspension.get("stiffness", 32.0))
     var damping := float(suspension.get("damping", 2.4))
@@ -271,6 +289,8 @@ func _build_wheels(wheels: Dictionary) -> void:
         damping = PartPhysics.suspension_damping(float(override["damper_ns_mm"]))
     if override.has("travel_m"):
         travel = clampf(float(override["travel_m"]), 0.08, 0.5)
+    stiffness += PartPhysics.anti_roll_stiffness(float(override.get("arb_n_m_deg",
+        suspension.get("arb_n_m_deg", 0.0))))
     var rest_length := clampf(float(override.get("ride_height_m", travel)), 0.08, 0.5)
     var driven_type := String(wheels.get("driven", "rwd"))
 
@@ -311,7 +331,7 @@ func _build_wheels(wheels: Dictionary) -> void:
                 is_driven = not is_front
             "4wd", "awd":
                 is_driven = true
-        wheel.use_as_steering = is_front and count >= 4
+        wheel.use_as_steering = is_front
         wheel.use_as_traction = is_driven
         add_child(wheel)
         wheel_nodes.append(wheel)
@@ -485,7 +505,8 @@ func _apply_wheel_forces() -> void:
     for wheel in driven_wheels:
         # Godot drives +Z with a positive force; the vehicle model points -Z.
         wheel.engine_force = clampf(-per_wheel, -9000.0, 9000.0)
-    var brake_force := brake_input * 90.0
+    var air_factor := air_brakes.brake_factor() if air_brakes != null else 1.0
+    var brake_force := brake_input * 90.0 * air_factor
     for wheel in wheel_nodes:
         var force := brake_force
         if handbrake and not wheel.use_as_steering:
@@ -494,8 +515,10 @@ func _apply_wheel_forces() -> void:
 
 
 func _apply_steering(dt: float) -> void:
-    var target_angle := steer_input * 0.55
+    var angles := VehiclePerf.ackermann_angles(steer_input * 0.55, _wheelbase, _track)
     for wheel in steer_wheels:
+        var inner_side := (wheel.position.x < 0.0) if steer_input >= 0.0 else (wheel.position.x > 0.0)
+        var target_angle := float(angles["inner"] if inner_side else angles["outer"])
         wheel.steering = lerpf(wheel.steering, target_angle, clampf(dt * 8.0, 0.0, 1.0))
 
 
@@ -508,6 +531,8 @@ func _update_thermal(dt: float) -> void:
     if electrical != null:
         var load := (8.0 if lights_on else 0.0) + (10.0 if wipers_on else 0.0)
         electrical.step(dt, engine_rpm, engine_running, load)
+    if air_brakes != null:
+        air_brakes.step(dt, engine_running, brake_input)
 
 
 func _process(dt: float) -> void:
@@ -550,6 +575,8 @@ func state() -> Dictionary:
         warnings.append("overheat")
     if electrical != null and electrical.fuse_blown:
         warnings.append("fuse")
+    if air_brakes != null and air_brakes.low_pressure():
+        warnings.append("air_low")
     return {
         "speed_kmh": speed_kmh,
         "rpm": engine_rpm,
@@ -572,6 +599,13 @@ func state() -> Dictionary:
         "battery_pct": electrical.charge * 100.0 if electrical != null else 0.0,
         "volts": electrical.voltage if electrical != null else 0.0,
         "fuse_blown": electrical.fuse_blown if electrical != null else false,
+        "air_bar": air_brakes.tank_bar if air_brakes != null else 0.0,
+        "has_air_brakes": air_brakes != null,
+        "air_warning": air_brakes.low_pressure() if air_brakes != null else false,
+        "wheel_radius_m": wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.0,
+        "drive_type": drivetrain.drive_type,
+        "arb_stiffness": PartPhysics.anti_roll_stiffness(
+            float(blueprint.get("suspension", {}).get("arb_n_m_deg", 0.0))),
         "throttle": throttle,
         "brake": brake_input,
         "distance_m": distance_m,

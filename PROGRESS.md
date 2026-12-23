@@ -4,9 +4,9 @@ Diperbarui 23 Desember 2026 (sesi ketiga, tahap 5).
 
 ## Ringkasan
 
-Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 sudah jalan untuk
-drivetrain, kopling, ban, bahan bakar, dan listrik dasar. Dari 240 item
-CHECKLIST, 93 SELESAI, 49 SEBAGIAN, 98 BELUM.
+Tahap 1-4 selesai kecuali editor bentuk bebas. Tahap 5 hampir selesai: drivetrain,
+kopling, ban, pelek, kemudi Ackermann, ARB, rem angin, bahan bakar, dan listrik
+dasar sudah ada. Dari 240 item CHECKLIST, 99 SELESAI, 48 SEBAGIAN, 93 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -29,7 +29,8 @@ CHECKLIST, 93 SELESAI, 49 SEBAGIAN, 98 BELUM.
 - Uji dari mode rakit: mobil langsung dikemudikan dengan massa, pusat massa,
   suspensi, dan part yang baru dibuat.
 - Pengaturan: bahasa Indonesia/Inggris, kualitas grafis, kedalaman simulasi,
-  ukuran tombol, kopling otomatis.
+  ukuran tombol, kopling otomatis, dan pilihan kendaraan (sedan, pikap, bus,
+  camper, motor, skuter).
 
 ## Lokasi APK dan cara memasang
 
@@ -41,10 +42,10 @@ CHECKLIST, 93 SELESAI, 49 SEBAGIAN, 98 BELUM.
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **466 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **504 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
-  bahan bakar, kopling, tekanan ban, transfer case, listrik, 4000 part, dan
-  integrasi rakit -> kemudikan -> simpan -> muat.
+  bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
+  4000 part, dan integrasi rakit -> kemudikan -> simpan -> muat.
 - `godot --headless --path . tests/smoke_main.tscn` -> **8/8 lulus**: menu utama,
   arena, HUD, tombol sentuh, Lab Mesin, Rakit, Pengaturan, dan kembali ke menu
   bisa dibuka tanpa error.
@@ -149,7 +150,17 @@ Belum (tercatat di KNOWN_ISSUES):
 - Listrik: aki per kendaraan, alternator mengisi saat mesin hidup, starter
   menarik arus, sekring putus jika beban melebihi rating, lampu dan starter mati
   saat aki habis. Tombol Mesin menyalakan/mematikan mesin.
-- Tes: 466 lulus.
+- Kemudi: sudut roda dalam/lewat Ackermann; roda depan berbeda sudut (tes).
+- Pelek: pilihan 12-22,5 inci di mode Rakit; radius ban dihitung dari pelek dan
+  profil ban, langsung terasa di roda dan rasio.
+- Anti-roll bar: menambah kekakuan pegas (tes).
+- Rem angin bus: tangki 120 L, kompresor, tunda pedal, peringatan tekanan rendah,
+  HUD bar. Tangki habis = tidak ada rem.
+- Rantai/belt: motor memakai rantai (0,96), skuter baru memakai belt (0,94),
+  mobil tetap gardan (0,92).
+- Pengaturan: pilihan kendaraan sedan, pikap, bus, camper, motor, skuter.
+- Kamera mundur otomatis menjauh untuk kendaraan panjang.
+- Tes: 504 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

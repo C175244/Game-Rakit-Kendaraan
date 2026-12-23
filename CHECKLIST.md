@@ -170,8 +170,8 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S47 | Rasio tiap gigi | SELESAI | Data JSON + tes rasio |
 | S48 | Transfer case | SELESAI | Rasio low range di data + tombol 4L + tes |
 | S49 | Gardan/diferensial | SEBAGIAN | Rasio final ada; diferensial belum |
-| S50 | Rantai | BELUM | Belum ada |
-| S51 | Belt | BELUM | Belum ada |
+| S50 | Rantai | SELESAI | Motor pakai rantai, efisiensi 0,96 (tes) |
+| S51 | Belt | SELESAI | Skuter baru pakai belt, efisiensi 0,94 (tes) |
 | S52 | FWD/RWD/AWD/4WD | SELESAI | drive_layout memilih roda penggerak |
 | S53 | Banyak sumbu | SEBAGIAN | Data 6 roda truk ada; geometri belum diuji |
 
@@ -182,12 +182,12 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | S54 | Jenis suspensi | SEBAGIAN | Hanya MacPherson generik |
 | S55 | Per/spring | SELESAI | slider per + tes pemetaan |
 | S56 | Damper | SELESAI | slider damper + tes |
-| S57 | Anti-roll bar | BELUM | Belum ada |
+| S57 | Anti-roll bar | SELESAI | ARB menambah kekakuan pegas (tes) |
 | S58 | Geometri suspensi | BELUM | Belum ada |
-| S59 | Kemudi | SEBAGIAN | Sudut steer, Ackermann belum |
+| S59 | Kemudi | SELESAI | Sudut roda dalam/lewat Ackermann + tes + roda depan |
 | S60 | Rem | SELESAI | Rem roda + jarak pengereman |
-| S61 | Rem angin | BELUM | Belum ada |
-| S62 | Pelek | BELUM | Belum ada |
+| S61 | Rem angin | SELESAI | Bus rem angin: tangki, kompresor, tunda, peringatan (tes + HUD) |
+| S62 | Pelek | SELESAI | Ukuran pelek di blueprint + radius ban (tes + UI) |
 | S63 | Ban dan tekanan | SELESAI | Tekanan angin memengaruhi grip, tombol Ban +/- (tes + HUD) |
 
 ### S6. Listrik

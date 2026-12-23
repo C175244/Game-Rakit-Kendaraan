@@ -16,6 +16,7 @@ var suspension_id := "macpherson"
 var spring_rate_n_mm := 35.0
 var damper_ns_mm := 100.0
 var ride_height_m := 0.22
+var rim_inch := 0.0
 
 var _undo: Array = []
 var _redo: Array = []
@@ -51,6 +52,7 @@ var _spring_slider: HSlider
 var _damper_slider: HSlider
 var _ride_slider: HSlider
 var _susp_info: Label
+var _rim_option: OptionButton
 var _test_button: Button
 
 
@@ -249,6 +251,16 @@ func _build_ui() -> void:
     _strength_label = _label("")
     _props.add_child(_strength_label)
 
+    _props.add_child(_label(GameState.t("rim")))
+    _rim_option = OptionButton.new()
+    _rim_option.add_item(GameState.t("rim_default"))
+    _rim_option.set_item_metadata(0, 0.0)
+    for inches in [12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 22.0, 22.5]:
+        _rim_option.add_item('%.1f"' % inches)
+        _rim_option.set_item_metadata(_rim_option.item_count - 1, inches)
+    _rim_option.item_selected.connect(_on_rim_selected)
+    _props.add_child(_rim_option)
+
     var sep := HSeparator.new()
     _props.add_child(sep)
 
@@ -272,6 +284,7 @@ func _build_ui() -> void:
     _ride_slider.value_changed.connect(func(value: float): ride_height_m = value / 100.0; _refresh())
     _susp_info = _label("")
     _props.add_child(_susp_info)
+
 
     var actions := HBoxContainer.new()
     actions.position = Vector2(12.0, 672.0)
@@ -362,6 +375,8 @@ func _load_existing() -> void:
         spring_rate_n_mm = float(susp.get("spring_rate_n_mm", spring_rate_n_mm))
         damper_ns_mm = float(susp.get("damper_ns_mm", damper_ns_mm))
         ride_height_m = float(susp.get("ride_height_m", ride_height_m))
+    if data.has("wheels"):
+        rim_inch = float(data.get("wheels", {}).get("rim_inch", 0.0))
     if data.has("parts"):
         for raw in data["parts"]:
             var part := _migrate_part(raw)
@@ -411,6 +426,14 @@ func _sync_controls() -> void:
         _damper_slider.set_value_no_signal(damper_ns_mm)
         _ride_slider.set_value_no_signal(ride_height_m * 100.0)
     _sync_suspension_labels()
+    for i in _rim_option.item_count:
+        if is_equal_approx(float(_rim_option.get_item_metadata(i)), rim_inch):
+            _rim_option.select(i)
+
+
+func _on_rim_selected(index: int) -> void:
+    rim_inch = float(_rim_option.get_item_metadata(index))
+    _refresh()
 
 
 func _sync_suspension_labels() -> void:
@@ -809,6 +832,7 @@ func blueprint() -> Dictionary:
             "ride_height_m": ride_height_m,
             "arb_n_m_deg": float(susp.get("arb_n_m_deg", 0.0)),
         },
+        "wheels": {"rim_inch": rim_inch} if rim_inch > 0.0 else {},
         "parts": _snapshot(),
     }
 

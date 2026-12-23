@@ -134,6 +134,10 @@ static func total_mass(entries: Array) -> float:
     return total
 
 
+static func anti_roll_stiffness(arb_n_m_deg: float) -> float:
+    return clampf(maxf(arb_n_m_deg, 0.0) * 0.6, 0.0, 40.0)
+
+
 static func suspension_stiffness(spring_rate_n_mm: float) -> float:
     return clampf(_finite(spring_rate_n_mm, 35.0), 5.0, 120.0) * 0.91
 

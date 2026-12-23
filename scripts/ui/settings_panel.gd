@@ -8,6 +8,7 @@ var _quality: OptionButton
 var _sim_depth: OptionButton
 var _scale: HSlider
 var _auto_clutch: CheckButton
+var _vehicle: OptionButton
 
 
 func _ready() -> void:
@@ -70,6 +71,20 @@ func _ready() -> void:
     _scale.custom_minimum_size = Vector2(220.0, 24.0)
     _scale.value_changed.connect(_on_scale)
     _row(box, GameState.t("button_scale"), _scale)
+
+    _vehicle = OptionButton.new()
+    var ids := PartDB.vehicle_ids()
+    ids.sort()
+    for i in ids.size():
+        var vehicle: Dictionary = PartDB.vehicles[ids[i]]
+        _vehicle.add_item(String(vehicle.get("name", ids[i])))
+        _vehicle.set_item_metadata(i, ids[i])
+        if ids[i] == GameState.selected_vehicle:
+            _vehicle.select(i)
+    _vehicle.item_selected.connect(func(index: int):
+        GameState.selected_vehicle = String(_vehicle.get_item_metadata(index))
+        GameState.save_game())
+    _row(box, GameState.t("vehicle"), _vehicle)
 
     _auto_clutch = CheckButton.new()
     _auto_clutch.button_pressed = bool(GameState.settings.get("auto_clutch", true))

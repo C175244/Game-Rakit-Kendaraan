@@ -6,6 +6,23 @@ const G := 9.81
 const CRR := 0.012
 
 
+static func wheel_radius(rim_inch: float, width_mm: float, profile_pct: float) -> float:
+    var rim_m := maxf(rim_inch, 5.0) * 0.0254 * 0.5
+    var sidewall := maxf(width_mm, 50.0) * clampf(profile_pct, 20.0, 120.0) / 100000.0
+    return clampf(rim_m + sidewall, 0.15, 0.8)
+
+
+static func ackermann_angles(steer_rad: float, wheelbase: float, track: float) -> Dictionary:
+    var steer := clampf(steer_rad, -0.9, 0.9)
+    if absf(steer) < 0.001:
+        return {"inner": 0.0, "outer": 0.0}
+    var radius := wheelbase / maxf(tan(absf(steer)), 0.02)
+    var inner := atan(wheelbase / maxf(radius - track * 0.5, 0.3))
+    var outer := atan(wheelbase / (radius + track * 0.5))
+    var sign_value := signf(steer)
+    return {"inner": inner * sign_value, "outer": outer * sign_value}
+
+
 static func tire_grip_factor(pressure_kpa: float, target_kpa: float) -> float:
     if target_kpa <= 1.0:
         return 1.0

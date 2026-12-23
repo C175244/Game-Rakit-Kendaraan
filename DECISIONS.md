@@ -121,3 +121,12 @@ bekerja. Sekring putus jika arus di atas rating.
 Alasan: cukup untuk menunjukkan lampu mati, starter gagal, dan sekring putus
 tanpa simulasi rangkaian penuh. Batas: belum ada jatuh tegangan per kabel,
 panas kabel, relay, dan sekring per sirkuit.
+
+## 23. ARB, rem angin, dan pelek disederhanakan
+
+Keputusan: ARB menambah kekakuan pegas (bukan model puntiran), rem angin memakai
+tank/kompresor/tunda, pelek menentukan radius dari rumus ban.
+
+Alasan: efeknya terasa dan bisa diuji tanpa solver suspensi penuh. Batas: ARB
+tidak memindahkan beban saat roll, rem angin belum punya kebocoran/panas/fade,
+dan massa pelek belum memengaruhi massa tak terdukung.
