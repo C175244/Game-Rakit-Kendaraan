@@ -62,6 +62,12 @@ panel surya, dan inverter. Tombol Tata camper mengisi denah otomatis. Air bisa
 dipakai dan diisi ulang; AC camper butuh inverter dan sumber daya; panel surya
 mengisi baterai.
 
+## Kerusakan dan ban serep
+Tabrakan menyokong panel bodi, memunculkan retak, dan bisa menghilangkan panel
+pada kerusakan berat. Kaca retak menampilkan pecahan. Kebakaran menampilkan api
+dan asap. Ban kempis terlihat kempis; tombol Serep memasang ban serep sekali
+pakai dan mengembalikan tekanan.
+
 ## EV dan hybrid
 Panel EV mengatur jumlah sel seri/paralel, kapasitas sel, inverter, pengisi
 daya, BMS, pendingin baterai, regen, dan motor bantu hybrid. HUD kendaraan

@@ -95,6 +95,11 @@ func _ready() -> void:
     arena.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
     await _settle()
     _save("res://build/shot_mission.png")
+    arena.car.body_damage = 0.55
+    arena.car.glass_damage = 0.55
+    arena.car._apply_damage_visuals()
+    await _settle()
+    _save("res://build/shot_crash.png")
 
     arena.queue_free()
     hud.queue_free()

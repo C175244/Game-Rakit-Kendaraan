@@ -1,0 +1,64 @@
+{
+  "id": "van_template",
+  "name": "Van Template",
+  "type": "van",
+  "mass_kg": 2350,
+  "chassis_mass_kg": 240,
+  "fuel_capacity_l": 70.0,
+  "fuel_l_100km": 10.2,
+  "tires": {
+    "pressure_kpa": 260,
+    "min_kpa": 160,
+    "max_kpa": 380
+  },
+  "engine_id": "2kd_ftv",
+  "gearbox": {
+    "ratios": [
+      3.83,
+      2.3,
+      1.44,
+      1.0,
+      0.79
+    ],
+    "final_drive": 3.9,
+    "reverse": 3.4,
+    "efficiency": 0.92,
+    "clutch_capacity_nm": 344.7,
+    "transfer_low": 1.0
+  },
+  "wheels": {
+    "radius_m": 0.38,
+    "width_m": 0.245,
+    "grip": 0.92,
+    "count": 4,
+    "driven": "fwd",
+    "suspension": {
+      "stiffness": 38.0,
+      "damping": 3.0,
+      "travel_m": 0.28
+    },
+    "rim_inch": 16,
+    "tire_profile_pct": 67
+  },
+  "aero": {
+    "cd": 0.38,
+    "frontal_area_m2": 3.1
+  },
+  "brakes": {
+    "max_force_n": 16000
+  },
+  "dimensions": {
+    "length": 5.2,
+    "width": 1.95,
+    "height": 2.25,
+    "wheelbase": 3.2,
+    "track": 1.65
+  },
+  "notes": "Van boks untuk angkut barang.",
+  "battery": {
+    "ah": 80,
+    "alternator_a": 110,
+    "fuse_a": 150,
+    "starter_a": 200
+  }
+}

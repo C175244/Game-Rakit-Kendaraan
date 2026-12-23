@@ -97,7 +97,7 @@ func _test_data_integrity() -> void:
     print("-- data integrity")
     check(PartDB.load_errors.is_empty(), "part database has no load errors: " + str(PartDB.load_errors))
     check(PartDB.engines.size() >= 15, "at least 15 engines available (%d)" % PartDB.engines.size())
-    check(PartDB.vehicles.size() >= 5, "at least 5 vehicles available (%d)" % PartDB.vehicles.size())
+    check(PartDB.vehicles.size() >= 6, "at least 6 vehicles available (%d)" % PartDB.vehicles.size())
     for id in PartDB.engine_ids():
         var spec: Dictionary = PartDB.engines[id]
         for key in ["bore_mm", "stroke_mm", "cylinders", "compression_ratio", "redline_rpm",
@@ -838,6 +838,20 @@ func _test_maintenance() -> void:
     car.register_speed_drop(30.0)
     check(car.punctured, "severe impact punctures a tire")
     check(car.tire_pressure_kpa <= 90.0, "punctured tire loses pressure")
+    var spare_car := Car.new()
+    spare_car.setup(vehicle, engine_data)
+    spare_car.puncture_tire()
+    check(spare_car._spare_tire_mesh != null and spare_car._spare_tire_mesh.visible,
+        "punctured car shows its spare tire")
+    check(spare_car.wheel_nodes[0].scale.y < 0.9, "flat tire is visibly squashed")
+    check(spare_car.use_spare_tire(), "driver can fit the spare tire")
+    check(not spare_car.punctured and spare_car.tire_pressure_kpa == spare_car.tire_target_kpa,
+        "spare restores tire pressure")
+    check(not spare_car.spare_tire_available and not spare_car._spare_tire_mesh.visible,
+        "spare is consumed and hidden")
+    check_near(spare_car.wheel_nodes[0].scale.y, 1.0, 0.001, "wheel returns to round")
+    check(not spare_car.use_spare_tire(), "spare cannot be used twice")
+    spare_car.free()
     check(car.fuel_leak, "severe impact starts a fuel leak")
     check(car.glass_damage > 0.0, "severe impact cracks the glass")
     check(car.chassis_damage > 0.0, "severe impact cracks the chassis")
@@ -853,6 +867,7 @@ func _test_maintenance() -> void:
     check(not car.engine_running, "fire stops the engine")
     check(not car.toggle_engine(), "engine cannot restart while damaged")
     check(car._fire_mesh != null and car._fire_mesh.visible, "fire is visible on the car")
+    check(car._smoke_mesh != null and car._smoke_mesh.visible, "fire produces visible smoke")
     car._update_engine_health(9.0)
     check(not car.on_fire, "fire burns out after a while")
     car.short_circuit = false
@@ -868,6 +883,17 @@ func _test_maintenance() -> void:
     check(car._body_mesh.rotation.z > 0.0, "dented body is visibly tilted")
     var glass_mat := car._cabin_mesh.material_override as StandardMaterial3D
     check(glass_mat != null and glass_mat.roughness > 0.1, "cracked glass looks rough")
+    check(car._crack_meshes.size() >= 3, "body has crack meshes")
+    check(car._crack_meshes[0].visible, "dents reveal visible cracks")
+    check(car._glass_shards.size() >= 4, "broken glass has shard meshes")
+    check(car._glass_shards[0].visible, "cracked glass shows shards")
+    var panel_home: Dictionary = car._paint_home.get(car._paint_meshes[1], {})
+    check(not panel_home.is_empty() and car._paint_meshes[1].position != Vector3(panel_home["pos"]),
+        "body panels deform independently")
+    car.body_damage = 0.95
+    car._apply_damage_visuals()
+    check(car._panel_lost and not car._paint_meshes[1].visible,
+        "a destroyed panel can fall away")
 
     var crash_blueprint := {"version": 2, "parts": [
         {"type": "seat", "pos": [0, 0, 0], "mass_kg": 8.0}]}
@@ -2246,6 +2272,20 @@ func _test_wear_fatigue_rust_leaks() -> void:
     var body_mat := car._body_mesh.material_override as StandardMaterial3D
     check(body_mat != null and body_mat.albedo_color.r > 0.2,
         "rust darkens the body paint")
+    var body_marks := {
+        "bus_template": "BusWindowStrip",
+        "pickup_template": "BedRailLeft",
+        "van_template": "VanRearDoor",
+        "camper_template": "CamperRoofBox",
+    }
+    for id in body_marks:
+        var special := Car.new()
+        var special_data := PartDB.vehicle(id)
+        special.setup(special_data, PartDB.engines.get(
+            String(special_data.get("engine_id", "")), {}), {"version": 2, "parts": []})
+        check(special._body_mesh.get_node_or_null(body_marks[id]) != null,
+            "%s has its own body detail" % id)
+        special.free()
 
     var fresh := Car.new()
     fresh.setup(vehicle, engine_data, {"version": 2, "parts": []})

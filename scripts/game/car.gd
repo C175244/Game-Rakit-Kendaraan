@@ -115,6 +115,7 @@ var _all_parts: Array[Dictionary] = []
 var _broken_parts := 0
 var _body_base_y := 0.0
 var _fire_mesh: MeshInstance3D
+var _smoke_mesh: MeshInstance3D
 const BODY_BASE_COLOR := Color(0.72, 0.24, 0.18)
 const GLASS_BASE_COLOR := Color(0.25, 0.35, 0.42, 0.75)
 var _prev_speed := 0.0
@@ -124,6 +125,12 @@ const IMPACT_MIN_DROP := 5.0
 var _body_mesh: MeshInstance3D
 var _cabin_mesh: MeshInstance3D
 var _paint_meshes: Array[MeshInstance3D] = []
+var _paint_home: Dictionary = {}
+var _crack_meshes: Array[MeshInstance3D] = []
+var _glass_shards: Array[MeshInstance3D] = []
+var _panel_lost := false
+var spare_tire_available := true
+var _spare_tire_mesh: MeshInstance3D
 var _horn_player: AudioStreamPlayer3D
 var _headlights: Array[SpotLight3D] = []
 var _lamps: Array[Dictionary] = []
@@ -182,6 +189,8 @@ func apply_command(command: Dictionary) -> void:
         toggle_engine()
     if command.get("toggle_low_range", false):
         toggle_low_range()
+    if command.get("use_spare", false):
+        use_spare_tire()
     if command.has("tire_pressure"):
         set_tire_pressure(float(command["tire_pressure"]))
     if command.get("inflate_tires", false):
@@ -569,12 +578,35 @@ func _update_engine_health(dt: float) -> void:
         if on_fire:
             var flicker := 0.8 + 0.25 * sin(Time.get_ticks_msec() * 0.03)
             _fire_mesh.scale = Vector3(flicker, flicker * 1.4, flicker)
+    if _smoke_mesh != null:
+        _smoke_mesh.visible = on_fire
+        if on_fire:
+            var drift := 1.0 + 0.18 * sin(Time.get_ticks_msec() * 0.005)
+            _smoke_mesh.scale = Vector3(drift, drift * 1.3, drift)
 
 
 func puncture_tire() -> void:
     punctured = true
     tire_pressure_kpa = minf(tire_pressure_kpa, 90.0)
+    for wheel in wheel_nodes:
+        wheel.scale = Vector3(1.0, 0.72, 1.0)
+    if _spare_tire_mesh != null:
+        _spare_tire_mesh.visible = spare_tire_available
     _apply_wear_grip()
+
+
+func use_spare_tire() -> bool:
+    if not punctured or not spare_tire_available:
+        return false
+    punctured = false
+    spare_tire_available = false
+    tire_pressure_kpa = tire_target_kpa
+    for wheel in wheel_nodes:
+        wheel.scale = Vector3.ONE
+    if _spare_tire_mesh != null:
+        _spare_tire_mesh.visible = false
+    _apply_wear_grip()
+    return true
 
 
 func detach_crash_part() -> bool:
@@ -596,11 +628,29 @@ func _apply_damage_visuals() -> void:
         _body_mesh.rotation.z = body_damage * 0.05
         _body_mesh.rotation.x = body_damage * 0.03 + chassis_damage * 0.02
         _body_mesh.position.y = _body_base_y - body_damage * 0.05
-        for paint_mesh in _paint_meshes:
+        for i in range(_paint_meshes.size()):
+            var paint_mesh := _paint_meshes[i]
             var body_mat := paint_mesh.material_override as StandardMaterial3D
             if body_mat != null:
                 body_mat.albedo_color = paint_color().lerp(
                     Color(0.32, 0.18, 0.14), maxf(body_damage, rust * 0.55))
+            if i == 0:
+                continue
+            var home: Dictionary = _paint_home.get(paint_mesh, {})
+            if home.is_empty():
+                continue
+            var dent := body_damage * body_damage
+            var phase := float(i) * 2.3
+            paint_mesh.position = Vector3(home["pos"]) + Vector3(
+                sin(phase) * dent * 0.11, -dent * 0.035 * (1.0 + float(i % 3)),
+                cos(phase * 1.7) * dent * 0.08)
+            paint_mesh.rotation = Vector3(home["rot"]) + Vector3(
+                sin(phase) * dent * 0.16, 0.0, cos(phase) * dent * 0.2)
+    _panel_lost = body_damage >= 0.92
+    if _paint_meshes.size() > 1 and _paint_meshes[1] != null:
+        _paint_meshes[1].visible = not _panel_lost
+    for crack in _crack_meshes:
+        crack.visible = body_damage > 0.18
     if _cabin_mesh != null:
         _cabin_mesh.rotation.z = -glass_damage * 0.04
         var glass_mat := _cabin_mesh.material_override as StandardMaterial3D
@@ -608,6 +658,12 @@ func _apply_damage_visuals() -> void:
             glass_mat.albedo_color = GLASS_BASE_COLOR.lerp(
                 Color(0.86, 0.88, 0.90, 0.96), glass_damage)
             glass_mat.roughness = lerpf(0.1, 0.75, glass_damage)
+    for shard in _glass_shards:
+        shard.visible = glass_damage > 0.42
+    if _spare_tire_mesh != null:
+        _spare_tire_mesh.visible = spare_tire_available
+    for wheel in wheel_nodes:
+        wheel.scale = Vector3(1.0, 0.72, 1.0) if punctured else Vector3.ONE
 
 
 func register_speed_drop(drop_mps: float) -> float:
@@ -629,6 +685,7 @@ func save_maintenance() -> void:
     d["chassis_damage"] = chassis_damage
     d["crashes"] = crashes
     d["punctured"] = punctured
+    d["spare_tire_available"] = spare_tire_available
     d["fuel_leak"] = fuel_leak
     d["oil_leak"] = oil_leak
     d["coolant_leak"] = coolant_leak
@@ -764,7 +821,10 @@ func _build_body() -> void:
     add_child(mesh_instance)
     _body_mesh = mesh_instance
     _paint_meshes = [mesh_instance]
+    _paint_home[mesh_instance] = {"pos": mesh_instance.position, "rot": mesh_instance.rotation}
     _build_body_details(size, body_w, track)
+    _build_type_details(String(vehicle_data.get("type", "sedan")), size, body_w)
+    _build_spare_tire(size, body_w)
 
     var cabin := MeshInstance3D.new()
     var cabin_mesh := BoxMesh.new()
@@ -779,6 +839,7 @@ func _build_body() -> void:
     cabin.position = Vector3(0.0, size.y * 0.62, -size.z * 0.05)
     add_child(cabin)
     _cabin_mesh = cabin
+    _build_crash_details(body_w, size.z, size.y * 0.56)
 
 
 func _build_body_details(size: Vector3, body_w: float, track: float) -> void:
@@ -839,10 +900,92 @@ func _paint_part(part_size: Vector3, pos: Vector3) -> MeshInstance3D:
     node.position = pos
     _body_mesh.add_child(node)
     _paint_meshes.append(node)
+    _paint_home[node] = {"pos": pos, "rot": node.rotation}
     return node
 
 
-func _body_detail(part_size: Vector3, pos: Vector3, color: Color) -> void:
+func _build_type_details(kind: String, size: Vector3, body_w: float) -> void:
+    var dark := Color(0.09, 0.10, 0.12)
+    if kind == "bus":
+        var windows := _body_detail(Vector3(body_w * 1.01, size.y * 0.18, size.z * 0.72),
+            Vector3(0.0, size.y * 0.30, 0.0), Color(0.18, 0.25, 0.31))
+        windows.name = "BusWindowStrip"
+        _body_detail(Vector3(body_w * 0.5, size.y * 0.06, size.z * 0.08),
+            Vector3(0.0, size.y * 0.47, -size.z * 0.40), dark).name = "BusRoofVent"
+    elif kind == "pickup":
+        _body_detail(Vector3(0.08, size.y * 0.16, size.z * 0.42),
+            Vector3(-body_w * 0.46, size.y * 0.12, size.z * 0.28), dark).name = "BedRailLeft"
+        _body_detail(Vector3(0.08, size.y * 0.16, size.z * 0.42),
+            Vector3(body_w * 0.46, size.y * 0.12, size.z * 0.28), dark).name = "BedRailRight"
+    elif kind == "van":
+        _body_detail(Vector3(body_w * 0.86, size.y * 0.30, 0.05),
+            Vector3(0.0, size.y * 0.08, size.z * 0.505), dark).name = "VanRearDoor"
+    elif kind == "camper" or kind == "campervan":
+        var roof := _body_detail(Vector3(body_w * 0.9, size.y * 0.14, size.z * 0.55),
+            Vector3(0.0, size.y * 0.56, 0.0), Color(0.86, 0.84, 0.76))
+        roof.name = "CamperRoofBox"
+
+
+func _build_spare_tire(size: Vector3, body_w: float) -> void:
+    var spare := MeshInstance3D.new()
+    var tire := CylinderMesh.new()
+    tire.top_radius = 0.30
+    tire.bottom_radius = 0.30
+    tire.height = 0.18
+    tire.radial_segments = 14
+    spare.mesh = tire
+    spare.rotation.x = PI / 2.0
+    spare.position = Vector3(0.0, size.y * 0.22, size.z * 0.48)
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.07, 0.07, 0.08)
+    mat.roughness = 0.85
+    spare.material_override = mat
+    add_child(spare)
+    _spare_tire_mesh = spare
+
+
+func _build_crash_details(body_w: float, body_l: float, body_h: float) -> void:
+    var crack_mat := StandardMaterial3D.new()
+    crack_mat.albedo_color = Color(0.08, 0.07, 0.06)
+    crack_mat.roughness = 0.9
+    var crack_specs := [
+        {"pos": Vector3(0.0, body_h * 0.52, -body_l * 0.25), "size": Vector3(0.03, 0.02, 0.5), "rot": 0.3},
+        {"pos": Vector3(body_w * 0.28, body_h * 0.08, body_l * 0.2), "size": Vector3(0.02, 0.35, 0.03), "rot": -0.2},
+        {"pos": Vector3(-body_w * 0.3, body_h * 0.06, -body_l * 0.2), "size": Vector3(0.02, 0.3, 0.03), "rot": 0.5},
+    ]
+    for spec in crack_specs:
+        var crack := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = spec["size"]
+        crack.mesh = box
+        crack.material_override = crack_mat
+        crack.position = spec["pos"]
+        crack.rotation.z = float(spec["rot"])
+        crack.visible = false
+        _body_mesh.add_child(crack)
+        _crack_meshes.append(crack)
+    var shard_mat := StandardMaterial3D.new()
+    shard_mat.albedo_color = Color(0.78, 0.88, 0.94, 0.9)
+    shard_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    shard_mat.metallic = 0.4
+    shard_mat.roughness = 0.2
+    for i in range(6):
+        var shard := MeshInstance3D.new()
+        var piece := BoxMesh.new()
+        piece.size = Vector3(0.09, 0.09, 0.012)
+        shard.mesh = piece
+        shard.material_override = shard_mat
+        shard.position = Vector3(
+            body_w * (0.18 + 0.1 * float(i % 3)),
+            body_h * (0.45 + 0.08 * float(i % 2)),
+            -body_l * 0.04 + 0.05 * float(i))
+        shard.rotation = Vector3(float(i) * 0.4, float(i) * 0.7, float(i) * 0.3)
+        shard.visible = false
+        _cabin_mesh.add_child(shard)
+        _glass_shards.append(shard)
+
+
+func _body_detail(part_size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
     var node := MeshInstance3D.new()
     var box := BoxMesh.new()
     box.size = part_size
@@ -854,6 +997,7 @@ func _body_detail(part_size: Vector3, pos: Vector3, color: Color) -> void:
     node.material_override = mat
     node.position = pos
     _body_mesh.add_child(node)
+    return node
 
 
 func _build_fire_visual() -> void:
@@ -874,6 +1018,19 @@ func _build_fire_visual() -> void:
     _fire_mesh.position = Vector3(0.0, 1.5, -0.9)
     _fire_mesh.visible = on_fire
     add_child(_fire_mesh)
+    _smoke_mesh = MeshInstance3D.new()
+    var smoke := SphereMesh.new()
+    smoke.radius = 0.38
+    smoke.height = 0.7
+    _smoke_mesh.mesh = smoke
+    var smoke_mat := StandardMaterial3D.new()
+    smoke_mat.albedo_color = Color(0.16, 0.16, 0.17, 0.45)
+    smoke_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    smoke_mat.roughness = 1.0
+    _smoke_mesh.material_override = smoke_mat
+    _smoke_mesh.position = Vector3(0.0, 2.0, -0.9)
+    _smoke_mesh.visible = on_fire
+    add_child(_smoke_mesh)
 
 
 func _decal_material(color: Color) -> StandardMaterial3D:
@@ -1654,6 +1811,7 @@ func state() -> Dictionary:
         "chassis_damage": chassis_damage,
         "crashes": crashes,
         "punctured": punctured,
+        "spare_tire_available": spare_tire_available,
         "fuel_leak": fuel_leak,
         "engine_damage": engine_damage,
         "short_circuit": short_circuit,

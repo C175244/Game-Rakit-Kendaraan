@@ -11,7 +11,7 @@ manual, "Kencangkan semua", dan las dengan metode/arus/kecepatan/posisi. Mode
 karier dasar sudah ada: 6 kontrak, uang, reputasi, level bengkel, beli part, dan
 misi jarak dengan batas waktu. Servis dan keausan sudah mulai: oli, kampas rem,
 dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST,
-221 SELESAI, 19 SEBAGIAN, 0 BELUM.
+229 SELESAI, 11 SEBAGIAN, 0 BELUM.
 
 ## Apa yang bisa dimainkan sekarang
 
@@ -29,6 +29,10 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   adaptif, dan posisi kontrol Kanan/Kiri.
 - Mesin diesel punya angka cetane dan ignition delay dingin; bensin memakai
   oktan untuk detonasi.
+- Kerusakan bodi terlihat per panel: penyok, retak, panel hilang, pecahan
+  kaca, api + asap, dan ban kempis. Ban serep bisa dipasang lewat tombol Serep.
+- Kendaraan punya detail bodi sendiri: bus (jendela), pikap (bak), van (pintu
+  belakang), camper (boks atap), motor, dan skuter.
 - Fisika: keausan mesin, kelelahan material, karat, Pacejka, panas kabel,
   oli bertekanan/film, transfer beban memanjang-melintang, dan
   downforce memengaruhi gaya mesin/rem.
@@ -88,13 +92,13 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
   Tombol "Beli & Uji" memotong uang; kalau kurang, tombol menolak dan menampilkan
   kekurangan. Rakit dari menu utama tetap gratis (sandbox).
 - Pengaturan: bahasa Indonesia/Inggris, kualitas grafis, kedalaman simulasi,
-  ukuran tombol, kopling otomatis, dan pilihan kendaraan (sedan, pikap, bus,
+  ukuran tombol, kopling otomatis, dan pilihan kendaraan (sedan, pikap, bus, van,
   camper, motor, skuter).
 
 ## Lokasi APK dan cara memasang
 
 - APK: `build/RakitKendaraan.apk` (27,9 MB, arm64-v8a, Android 7.0+),
-  md5 `59d086257fc6dadc52f92b55b5b13898`, tanda tangan terverifikasi.
+  md5 `37b4d3e5f87557623b20160649fbaa0c`, tanda tangan terverifikasi.
 - Pasang lewat kabel: `adb install -r build/RakitKendaraan.apk`.
 - Tanpa kabel: salin file APK ke HP, buka, izinkan "instal dari sumber tidak
   dikenal".
@@ -102,7 +106,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 
 ## Bukti pengujian
 
-- `godot --headless --path . tests/test_scene.tscn` -> **1287 lulus, 0 gagal**
+- `godot --headless --path . tests/test_scene.tscn` -> **1309 lulus, 0 gagal**
   (exit code 0). Termasuk massa/kekuatan part, pusat massa, pemetaan suspensi,
   bahan bakar, kopling, tekanan ban, pelek, Ackermann, ARB, rem angin, listrik,
   baut/torsi, mutu las, karier (kontrak, upah, upgrade, misi), beli part, 4000
@@ -149,7 +153,7 @@ dan ban aus; ada panel servis dengan diagnosa dan biaya. Dari 240 item CHECKLIST
 | 5. Drivetrain, rem, ban, listrik, fluida, pendinginan | Sebagian | Drivetrain, rem, ban dasar, dan pendinginan ada; listrik, fluida, AC belum |
 | 6. Merakit manual, baut, las | Belum | Ditunda, dicatat di KNOWN_ISSUES |
 | 7. Kerusakan dan servis | Sebagian | Hanya overheat yang menandai kerusakan; penyok, bocor, karat belum |
-| 8. Motor, truk, bus, van, campervan, interior | Sebagian | Data kendaraan ada, tampilan masih kotak generik; interior belum |
+| 8. Motor, truk, bus, van, campervan, interior | Selesai | Van template, detail bodi khusus bus/pikap/van/camper, motor/skuter, interior |
 | 9. EV dan hybrid | Sebagian | Model torsi motor listrik ada; baterai, BMS, inverter belum |
 | 10. Map, cuaca, karier, legalitas, livery, tutorial, blueprint | Sebagian | Blueprint, tutorial, peta, dan karier ada; cuaca, legalitas/KIR, dan livery belum |
 | 11. Optimasi dan pemolesan | Sebagian | Sudah ada setelan kualitas; profiling HP belum |
@@ -291,7 +295,7 @@ Belum (tercatat di KNOWN_ISSUES):
   Furnitur bebas ditempatkan; tombol Tata camper mengisi denah otomatis. Air
   bisa dipakai/diisi, AC camper butuh inverter dan daya, panel surya mengisi
   baterai traksi.
-- Tes: 1287 lulus.
+- Tes: 1309 lulus.
 
 ## Langkah berikutnya (tahap 5 lanjutan lalu tahap 6)
 

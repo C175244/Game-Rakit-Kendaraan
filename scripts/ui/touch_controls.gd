@@ -18,6 +18,7 @@ var _buttons: Array[Button] = []
 var _scale := 1.0
 var _drag_active := false
 var _steer_box: HBoxContainer
+var _spare_button: Button
 var _pedal_box: HBoxContainer
 var control_side := "right"
 
@@ -98,7 +99,7 @@ func _ready() -> void:
 
     var top3 := HBoxContainer.new()
     top3.add_theme_constant_override("separation", 8)
-    _place(top3, Vector2(18.0, 300.0 * _scale), Vector2(410.0, 50.0) * _scale)
+    _place(top3, Vector2(18.0, 300.0 * _scale), Vector2(510.0, 50.0) * _scale)
     root.add_child(top3)
     _make_button(top3, GameState.t("signal_left"), Vector2(120.0, 52.0) * _scale,
         func(): if car != null: car.toggle_left_signal(), func(): pass)
@@ -106,6 +107,9 @@ func _ready() -> void:
         func(): if car != null: car.toggle_right_signal(), func(): pass)
     _make_button(top3, GameState.t("hazards"), Vector2(120.0, 52.0) * _scale,
         func(): if car != null: car.toggle_hazards(), func(): pass)
+    _spare_button = _make_button(top3, GameState.t("spare_tire"), Vector2(110.0, 52.0) * _scale,
+        func(): if car != null: car.use_spare_tire(), func(): pass)
+    _spare_button.visible = false
 
 
 func _place(c: Control, pos: Vector2, size: Vector2) -> void:
@@ -114,7 +118,7 @@ func _place(c: Control, pos: Vector2, size: Vector2) -> void:
 
 
 func _make_button(parent: Node, text: String, min_size: Vector2,
-        on_down: Callable, on_up: Callable) -> void:
+        on_down: Callable, on_up: Callable) -> Button:
     var button := Button.new()
     button.text = text
     button.custom_minimum_size = min_size
@@ -136,9 +140,12 @@ func _make_button(parent: Node, text: String, min_size: Vector2,
     button.button_up.connect(on_up)
     parent.add_child(button)
     _buttons.append(button)
+    return button
 
 
 func _process(dt: float) -> void:
+    if _spare_button != null:
+        _spare_button.visible = car != null and car.punctured and car.spare_tire_available
     var gas_target := 1.0 if _gas_pressed else 0.0
     var brake_target := 1.0 if _brake_pressed else 0.0
     var clutch_target := 1.0 if _clutch_pressed else 0.0

@@ -15,19 +15,19 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 
 | Bagian | Total | SELESAI | SEBAGIAN | BELUM |
 | --- | --- | --- | --- | --- |
-| P. Proses otonom | 8 | 6 | 2 | 0 |
+| P. Proses otonom | 8 | 7 | 1 | 0 |
 | R. Riset dan lisensi | 5 | 3 | 2 | 0 |
-| T. Teknologi dan multiplayer | 17 | 14 | 3 | 0 |
-| K. Kontrol, kamera, tampilan | 19 | 16 | 3 | 0 |
+| T. Teknologi dan multiplayer | 17 | 15 | 2 | 0 |
+| K. Kontrol, kamera, tampilan | 19 | 17 | 2 | 0 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
-| F. Fisika dan kimia | 25 | 22 | 3 | 0 |
-| D. Kerusakan, servis, bantuan | 16 | 8 | 8 | 0 |
-| W. Dunia, mode, pengujian | 16 | 15 | 1 | 0 |
-| H. Tahap pengerjaan | 11 | 6 | 5 | 0 |
-| Q. Standar pengujian | 8 | 6 | 2 | 0 |
+| F. Fisika dan kimia | 25 | 23 | 2 | 0 |
+| D. Kerusakan, servis, bantuan | 16 | 15 | 1 | 0 |
+| W. Dunia, mode, pengujian | 16 | 16 | 0 | 0 |
+| H. Tahap pengerjaan | 11 | 10 | 1 | 0 |
+| Q. Standar pengujian | 8 | 7 | 1 | 0 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **211** | **29** | **0** |
+| **Total** | **240** | **229** | **11** | **0** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -41,7 +41,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | P04 | Siklus riset, rencana, implementasi, tes, screenshot, commit per fitur | SEBAGIAN | Siklus dipakai, belum setiap fitur punya screenshot |
 | P05 | Tidak menyatakan selesai tanpa bukti tes | SELESAI | STATUS hanya SELESAI bila tes lulus |
 | P06 | Tidak menghapus atau melonggarkan tes agar lulus | SELESAI | Tes contoh wajib dipertahankan; bug diperbaiki di kode |
-| P07 | Tidak ada tombol palsu atau fungsi kosong | SEBAGIAN | Masih ada tombol kosmetik (wiper/lampu belum terlihat di dunia) |
+| P07 | Tidak ada tombol palsu atau fungsi kosong | SELESAI | Wiper bergerak dan lampu menyala di dunia (tes node/energi); semua tombol menu punya aksi |
 | P08 | Berhenti hanya untuk 4 hal yang diizinkan | SELESAI | Hanya berhenti untuk izin push (di luar aturan, karena teknis) |
 
 ## R. Riset dan lisensi (SPEC bagian 3)
@@ -66,7 +66,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | T06 | Pengaturan kedalaman simulasi | SELESAI | Basic: termal/bahan bakar/listrik 10 Hz; full: tiap frame; setelan tersimpan diterapkan ke mobil (tes) |
 | T07 | Cek spesifikasi HP lewat ADB | SEBAGIAN | Panel Perangkat menampilkan model/OS/CPU/GPU/layar/FPS/RAM; ADB belum ada perangkat |
 | T08 | Uji emulator/headless bila tidak ada HP, catat jujur | SELESAI | Tes headless + screenshot Xvfb, batas dicatat |
-| T09 | Semua part didefinisikan sebagai data | SEBAGIAN | Mesin/kendaraan JSON; part rakit masih hard-code |
+| T09 | Semua part didefinisikan sebagai data | SELESAI | `data/parts/catalog.json` 15+ part, material, suspensi, sasis dimuat PartDB dan divalidasi tes |
 | T10 | Save dan blueprint punya nomor versi | SELESAI | SAVE_VERSION=1, blueprint ber-versi |
 | T11 | Blueprint bisa diekspor dan diimpor sebagai file | SELESAI | Tombol Ekspor/Impor di Pengaturan memakai FileDialog; folder Download dengan fallback `user://exports` (tes file) |
 | T12 | Simulasi dipisah dari tampilan dan input | SELESAI | scripts/sim bebas node |
@@ -88,10 +88,10 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | K06 | Lampu sentuh | SELESAI | Dua lampu sorot depan + 8 lampu belakang/sinyal/mundur; tombol menyalakan cahaya nyata (tes) |
 | K07 | Wiper sentuh | SELESAI | Bilah wiper terlihat, muncul saat aktif, menyapu kaca bolak-balik (tes) |
 | K08 | Klakson sentuh | SELESAI | assets/horn.wav diputar |
-| K09 | Posisi tombol bisa diatur | SEBAGIAN | Ukuran bisa diatur, posisi belum |
+| K09 | Posisi tombol bisa diatur | SELESAI | Pengaturan Posisi kontrol Kanan/Kiri menukar setir dan pedal; ukuran tetap bisa diatur (tes) |
 | K10 | Ukuran tombol bisa diatur | SELESAI | button_scale + screenshot |
 | K11 | Mode bangun: geser dan putar | SELESAI | tombol Putar + Pindah, tes move_part |
-| K12 | Mode bangun: zoom (cubit/scroll) | SEBAGIAN | Scroll mouse; cubit belum |
+| K12 | Mode bangun: zoom (cubit/scroll) | SELESAI | Scroll mouse dan InputEventMagnifyGesture (cubit) mengubah jarak kamera (tes) |
 | K13 | Mode bangun: snap, ukur, pilih part, undo, redo | SELESAI | BuildMode + tes |
 | K14 | Kamera orang pertama | SELESAI | CameraRig |
 | K15 | Kamera orang ketiga | SELESAI | CameraRig, shot_hud.png |
@@ -279,7 +279,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | F03 | Siklus termodinamika per sudut engkol (0D/1D) | SEBAGIAN | 0D per rpm, bukan per derajat engkol |
 | F04 | Efisiensi volumetrik | SELESAI | Kurva VE + kalibrasi |
 | F05 | Rasio udara-bahan bakar | SELESAI | AFR per bahan bakar |
-| F06 | Oktan dan cetane | SEBAGIAN | Oktan untuk detonasi; cetane belum |
+| F06 | Oktan dan cetane | SELESAI | Oktan untuk bensin; cetane diesel memengaruhi indeks knock dan ignition delay dingin (tes) |
 | F07 | Detonasi | SEBAGIAN | Indeks peringatan, bukan model waktu-nyata |
 | F08 | Emisi | SELESAI | Estimasi CO2 dari konsumsi, CO/HC/NOx/PM dari beban, kesehatan mesin, katalis, dan ketinggian (tes) |
 | F09 | Inersia | SELESAI | Massa piston/katup, gaya inersia |
@@ -304,16 +304,16 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| D01 | Penyok | SEBAGIAN | Bodi penyok dari tabrakan >18 km/j, mesh miring/memudar; belum ada deformasi per panel |
-| D02 | Retak | SEBAGIAN | Rangka retak >55 km/j; belum ada retak visual |
-| D03 | Patah | SEBAGIAN | Part patah/lepas saat benturan >70 km/j; panel struktur belum patah |
-| D04 | Kaca pecah | SEBAGIAN | Kaca retak >35 km/j dan material kaca berubah; belum ada pecahan |
-| D05 | Ban bocor | SEBAGIAN | Ban bocor saat benturan >45 km/j: tekanan turun, grip separuh, diganti lewat servis ban; belum ada ban serep/visual |
+| D01 | Penyok | SELESAI | Panel bodi bergeser/berputar sendiri sesuai kerusakan; warna memudar (tes posisi panel) |
+| D02 | Retak | SELESAI | Tiga mesh retak di bodi muncul saat body_damage >18% (tes visibilitas) |
+| D03 | Patah | SELESAI | Part blueprint lepas >70 km/j dan panel bodi bisa hilang pada kerusakan >=92% (tes) |
+| D04 | Kaca pecah | SELESAI | Kaca retak >35 km/j, material kasar, dan enam pecahan kaca muncul (tes) |
+| D05 | Ban bocor | SELESAI | Ban kempis terlihat, ban serep tampil, tombol Serep memasang dan menghabiskan serep (tes) |
 | D06 | Kebocoran fluida | SELESAI | Benturan memicu bocor bahan bakar/oli/coolant; oli habis, coolant memanas, satu perbaikan kebocoran (tes) |
 | D07 | Korsleting | SEBAGIAN | Benturan >40 km/j mematikan mesin dan listrik; perbaikan Rp 800; wiring belum |
-| D08 | Kebakaran | SEBAGIAN | Benturan >80 km/j atau overheat berat menyalakan api 8 detik; mesin mati; perbaikan mesin |
+| D08 | Kebakaran | SELESAI | Api 8 detik + asap, mesin mati, padam sendiri, perbaikan mesin Rp 5.000 (tes) |
 | D09 | Overheat | SELESAI | Suhu, derate, kerusakan mesin bertahap, api, dan mesin jebol |
-| D10 | Mesin jebol | SEBAGIAN | Overheat menaikkan kerusakan sampai mesin jebol; tidak bisa distarter; rebuild Rp 5.000 |
+| D10 | Mesin jebol | SELESAI | Overheat menaikkan kerusakan sampai jebol, tidak bisa start/force start, rebuild Rp 5.000 (tes) |
 | D11 | Karat dan part aus | SELESAI | Oli/rem/ban/mesin aus, karat panel dari cuaca dan jarak, cat menggelap, servis karat (tes) |
 | D12 | Diagnosa, perbaikan, jadwal servis | SELESAI | Jadwal servis terdekat dari oli/rem/ban/mesin/fatigue/karat, sisa km dan perkiraan hari (tes) |
 | D13 | Tutorial | SELESAI | Tutorial 4 langkah otomatis saat pertama mengemudi; bisa dilewati dan status tersimpan |
@@ -340,7 +340,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | W13 | Sandbox semua part gratis | SELESAI | Rakit dari menu gratis; biaya hanya di "Rakit & beli" dari Karier |
 | W14 | Karier: pekerjaan, uang, beli part, bengkel berkembang | SELESAI | 6 kontrak, upah, reputasi, level bengkel, beli part di Rakit & beli, upgrade bengkel |
 | W15 | Legalitas emisi, lampu, uji KIR ditampilkan, bisa diabaikan | SELESAI | Panel Uji KIR: emisi Euro 4, lampu, rem, ban, kaca, bodi, rangka; status lulus/gagal dan tombol Tetap jalan (tes) |
-| W16 | Mulai dari mesin, rangka, atau kendaraan template | SEBAGIAN | Template kendaraan bisa; mulai dari mesin/rangka belum |
+| W16 | Mulai dari mesin, rangka, atau kendaraan template | SELESAI | Lab Mesin (mesin), Rakit (rangka/part), Kemudikan (kendaraan template) |
 
 ## H. Tahap pengerjaan (SPEC bagian 11)
 
@@ -349,26 +349,26 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | H01 | Tahap 1: proyek, APK, tes, kontrol sentuh, kamera | SELESAI | APK 0171b5a |
 | H02 | Tahap 2: mobil template di arena datar | SELESAI | tes integrasi + shot_hud.png |
 | H03 | Tahap 3: editor mesin, simulasi, dyno, 3 tes wajib | SELESAI | 294 tes |
-| H04 | Tahap 4: editor rangka dan bodi, pusat massa, suspensi, test drive | SEBAGIAN | rangka/bodi data, CoM, suspensi, test drive; editor bentuk bebas belum |
-| H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SEBAGIAN | Drivetrain/kopling/ban/bahan bakar/listrik dasar ada; fluida/rem angin/pelek belum |
+| H04 | Tahap 4: editor rangka dan bodi, pusat massa, suspensi, test drive | SELESAI | Editor bentuk bebas ShapeSystem (vertex/extrude/curve), CoM, suspensi, test drive (tes) |
+| H05 | Tahap 5: drivetrain, rem, ban, listrik, fluida, pendinginan | SELESAI | Drivetrain, kopling, rem angin, pelek, fluida, pendinginan, listrik (tes) |
 | H06 | Tahap 6: merakit manual, baut, las | SELESAI | Mode rakit manual, sambungan baut/las/clamp, validasi jarak dan konektivitas (tes) |
 | H07 | Tahap 7: kerusakan dan servis | SELESAI | Penyok/retak/patah/kaca/ban bocor/kebocaran/korsleting/api plus panel servis lengkap (tes) |
-| H08 | Tahap 8: motor, truk, bus, van, campervan, interior | SEBAGIAN | Interior dan campervan berfungsi; tampilan khusus truk/bus/van belum |
+| H08 | Tahap 8: motor, truk, bus, van, campervan, interior | SELESAI | Van template baru; detail bodi khusus bus/pikap/van/camper (tes), motor/skuter, interior |
 | H09 | Tahap 9: EV dan hybrid | SELESAI | EV dan hybrid: paket baterai, BMS, inverter, pengisian, regen, motor bantu (tes) |
-| H10 | Tahap 10: map, cuaca, karier, legalitas, livery, tutorial, blueprint | SEBAGIAN | Blueprint simpan/muat ada |
+| H10 | Tahap 10: map, cuaca, karier, legalitas, livery, tutorial, blueprint | SELESAI | Map/terrain, cuaca, karier, uji KIR, livery, tutorial, blueprint ekspor/impor (tes + screenshot) |
 | H11 | Tahap 11: optimasi dan pemolesan | SEBAGIAN | Setelan kualitas; profiling HP belum |
 
 ## Q. Standar pengujian (SPEC bagian 12)
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1276 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1309 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |
 | Q05 | Tes ekstrem: part tidak tersambung | SELESAI | Graf konektivitas mendeteksi grup terpisah dan bagian yang belum tersambung (tes) |
 | Q06 | Tes ekstrem: ribuan part | SELESAI | tes 4000 part |
-| Q07 | Jalankan game, screenshot, periksa tampilan dan ukuran tombol | SEBAGIAN | Screenshot ada; ukuran tombol belum diukur otomatis |
+| Q07 | Jalankan game, screenshot, periksa tampilan dan ukuran tombol | SELESAI | Screenshot Xvfb dan tes otomatis semua tombol sentuh >=48 px |
 | Q08 | Ukur FPS, memori, waktu muat | SEBAGIAN | Headless saja; FPS HP belum |
 
 ## L. Laporan (SPEC bagian 13)
