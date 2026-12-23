@@ -90,6 +90,13 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Peta
+
+Peta uji: arena, kota, sirkuit, bengkel, padang pasir, hutan tropis, hutan
+salju, pegunungan, dan bebatuan/lumpur. Setiap peta punya pemandangan sendiri;
+permukaannya mengubah grip ban: salju paling licin, lalu lumpur, gurun, tropis,
+gunung, dan aspal.
+
 ## Kota dan lalu lintas
 
 Peta kota punya jalan utama utara-selatan, jalan silang timur-barat,

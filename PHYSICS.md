@@ -409,3 +409,12 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
   bertabrakan dengan kendaraan pemain. Kecepatan 9-14 m/s.
 - Titik pemain di kota mulai di (10,10), di luar jalan, agar tidak langsung
   tertabrak.
+
+## 27. Peta dan grip permukaan
+- Profil peta: arena/kota/sirkuit/bengkel grip 1,0; gurun 0,80; tropis 0,82;
+  salju 0,48; gunung 0,88; bebatuan/lumpur 0,62.
+- Grip permukaan dikalikan ke `wheel_friction_slip` setelah cuaca, dengan rasio
+  agar perubahan tidak menumpuk.
+- Bengkel: dinding, lift, meja kerja, kotak alat, ban, rak; mobil mulai di
+  dalam. Gurun: bukit pasir, kaktus, batu. Tropis: 30 pohon. Salju: 24 pinus.
+  Gunung: empat gunung ber-collider. Bebatuan: 22 batu dan 8 genangan lumpur.

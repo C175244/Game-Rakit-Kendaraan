@@ -23,11 +23,11 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | A. Merakit manual | 9 | 9 | 0 | 0 |
 | F. Fisika dan kimia | 25 | 14 | 6 | 5 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
-| W. Dunia, mode, pengujian | 16 | 7 | 2 | 7 |
+| W. Dunia, mode, pengujian | 16 | 13 | 2 | 1 |
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **182** | **37** | **21** |
+| **Total** | **240** | **188** | **37** | **15** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -325,14 +325,14 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| W01 | Map bengkel | BELUM | Belum ada |
+| W01 | Map bengkel | SELESAI | Bengkel berdinding, lift kuning, meja kerja, kotak alat, tumpukan ban, rak; mobil mulai di dalam (tes) |
 | W02 | Map jalan raya dan kota | SELESAI | Jaringan jalan utama + persimpangan, marka putus-putus, gang/gedung, 16 mobil lalu lintas dua arah dengan tabrakan dan loop (tes) |
 | W03 | Map sirkuit | SELESAI | Sirkuit oval, start/finish, mobil mulai di garis start, pencatat lap/putaran, waktu terakhir dan terbaik di HUD, salah arah/off-track tidak dihitung (tes) |
-| W04 | Map padang pasir | BELUM | Belum ada |
-| W05 | Map hutan tropis | BELUM | Belum ada |
-| W06 | Map hutan salju | BELUM | Belum ada |
-| W07 | Map pegunungan | BELUM | Belum ada |
-| W08 | Map bebatuan dan lumpur | BELUM | Belum ada |
+| W04 | Map padang pasir | SELESAI | Bukit pasir ber-collider, 8 kaktus, 10 batu, tanah pasir, grip 0,80 (tes) |
+| W05 | Map hutan tropis | SELESAI | 30 pohon berdaun lebat + 10 batu, tanah hijau, grip 0,82 (tes) |
+| W06 | Map hutan salju | SELESAI | 24 pohon pinus bersalju + 8 batu, tanah putih, grip 0,48 (tes) |
+| W07 | Map pegunungan | SELESAI | Empat gunung ber-collider, bebatuan, tanah lereng, grip 0,88 (tes) |
+| W08 | Map bebatuan dan lumpur | SELESAI | 22 batu, 8 genangan lumpur, grip 0,62 yang menurunkan friksi roda (tes) |
 | W09 | Cuaca, suhu, ketinggian, permukaan memengaruhi mesin/ban/pendinginan | SELESAI | 5 profil cuaca; suhu memengaruhi pendingin/kabin, ketinggian menurunkan densitas udara dan torsi, hujan/salju menurunkan grip; HUD menampilkan cuaca/suhu/tinggi (tes) |
 | W10 | Alat uji: dyno | SELESAI | Lab Mesin |
 | W11 | Alat uji: wind tunnel | BELUM | Belum ada |
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1122 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1152 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

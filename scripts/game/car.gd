@@ -34,6 +34,7 @@ var auto_gearbox := true
 var ambient_c := 25.0
 var weather_id := "clear"
 var weather_grip := 1.0
+var surface_grip := 1.0
 var weather_cooling := 1.0
 var altitude_m := 150.0
 var air_factor := 1.0
@@ -256,6 +257,14 @@ func apply_weather(id: String) -> void:
     if ev != null:
         ev.ambient_c = ambient_c
     cabin_c = ambient_c
+
+
+func apply_surface(grip: float) -> void:
+    var target := clampf(grip, 0.2, 1.2)
+    var scale := target / maxf(surface_grip, 0.01)
+    surface_grip = target
+    for wheel in wheel_nodes:
+        wheel.wheel_friction_slip = maxf(0.1, wheel.wheel_friction_slip * scale)
 
 
 func _fuel_capacity() -> float:

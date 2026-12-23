@@ -101,9 +101,10 @@ func _ready() -> void:
     _row(box, GameState.t("weather"), _weather)
 
     _map = OptionButton.new()
-    var map_ids := ["arena", "kota", "sirkuit"]
+    var map_ids := ["arena", "kota", "sirkuit", "bengkel", "gurun", "tropis",
+        "salju", "gunung", "bebatuan"]
     for i in map_ids.size():
-        _map.add_item(map_ids[i].capitalize())
+        _map.add_item(MapSystem.name(map_ids[i]))
         _map.set_item_metadata(i, map_ids[i])
         if map_ids[i] == String(GameState.settings.get("drive_map", "arena")):
             _map.select(i)

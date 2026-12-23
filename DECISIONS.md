@@ -395,3 +395,9 @@ Keputusan: mobil lalu lintas adalah StaticBody3D yang dipindahkan setiap
 frame di jalur lurus, tanpa AI belok, lampu lalu lintas, atau deteksi pemain.
 Alasan: memberi rasa kota hidup dan tabrakan dasar tanpa pathfinding.
 Batas: belum ada lampu merah, belok, kemacetan, atau reaksi menghindar.
+
+## 54. Peta khusus memakai prop prosedural ringan
+Keputusan: setiap peta dibangun dari primitive Godot (kotak, silinder, bola,
+kerucut) dengan collider sederhana, bukan model atau heightmap. Alasan: cepat
+dibuat, ukuran APK kecil, dan cukup untuk menguji fisika permukaan. Batas:
+pemandangan belum semi-realistis dan gunung berbentuk kerucut.

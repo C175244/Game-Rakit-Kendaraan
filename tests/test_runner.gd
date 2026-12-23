@@ -47,6 +47,7 @@ func _ready() -> void:
     _test_emissions_and_legal()
     _test_lap_timer()
     _test_city_traffic()
+    _test_terrain_maps()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -2036,6 +2037,32 @@ func _test_city_traffic() -> void:
     check(RoadNetwork.point_on_road(Vector2(arena.traffic.cars[0].position.x,
         arena.traffic.cars[0].position.z)), "city traffic is on the network")
     arena.queue_free()
+
+
+func _test_terrain_maps() -> void:
+    print("-- workshop and terrain maps")
+    check(MapSystem.normalize("gurun") == "gurun", "desert map is registered")
+    check(MapSystem.normalize("nope") == "arena", "unknown map falls back to arena")
+    check(MapSystem.grip("salju") < MapSystem.grip("kota"), "snow has less grip than city")
+    check(MapSystem.grip("bebatuan") < MapSystem.grip("gunung"), "mud is slicker than mountain")
+    var expected := {"bengkel": 7, "gurun": 20, "tropis": 35, "salju": 30,
+        "gunung": 15, "bebatuan": 20}
+    for map_name in expected.keys():
+        var arena := Arena.new()
+        arena.map_name = map_name
+        get_tree().root.add_child(arena)
+        check(arena.map_feature_kind == map_name, "%s sets its feature kind" % map_name)
+        check(arena.map_features >= int(expected[map_name]),
+            "%s builds enough scenery" % map_name)
+        check_near(arena.car.surface_grip, MapSystem.grip(map_name), 0.001,
+            "%s applies surface grip" % map_name)
+        check(arena.car.global_position.y > 0.5, "%s has a valid spawn" % map_name)
+        if map_name == "bengkel":
+            check(arena.traffic == null, "workshop has no road traffic")
+        if map_name == "bebatuan":
+            check(arena.car.wheel_nodes[0].wheel_friction_slip < 2.5,
+                "mud reduces wheel friction")
+        arena.queue_free()
 
 
 func _test_help() -> void:

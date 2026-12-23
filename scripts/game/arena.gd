@@ -21,6 +21,8 @@ var mission_message := ""
 var lap_timer: LapTimer
 var lap_message := ""
 var traffic: TrafficSystem
+var map_features := 0
+var map_feature_kind := ""
 var _last_mission_pos := Vector3.ZERO
 
 
@@ -109,7 +111,8 @@ func _build_environment() -> void:
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
     var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(String(weather_profile.get("sky_top", "#476f9f")))
+    var map_sky := Color(String(MapSystem.profile(map_name).get("sky", "#476f9f")))
+    sky_mat.sky_top_color = Color(String(weather_profile.get("sky_top", "#476f9f"))).lerp(map_sky, 0.35)
     sky_mat.sky_horizon_color = Color(0.72, 0.78, 0.84)
     sky_mat.ground_horizon_color = Color(0.45, 0.42, 0.38)
     sky.sky_material = sky_mat
@@ -151,7 +154,9 @@ func _build_ground() -> void:
         "kota": Color(0.24, 0.24, 0.26),
     }
     var ground := Color(String(weather_profile.get("ground", "#3f4640")))
-    mat.albedo_color = colors.get(map_name, colors["arena"]).lerp(ground, 0.55)
+    var base := colors.get(map_name, MapSystem.ground_color(map_name))
+    var custom_map := not colors.has(map_name)
+    mat.albedo_color = base.lerp(ground, 0.25 if custom_map else 0.55)
     mat.roughness = 0.95
     mesh_instance.material_override = mat
     body.add_child(mesh_instance)
@@ -163,6 +168,25 @@ func _build_ground() -> void:
     if map_name == "kota":
         _build_city()
         return
+    match map_name:
+        "bengkel":
+            _build_workshop()
+            return
+        "gurun":
+            _build_desert()
+            return
+        "tropis":
+            _build_tropical()
+            return
+        "salju":
+            _build_snow_forest()
+            return
+        "gunung":
+            _build_mountains()
+            return
+        "bebatuan":
+            _build_rocks_and_mud()
+            return
     for i in range(-6, 7):
         var line := MeshInstance3D.new()
         var line_mesh := BoxMesh.new()
@@ -237,6 +261,296 @@ func _build_city() -> void:
                 add_child(building)
 
 
+func _build_workshop() -> void:
+    map_feature_kind = "bengkel"
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 7.0))
+    _static_box(Vector3(22.0, 4.0, 0.4), Vector3(0.0, 2.0, -9.0), Color(0.42, 0.44, 0.46))
+    _static_box(Vector3(0.4, 4.0, 18.0), Vector3(-11.0, 2.0, 0.0), Color(0.38, 0.40, 0.42))
+    _static_box(Vector3(0.4, 4.0, 18.0), Vector3(11.0, 2.0, 0.0), Color(0.38, 0.40, 0.42))
+    _static_box(Vector3(6.0, 1.1, 1.2), Vector3(-4.0, 0.55, -6.5), Color(0.38, 0.24, 0.14))
+    _static_box(Vector3(4.4, 0.3, 7.0), Vector3(0.0, 0.15, 0.0), Color(0.85, 0.65, 0.12))
+    _static_box(Vector3(1.4, 1.8, 1.4), Vector3(8.0, 0.9, -7.0), Color(0.55, 0.12, 0.10))
+    _static_box(Vector3(2.8, 0.8, 2.8), Vector3(-8.0, 0.4, 5.5), Color(0.08, 0.08, 0.09))
+    var tire_mesh := CylinderMesh.new()
+    tire_mesh.top_radius = 0.42
+    tire_mesh.bottom_radius = 0.42
+    tire_mesh.height = 0.3
+    var tire_mat := _mat(Color(0.06, 0.06, 0.06))
+    for i in range(4):
+        var tire := MeshInstance3D.new()
+        tire.mesh = tire_mesh
+        tire.material_override = tire_mat
+        tire.rotation_degrees.z = 90.0
+        tire.position = Vector3(8.0, 0.42, 4.0 + i * 0.45)
+        add_child(tire)
+    _static_box(Vector3(3.0, 1.6, 0.5), Vector3(4.0, 0.8, -6.5), Color(0.25, 0.28, 0.32))
+
+
+func _build_desert() -> void:
+    map_feature_kind = "gurun"
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 8.0))
+    _add_dune(Vector3(-48.0, 0.0, -38.0), 16.0)
+    _add_dune(Vector3(52.0, 0.0, -24.0), 20.0)
+    _add_dune(Vector3(-34.0, 0.0, 46.0), 13.0)
+    _add_dune(Vector3(40.0, 0.0, 55.0), 17.0)
+    for i in range(8):
+        var angle := TAU * float(i) / 8.0
+        _add_cactus(Vector3(cos(angle) * (24.0 + i * 2.0), 0.0,
+            sin(angle) * (26.0 + i * 2.0)))
+    for i in range(10):
+        var angle := TAU * float(i) / 10.0
+        _add_rock(Vector3(cos(angle) * (18.0 + i * 4.0), 0.0,
+            sin(angle) * (20.0 + i * 3.0)), 0.9 + float(i % 3) * 0.5)
+
+
+func _build_tropical() -> void:
+    map_feature_kind = "tropis"
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 8.0))
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 4021
+    for i in range(30):
+        var angle := rng.randf() * TAU
+        var radius := 13.0 + rng.randf() * 52.0
+        _add_tree(Vector3(cos(angle) * radius, 0.0, sin(angle) * radius),
+            6.0 + rng.randf() * 5.0, false)
+    for i in range(10):
+        var angle := TAU * float(i) / 10.0
+        _add_rock(Vector3(cos(angle) * (17.0 + i * 2.5), 0.0,
+            sin(angle) * (18.0 + i * 2.0)), 0.6 + float(i % 2) * 0.4)
+
+
+func _build_snow_forest() -> void:
+    map_feature_kind = "salju"
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 8.0))
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 1187
+    for i in range(24):
+        var angle := rng.randf() * TAU
+        var radius := 14.0 + rng.randf() * 50.0
+        _add_tree(Vector3(cos(angle) * radius, 0.0, sin(angle) * radius),
+            5.0 + rng.randf() * 4.0, true)
+    for i in range(8):
+        var angle := TAU * float(i) / 8.0
+        _add_rock(Vector3(cos(angle) * (20.0 + i * 3.0), 0.0,
+            sin(angle) * (19.0 + i * 2.0)), 0.8 + float(i % 3) * 0.3)
+
+
+func _build_mountains() -> void:
+    map_feature_kind = "gunung"
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 11.0))
+    _add_mountain(Vector3(-54.0, 0.0, -50.0), 20.0, 34.0)
+    _add_mountain(Vector3(48.0, 0.0, -64.0), 24.0, 42.0)
+    _add_mountain(Vector3(58.0, 0.0, 34.0), 18.0, 30.0)
+    _add_mountain(Vector3(-48.0, 0.0, 42.0), 16.0, 28.0)
+    _add_rock(Vector3(-20.0, 0.0, 18.0), 1.4)
+    _add_rock(Vector3(23.0, 0.0, 14.0), 1.1)
+    for i in range(12):
+        _add_rock(Vector3(-65.0 + float(i) * 11.0, 0.0, -16.0), 0.5 + float(i % 3) * 0.2)
+
+
+func _build_rocks_and_mud() -> void:
+    map_feature_kind = "bebatuan"
+    spawn_transform = Transform3D(Basis.IDENTITY, Vector3(0.0, 1.1, 9.0))
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 7301
+    for i in range(22):
+        var angle := rng.randf() * TAU
+        var radius := 14.0 + rng.randf() * 48.0
+        _add_rock(Vector3(cos(angle) * radius, 0.0, sin(angle) * radius),
+            0.7 + rng.randf() * 1.8)
+    for i in range(8):
+        var angle := TAU * float(i) / 8.0
+        _add_mud(Vector3(cos(angle) * (18.0 + i * 3.0), 0.0,
+            sin(angle) * (19.0 + i * 2.5)), 3.0 + float(i % 3))
+
+
+func _static_box(size: Vector3, at: Vector3, color: Color) -> void:
+    var body := StaticBody3D.new()
+    body.position = at
+    body.collision_layer = 1
+    var shape := CollisionShape3D.new()
+    var box := BoxShape3D.new()
+    box.size = size
+    shape.shape = box
+    body.add_child(shape)
+    var mesh := MeshInstance3D.new()
+    var mesh_box := BoxMesh.new()
+    mesh_box.size = size
+    mesh.mesh = mesh_box
+    mesh.material_override = _mat(color)
+    body.add_child(mesh)
+    add_child(body)
+    map_features += 1
+
+
+func _add_tree(at: Vector3, height: float, pine: bool) -> void:
+    var body := StaticBody3D.new()
+    body.position = at
+    body.collision_layer = 1
+    var shape := CollisionShape3D.new()
+    var trunk_shape := CylinderShape3D.new()
+    trunk_shape.radius = 0.32
+    trunk_shape.height = height * 0.65
+    shape.shape = trunk_shape
+    shape.position.y = height * 0.325
+    body.add_child(shape)
+    var trunk := MeshInstance3D.new()
+    var trunk_mesh := CylinderMesh.new()
+    trunk_mesh.top_radius = 0.22
+    trunk_mesh.bottom_radius = 0.36
+    trunk_mesh.height = height * 0.7
+    trunk.mesh = trunk_mesh
+    trunk.position.y = height * 0.35
+    trunk.material_override = _mat(Color(0.30, 0.19, 0.12))
+    body.add_child(trunk)
+    var leaf_color := Color(0.16, 0.34, 0.18) if not pine else Color(0.16, 0.28, 0.22)
+    if pine:
+        for i in range(3):
+            var cone := MeshInstance3D.new()
+            var cone_mesh := CylinderMesh.new()
+            cone_mesh.top_radius = 0.0
+            cone_mesh.bottom_radius = 2.6 - float(i) * 0.55
+            cone_mesh.height = 3.2
+            cone.mesh = cone_mesh
+            cone.position.y = height * 0.55 + float(i) * 1.8
+            cone.material_override = _mat(leaf_color)
+            body.add_child(cone)
+    else:
+        var crown := MeshInstance3D.new()
+        var crown_mesh := SphereMesh.new()
+        crown_mesh.radius = 2.6
+        crown_mesh.height = 3.6
+        crown.mesh = crown_mesh
+        crown.position.y = height * 0.82
+        crown.material_override = _mat(leaf_color)
+        body.add_child(crown)
+    add_child(body)
+    map_features += 1
+
+
+func _add_cactus(at: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.position = at
+    body.collision_layer = 1
+    var shape := CollisionShape3D.new()
+    var cyl := CylinderShape3D.new()
+    cyl.radius = 0.55
+    cyl.height = 3.4
+    shape.shape = cyl
+    shape.position.y = 1.7
+    body.add_child(shape)
+    var mesh := MeshInstance3D.new()
+    var mesh_cyl := CylinderMesh.new()
+    mesh_cyl.top_radius = 0.35
+    mesh_cyl.bottom_radius = 0.55
+    mesh_cyl.height = 3.4
+    mesh.mesh = mesh_cyl
+    mesh.position.y = 1.7
+    mesh.material_override = _mat(Color(0.24, 0.40, 0.19))
+    body.add_child(mesh)
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CylinderMesh.new()
+        arm_mesh.top_radius = 0.28
+        arm_mesh.bottom_radius = 0.32
+        arm_mesh.height = 1.2
+        arm.mesh = arm_mesh
+        arm.rotation_degrees.z = 65.0 * side
+        arm.position = Vector3(0.55 * side, 2.1, 0.0)
+        arm.material_override = _mat(Color(0.24, 0.40, 0.19))
+        body.add_child(arm)
+    add_child(body)
+    map_features += 1
+
+
+func _add_rock(at: Vector3, size: float) -> void:
+    var body := StaticBody3D.new()
+    body.position = at
+    body.collision_layer = 1
+    var shape := CollisionShape3D.new()
+    var sphere := SphereShape3D.new()
+    sphere.radius = size
+    shape.shape = sphere
+    shape.position.y = size * 0.7
+    body.add_child(shape)
+    var mesh := MeshInstance3D.new()
+    var mesh_sphere := SphereMesh.new()
+    mesh_sphere.radius = size
+    mesh_sphere.height = size * 1.7
+    mesh.mesh = mesh_sphere
+    mesh.position.y = size * 0.7
+    mesh.scale = Vector3(1.0, 0.85, 1.25)
+    mesh.material_override = _mat(Color(0.35, 0.35, 0.33))
+    body.add_child(mesh)
+    add_child(body)
+    map_features += 1
+
+
+func _add_dune(at: Vector3, radius: float) -> void:
+    var body := StaticBody3D.new()
+    body.position = at
+    body.collision_layer = 1
+    var shape := CollisionShape3D.new()
+    var cyl := CylinderShape3D.new()
+    cyl.radius = radius
+    cyl.height = radius * 0.56
+    shape.shape = cyl
+    shape.position.y = radius * 0.28
+    body.add_child(shape)
+    var mesh := MeshInstance3D.new()
+    var mesh_sphere := SphereMesh.new()
+    mesh_sphere.radius = radius
+    mesh_sphere.height = radius * 2.0
+    mesh.mesh = mesh_sphere
+    mesh.scale = Vector3(1.0, 0.28, 1.0)
+    mesh.material_override = _mat(Color(0.80, 0.62, 0.35))
+    body.add_child(mesh)
+    add_child(body)
+    map_features += 1
+
+
+func _add_mountain(at: Vector3, radius: float, height: float) -> void:
+    var body := StaticBody3D.new()
+    body.position = at
+    body.collision_layer = 1
+    var shape := CollisionShape3D.new()
+    var cyl := CylinderShape3D.new()
+    cyl.radius = radius * 0.82
+    cyl.height = height
+    shape.shape = cyl
+    shape.position.y = height * 0.5
+    body.add_child(shape)
+    var mesh := MeshInstance3D.new()
+    var cone := CylinderMesh.new()
+    cone.top_radius = 0.0
+    cone.bottom_radius = radius
+    cone.height = height
+    mesh.mesh = cone
+    mesh.position.y = height * 0.5
+    mesh.material_override = _mat(Color(0.38, 0.42, 0.36))
+    body.add_child(mesh)
+    add_child(body)
+    map_features += 1
+
+
+func _add_mud(at: Vector3, size: float) -> void:
+    var patch := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(size * 2.0, size * 2.0)
+    patch.mesh = plane
+    patch.position = at + Vector3(0.0, 0.04, 0.0)
+    patch.material_override = _mat(Color(0.18, 0.15, 0.10))
+    add_child(patch)
+    map_features += 1
+
+
+func _mat(color: Color) -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.roughness = 0.9
+    return mat
+
+
 func _add_road(size: Vector3, at: Vector3) -> void:
     var mesh_instance := MeshInstance3D.new()
     var box := BoxMesh.new()
@@ -289,6 +603,7 @@ func _spawn_car() -> void:
     add_child(car)
     car.global_transform = spawn_transform
     car.apply_weather(weather)
+    car.apply_surface(MapSystem.grip(map_name))
     var vehicle_id := GameState.selected_vehicle
     var vehicle: Dictionary = PartDB.vehicle(vehicle_id)
     if vehicle.is_empty():

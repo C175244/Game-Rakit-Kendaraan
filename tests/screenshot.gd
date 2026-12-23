@@ -299,6 +299,20 @@ func _ready() -> void:
     _save("res://build/shot_map_kota.png")
     city.queue_free()
     await get_tree().process_frame
+    for map_name in ["bengkel", "gurun", "tropis", "salju", "gunung", "bebatuan"]:
+        var terrain := Arena.new()
+        terrain.map_name = map_name
+        get_tree().root.add_child(terrain)
+        await _settle()
+        terrain.car.set_inputs(0.0, 0.0, 0.0, false, 0.0)
+        terrain.camera_rig.mode = 2
+        terrain.camera_rig.drone_yaw = 0.7
+        terrain.camera_rig.drone_pitch = 0.42
+        terrain.camera_rig.drone_distance = 20.0 if map_name == "bengkel" else 34.0
+        await _settle()
+        _save("res://build/shot_map_%s.png" % map_name)
+        terrain.queue_free()
+        await get_tree().process_frame
     var snow := Arena.new()
     snow.map_name = "kota"
     snow.weather = "snow"
