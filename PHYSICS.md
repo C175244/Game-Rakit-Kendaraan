@@ -427,3 +427,13 @@ Setiap sirkuit punya pompa, filter, diameter, panjang, rute, dan status bocor.
 - Gaya tanjakan = m x g x sin(atan(kemiringan)).
 - Kemiringan maksimum = (traksi - rolling) / (m x g) x 100, dibatasi 150%.
 - Jarak rem = v x 0,3 detik + v^2 / (2 x mu x g).
+
+## 29. Pelumasan, transfer beban, dan downforce
+- Tekanan oli = (95 + rpm x 0,085) x viskositas suhu x pompa x faktor usia oli.
+  Film oli = tekanan/300 x faktor usia, dibatasi 0,12-1,0. Tenaga mesin
+  dikalikan 0,72 + 0,28 x film.
+- Beban poros: 50% - CoM_z/wheelbase. Transfer memanjang =
+  m x a x tinggi CoM / wheelbase. Transfer melintang = m x a_lat x tinggi CoM
+  / track. Downforce menambah 40% ke depan dan 60% ke belakang.
+- Faktor beban roda = akar(faktor poros x faktor sisi), dipakai untuk gaya
+  mesin dan gaya rem per roda.

@@ -90,6 +90,11 @@ mesin, dan ketinggian. Panel juga memeriksa lampu depan/belakang, rem, ban,
 kaca, bodi, dan rangka dengan standar Euro 4. Status LULUS/TIDAK LULUS
 ditampilkan; pemilik bisa memilih Tetap jalan dan flag abaikan disimpan.
 
+## Fisika ban dan oli
+Tekanan oli, suhu, usia oli, dan pompa menentukan film pelumas serta tenaga
+mesin. Saat menambah kecepatan, beban pindah ke belakang; saat mengerem,
+beban pindah ke depan. Downforce menambah cengkeraman pada kecepatan tinggi.
+
 ## Alat Uji
 Menu Alat Uji menghitung gaya angin, downforce, kecepatan puncak, kemampuan
 menanjak, dan jarak rem 100-0 untuk kendaraan terpilih. Slider mengubah

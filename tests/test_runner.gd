@@ -50,6 +50,7 @@ func _ready() -> void:
     _test_terrain_maps()
     _test_aero_bench()
     _test_lights_wipers_depth()
+    _test_lubrication_load_transfer()
     await _test_career()
     await _test_maps()
     await _test_build_integration()
@@ -2135,6 +2136,49 @@ func _test_lights_wipers_depth() -> void:
     GameState.settings["sim_depth"] = "full"
     car.free()
     basic_car.free()
+
+
+func _test_lubrication_load_transfer() -> void:
+    print("-- lubrication, load transfer, downforce")
+    var oil := LubricationSystem.new()
+    oil.step(1.0, 800.0, 0.0, 1.0, 90.0)
+    var idle_pressure := oil.oil_pressure_kpa
+    oil.step(1.0, 6000.0, 1.0, 1.0, 90.0)
+    check(oil.oil_pressure_kpa > idle_pressure, "oil pressure rises with rpm")
+    check(oil.film_strength > 0.5, "healthy oil keeps a film")
+    check(oil.power_factor() > 0.9, "healthy lubrication keeps engine power")
+    var worn := LubricationSystem.new()
+    worn.step(1.0, 6000.0, 1.0, 0.05, 90.0)
+    check(worn.oil_pressure_kpa < oil.oil_pressure_kpa, "worn oil lowers pressure")
+    check(worn.power_factor() < oil.power_factor(), "worn oil costs power")
+    var hot := LubricationSystem.new()
+    hot.step(50.0, 5000.0, 1.0, 1.0, 130.0)
+    check(hot.oil_temp_c > 100.0, "oil heats up with the engine")
+    check(hot.friction_factor() < 1.01, "hot oil is thinner than cold oil")
+
+    var still := LoadTransfer.factors(1200.0, 2.6, 0.0, 0.0, 0.0, 1.6)
+    check_near(still["front"], 1.0, 0.01, "stationary front load is balanced")
+    check_near(still["rear"], 1.0, 0.01, "stationary rear load is balanced")
+    var accel := LoadTransfer.factors(1200.0, 2.6, 0.0, 5.0, 0.0, 1.6)
+    check(accel["rear"] > still["rear"], "acceleration loads the rear axle")
+    check(accel["front"] < still["front"], "acceleration unloads the front axle")
+    var brake := LoadTransfer.factors(1200.0, 2.6, 0.0, -8.0, 0.0, 1.6)
+    check(brake["front"] > still["front"], "braking loads the front axle")
+    var corner := LoadTransfer.factors(1200.0, 2.6, 0.0, 0.0, 6.0, 1.6)
+    check(corner["right"] > corner["left"], "cornering transfers load to the outside")
+    var wing := LoadTransfer.factors(1200.0, 2.6, 0.0, 0.0, 0.0, 1.6, 0.5, 800.0)
+    check(wing["rear"] > still["rear"], "downforce adds rear load")
+    check(LoadTransfer.wheel_factor(still, true, false) == 1.0, "balanced wheel has unit load")
+
+    var car := Car.new()
+    var vehicle := PartDB.vehicle("sedan_template")
+    var engine_data: Dictionary = PartDB.engines.get(String(vehicle.get("engine_id", "")), {})
+    car.setup(vehicle, engine_data, {"version": 2, "parts": []})
+    check(car.lubrication != null, "car owns a lubrication model")
+    check(car._aero_area > 1.0, "car tracks frontal area for downforce")
+    check(car.state().has("oil_pressure_kpa"), "HUD state includes oil pressure")
+    check(car.state().has("load_front"), "HUD state includes axle load")
+    car.free()
 
 
 func _test_help() -> void:

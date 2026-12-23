@@ -21,13 +21,13 @@ Bukti disimpan singkat di kolom terakhir (nama tes, file, atau screenshot).
 | K. Kontrol, kamera, tampilan | 19 | 16 | 2 | 1 |
 | S. Sistem yang bisa dikustom | 104 | 104 | 0 | 0 |
 | A. Merakit manual | 9 | 9 | 0 | 0 |
-| F. Fisika dan kimia | 25 | 14 | 6 | 5 |
+| F. Fisika dan kimia | 25 | 17 | 5 | 3 |
 | D. Kerusakan, servis, bantuan | 16 | 5 | 11 | 0 |
 | W. Dunia, mode, pengujian | 16 | 15 | 1 | 0 |
 | H. Tahap pengerjaan | 11 | 4 | 5 | 2 |
 | Q. Standar pengujian | 8 | 5 | 2 | 1 |
 | L. Laporan | 2 | 2 | 0 | 0 |
-| **Total** | **240** | **193** | **33** | **14** |
+| **Total** | **240** | **196** | **32** | **12** |
 
 Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
@@ -286,13 +286,13 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 | F10 | Tegangan dan faktor keamanan | SELESAI | EngineStress + tes |
 | F11 | Kelelahan material | BELUM | Belum ada akumulasi siklus |
 | F12 | Keausan | BELUM | Belum ada |
-| F13 | Pelumasan | BELUM | Belum ada |
+| F13 | Pelumasan | SELESAI | Tekanan oli naik dengan rpm, film oil, oli aus/panas menurunkan tekanan dan tenaga, terhubung ke mesin (tes) |
 | F14 | Perpindahan panas, radiator, aliran udara, kipas | SELESAI | ThermalModel + tes |
 | F15 | Pusat massa | SELESAI | CoM dihitung dari part, dipakai Car.center_of_mass (tes) |
-| F16 | Transfer beban | BELUM | Belum ada |
+| F16 | Transfer beban | SELESAI | Transfer memanjang/melintang memakai CoM, wheelbase, track, tinggi CoM; beban roda memengaruhi gaya mesin dan rem (tes) |
 | F17 | Model ban Pacejka | BELUM | Grip Godot sederhana |
 | F18 | Suspensi | SEBAGIAN | Pegas-damper Godot |
-| F19 | Drag dan downforce | SEBAGIAN | Drag ada; downforce belum |
+| F19 | Drag dan downforce | SELESAI | Downforce dihitung dari rho, Cl, luas frontal, v^2 dan menambah beban poros depan/belakang (tes) |
 | F20 | Listrik: tegangan, arus, jatuh tegangan, panas kabel, kapasitas baterai | SEBAGIAN | Tegangan, arus, kapasitas, sekring ada; jatuh tegangan kabel dan panas kabel belum |
 | F21 | Contoh wajib: bore naik menaikkan beban piston, rod, head, baut | SELESAI | test_example_bore_loads |
 | F22 | Contoh wajib: rpm tinggi + pegas lemah = valve float/tabrakan piston | SELESAI | test_example_valve_float |
@@ -362,7 +362,7 @@ Angka di atas dihitung ulang setiap kali CHECKLIST diperbarui.
 
 | ID | Item | Status | Bukti |
 | --- | --- | --- | --- |
-| Q01 | Tes unit semua rumus | SELESAI | 1178 tes |
+| Q01 | Tes unit semua rumus | SELESAI | 1197 tes |
 | Q02 | Bandingkan dengan data mesin/kendaraan asli, galat <= 15% pada >= 5 mesin uji | SELESAI | 11,3% pada 5 mesin uji |
 | Q03 | Tes integrasi: rakit, simpan, muat, kemudikan | SELESAI | tes assemble -> drive -> save/load |
 | Q04 | Tes ekstrem: nol, negatif, sangat besar | SELESAI | test_extremes |

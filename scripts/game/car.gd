@@ -35,6 +35,16 @@ var ambient_c := 25.0
 var weather_id := "clear"
 var weather_grip := 1.0
 var surface_grip := 1.0
+var lubrication: LubricationSystem
+var load_front := 1.0
+var load_rear := 1.0
+var downforce_n := 0.0
+var long_accel := 0.0
+var lat_accel := 0.0
+var _load_state: Dictionary = {}
+var _prev_load_speed := 0.0
+var _prev_load_lat := 0.0
+var _aero_area := 1.8
 var sim_depth := "full"
 var _deep_accum := 0.0
 var weather_cooling := 1.0
@@ -181,6 +191,10 @@ func setup(vehicle: Dictionary, engine_data: Dictionary, p_blueprint: Dictionary
     drivetrain = Drivetrain.new(vehicle.get("gearbox", {}))
     thermal = ThermalModel.new(engine)
     _radiator_base_ua = thermal.radiator_ua
+    lubrication = LubricationSystem.new()
+    var aero_dims: Dictionary = vehicle.get("dimensions", {})
+    _aero_area = AeroSystem.frontal_area(float(aero_dims.get("width", 1.8)),
+        float(aero_dims.get("height", 1.4)))
     blueprint = p_blueprint.duplicate(true) if not p_blueprint.is_empty() else GameState.blueprint.duplicate(true)
     differential = DifferentialSystem.normalize(blueprint.get("differential", {}))
     var finish := LiverySystem.normalize(blueprint)
@@ -1158,6 +1172,7 @@ func set_horn(on: bool) -> void:
 func _physics_process(dt: float) -> void:
     if engine == null:
         return
+    _update_load_transfer(dt)
     _update_engine(dt)
     _apply_wheel_forces()
     _apply_steering(dt)
@@ -1247,7 +1262,8 @@ func _apply_wheel_forces() -> void:
     if driven_wheels.is_empty():
         return
     var radius := wheel_nodes[0].wheel_radius if not wheel_nodes.is_empty() else 0.32
-    var oil_factor := lerpf(1.0, 0.85, 1.0 - oil_life) * lerpf(1.0, 0.6, engine_damage)
+    var oil_factor := lerpf(1.0, 0.85, 1.0 - oil_life) * lerpf(1.0, 0.6, engine_damage) \
+        * (lubrication.power_factor() if lubrication != null else 1.0)
     var rpms: Array = []
     for wheel in driven_wheels:
         rpms.append(wheel.get_rpm())
@@ -1258,13 +1274,17 @@ func _apply_wheel_forces() -> void:
         * drivetrain.efficiency / radius * oil_factor * diff_eff * diff_grip
     var per_wheel := total_force / float(driven_wheels.size())
     for wheel in driven_wheels:
+        var factor := LoadTransfer.wheel_factor(_load_state, wheel.position.z < 0.0,
+            wheel.position.x < 0.0)
         # Godot drives +Z with a positive force; the vehicle model points -Z.
-        wheel.engine_force = clampf(-per_wheel, -9000.0, 9000.0)
+        wheel.engine_force = clampf(-per_wheel * factor, -9000.0, 9000.0)
     var air_factor := air_brakes.brake_factor() if air_brakes != null else 1.0
     var brake_force := brake_input * 90.0 * air_factor * lerpf(1.0, 0.55, brake_wear) \
         * fluids.flow_factor("brake")
     for wheel in wheel_nodes:
-        var force := brake_force
+        var factor := LoadTransfer.wheel_factor(_load_state, wheel.position.z < 0.0,
+            wheel.position.x < 0.0)
+        var force := brake_force * factor
         if handbrake and not wheel.use_as_steering:
             force += 120.0
         wheel.brake = force
@@ -1284,10 +1304,31 @@ func _apply_steering(dt: float) -> void:
         wheel.steering = lerpf(wheel.steering, target_angle, clampf(dt * rate, 0.0, 1.0))
 
 
+func _update_load_transfer(dt: float) -> void:
+    var speed := linear_velocity.length()
+    var step := maxf(dt, 0.001)
+    var instant_long := (speed - _prev_load_speed) / step
+    _prev_load_speed = speed
+    var local := global_transform.basis.inverse() * linear_velocity
+    var instant_lat := (local.x - _prev_load_lat) / step
+    _prev_load_lat = local.x
+    long_accel = lerpf(long_accel, clampf(instant_long, -15.0, 15.0), clampf(dt * 6.0, 0.0, 1.0))
+    lat_accel = lerpf(lat_accel, clampf(instant_lat, -18.0, 18.0), clampf(dt * 6.0, 0.0, 1.0))
+    var rho := AeroSystem.air_density(altitude_m, ambient_c)
+    downforce_n = AeroSystem.downforce(rho, 0.35, _aero_area, speed)
+    _load_state = LoadTransfer.factors(mass, _wheelbase, center_of_mass.z,
+        long_accel, lat_accel, _track, 0.55, downforce_n)
+    load_front = float(_load_state["front"])
+    load_rear = float(_load_state["rear"])
+
+
 func _update_thermal(dt: float) -> void:
     var heat := engine.heat_to_coolant_w(engine_rpm, throttle)
     thermal.ambient_c = ambient_c
     thermal.step(dt, heat, linear_velocity.length())
+    if lubrication != null:
+        lubrication.step(dt, engine_rpm, throttle, oil_life, thermal.coolant_c,
+            fluids.flow_factor("oil"))
     if engine.is_electric() or ev.hybrid:
         var ev_power := maxf(0.0, engine.brake_power_kw(engine_rpm, throttle)) \
             * (ev.power_factor(engine.brake_power_kw(engine_rpm, throttle)) \
@@ -1452,6 +1493,13 @@ func state() -> Dictionary:
         "has_transfer": drivetrain.has_transfer,
         "clutch_wear": drivetrain.clutch_wear,
         "oil_life": oil_life,
+        "oil_pressure_kpa": lubrication.oil_pressure_kpa if lubrication != null else 0.0,
+        "oil_temp_c": lubrication.oil_temp_c if lubrication != null else 0.0,
+        "oil_film": lubrication.film_strength if lubrication != null else 1.0,
+        "load_front": load_front,
+        "load_rear": load_rear,
+        "downforce_n": downforce_n,
+        "long_accel": long_accel,
         "brake_wear": brake_wear,
         "tire_wear": tire_wear,
         "body_damage": body_damage,

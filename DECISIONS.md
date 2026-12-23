@@ -407,3 +407,10 @@ Keputusan: wind tunnel, tanjakan, dan pengereman memakai model gaya satu
 titik, bukan CFD atau simulasi ban penuh. Alasan: cepat, bisa dihitung ulang
 saat slider digeser, dan cukup untuk memilih rasio/berat. Batas: belum ada
 distribusi downforce depan/belakang atau kurva rem per roda.
+
+## 56. Transfer beban satu titik per poros
+Keputusan: beban roda dihitung dari CoM, wheelbase, track, dan akselerasi
+memanjang/melintang, lalu dipakai sebagai pengali gaya mesin/rem. Alasan:
+cukup untuk membuat traksi belakang dan rem depan terasa berbeda tanpa
+simulasi suspensi per pegas. Batas: beban belum diumpan balik ke defleksi
+pegas atau geometri ban.
